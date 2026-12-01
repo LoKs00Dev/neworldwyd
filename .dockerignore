@@ -1,0 +1,19 @@
+.git
+*.md
+tmserver/test/fixtures
+bin/
+!api/bin/
+!api/bin/**
+*.log
+*.rar
+# Release/ carries the game content tmServer loads at boot (NWYD_CONTENT: rates,
+# catalogs, BaseMob templates, serv00.htm, maps), so it must stay in the build
+# context — but drop the heavyweight legacy build/debug artifacts we never read
+# (MSVC symbols, incremental-link files, the legacy binaries).
+Release/**/*.pdb
+Release/**/*.ilk
+Release/**/*.exe
+Release/**/*.dll
+Source
+.vs
+images

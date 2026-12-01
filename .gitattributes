@@ -1,0 +1,12 @@
+# Project files use LF everywhere (Go tooling, Docker and shell scripts expect it).
+* text=auto eol=lf
+
+# Legacy C++ tree and game content are kept byte-for-byte as shipped.
+
+Release/** -text
+
+# Windows-only legacy helpers.
+*.bat text eol=crlf
+
+*.bmp binary
+*.png binary

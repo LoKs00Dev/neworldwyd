@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+
+: "${NWYD_STORAGE_MANAGER_URL:?set NWYD_STORAGE_MANAGER_URL}"
+: "${NWYD_STORAGE_MANAGER_BUCKET:?set NWYD_STORAGE_MANAGER_BUCKET}"
+export NWYD_STORAGE_MANAGER_URL NWYD_STORAGE_MANAGER_BUCKET
+
+exec go run ./webserver/cmd/itemiconupload "$@"

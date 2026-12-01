@@ -1,0 +1,1 @@
+ALTER TABLE guild_zone ALTER COLUMN city_tax SET DEFAULT 0;
