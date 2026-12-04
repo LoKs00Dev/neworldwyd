@@ -12,9 +12,8 @@ import (
 // server re-broadcasts the request to everyone in view so their client reflects the
 // open gate (the legacy GridMulticast).
 //
-// Castle gates delegate to the Castle/Zakum runtime. Periodic generic re-locking
-// and GM lock commands remain deferred; a successfully opened gate stays open
-// until restart or an event reset.
+// Castle gates delegate to the Castle/Zakum runtime. Key gates relock on the
+// minute timer (relockGates); GM lock commands remain deferred.
 // The wire↔client gate-id correspondence is UNVERIFIED without a capture; ids are
 // assigned in InitItem.csv order to match the legacy CreateItem sequence.
 func (d *Dispatcher) updateItem(w *world.World, s *world.Session, _ protocol.Header, payload []byte) {
@@ -75,7 +74,7 @@ func (d *Dispatcher) updateItem(w *world.World, s *world.Session, _ protocol.Hea
 	if g.State == world.StateOpen {
 		return
 	}
-	g.State = world.StateOpen
+	g.State, g.Delay = world.StateOpen, 0 // the relock timer restarts (UpdateItem, Server.cpp:8425)
 	w.SendTo(s, protocol.Header{Type: protocol.MsgUpdateItem, ID: protocol.IDScene}, payload)
 	w.ForEachInViewAt(g.X, g.Y, s.Conn, func(os *world.Session, _ *world.Entity) {
 		w.SendTo(os, protocol.Header{Type: protocol.MsgUpdateItem, ID: protocol.IDScene}, payload)

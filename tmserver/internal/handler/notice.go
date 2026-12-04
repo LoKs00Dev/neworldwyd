@@ -120,6 +120,8 @@ const (
 	notEnoughMoney       = "N\xe3o possui gold suficiente."                // _NN_Not_Enough_Money (113)
 	onlyMerchantSells    = "Pode comprar itens apenas do mercador."        // _NN_Only_Merchant_Sells (112)
 	cantMoveItem         = "Este item n\xe3o pode ser movimentado."        // _NN_Cant_MoveItem (379)
+	chatProhibition      = "Chat foi bloqueado pelo GM."                   // _NN_Chat_Prohibition (352)
+	noSpeak              = "Uso do chat est\xe1 bloqueado."                // _NN_No_Speak (353)
 	onlyMerchantBuyYours = "Poss\xedvel vender somente para comerciantes." // _NN_Only_Merchant_Buy_Yours (116)
 	cantSellPotion       = "Po\xe7\xf5es n\xe3o podem ser vendidas."       // _NN_Cant_Sell_Potion (167)
 

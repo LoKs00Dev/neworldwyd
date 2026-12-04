@@ -111,6 +111,12 @@ func (d *Dispatcher) action(w *world.World, s *world.Session, h protocol.Header,
 	if d.newbieZoneGuard(w, s, e, body.TargetX, body.TargetY) {
 		return
 	}
+	if d.guildZoneGuard(w, s, e, body.TargetX, body.TargetY) {
+		return
+	}
+	if d.coliseumLevelGuard(w, s, e, body.TargetX, body.TargetY) {
+		return
+	}
 
 	oldX, oldY := e.X, e.Y
 	// Destination-authoritative, like legacy pMob.TargetX/Y (GridMulticast tail,
@@ -281,6 +287,12 @@ func (d *Dispatcher) reqTeleport(w *world.World, s *world.Session, _ protocol.He
 	destX, destY, cost, ok := world.TeleportDestWithAccess(e.X, e.Y, access, w.Rand())
 	if !ok {
 		return // no teleport tile here
+	}
+	// Players whose Clan matches Noatum's owner teleport free (_MSG_ReqTeleport.cpp:
+	// 31 `goto label_tel`). Legacy behaviour, quirk included: while Noatum has
+	// no owner (zone Clan 0) every player without a kingdom is exempt.
+	if int(guildNoatum) < len(d.guildZones) && e.Clan == d.guildZones[guildNoatum].Clan {
+		cost = 0
 	}
 	if cost > 0 && cost > e.Coin {
 		d.sendClientMessage(w, s, notEnoughMoney) // _MSG_ReqTeleport.cpp:39-64

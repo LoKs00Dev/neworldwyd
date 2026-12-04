@@ -124813,7 +124813,7 @@
 // ********************************************
 #	[4511]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Merc_Fantasma
@@ -131911,7 +131911,7 @@
 // ********************************************
 #	[4849]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Mercador
@@ -131974,7 +131974,7 @@
 // ********************************************
 #	[4852]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Mercador
@@ -155954,19 +155954,19 @@
 // ********************************************
 #	[5992]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		ForeLearner
 	Follower:	ForeLearner
 	RouteType:	2
 	Formation:	0
-	StartX:		2090
-	StartY:		2047
+	StartX:		2464
+	StartY:		1654
 	StartRange:	0
 	StartWait:	0
-	DestX:		2090
-	DestY:		2047
+	DestX:		2464
+	DestY:		1654
 	DestRange:	1
 	DestWait:	0
 
@@ -156017,19 +156017,19 @@
 // ********************************************
 #	[5995]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Torcedor
 	Follower:	Torcedor
 	RouteType:	2
 	Formation:	0
-	StartX:		1068
-	StartY:		1719
+	StartX:		2476
+	StartY:		1662
 	StartRange:	1
 	StartWait:	1
-	DestX:		1068
-	DestY:		1719
+	DestX:		2476
+	DestY:		1662
 	DestRange:	1
 	DestWait:	2
 
@@ -156038,19 +156038,19 @@
 // ********************************************
 #	[5996]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Torcedor_
 	Follower:	Torcedor_
 	RouteType:	2
 	Formation:	0
-	StartX:		1065
-	StartY:		1719
+	StartX:		2479
+	StartY:		1662
 	StartRange:	1
 	StartWait:	1
-	DestX:		1065
-	DestY:		1719
+	DestX:		2479
+	DestY:		1662
 	DestRange:	1
 	DestWait:	2
 
@@ -156059,19 +156059,19 @@
 // ********************************************
 #	[5997]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Torcedor__
 	Follower:	Torcedor__
 	RouteType:	2
 	Formation:	0
-	StartX:		1062
-	StartY:		1719
+	StartX:		2482
+	StartY:		1662
 	StartRange:	1
 	StartWait:	1
-	DestX:		1062
-	DestY:		1719
+	DestX:		2482
+	DestY:		1662
 	DestRange:	1
 	DestWait:	2
 
@@ -156080,19 +156080,19 @@
 // ********************************************
 #	[5998]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Torcedor___
 	Follower:	Torcedor___
 	RouteType:	2
 	Formation:	0
-	StartX:		1059
-	StartY:		1719
+	StartX:		2485
+	StartY:		1662
 	StartRange:	1
 	StartWait:	1
-	DestX:		1059
-	DestY:		1719
+	DestX:		2485
+	DestY:		1662
 	DestRange:	1
 	DestWait:	2
 
@@ -156101,19 +156101,19 @@
 // ********************************************
 #	[5999]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Pescador
 	Follower:	Pescador
 	RouteType:	2
 	Formation:	0
-	StartX:		1053
-	StartY:		1717
+	StartX:		2473
+	StartY:		1662
 	StartRange:	1
 	StartWait:	1
-	DestX:		1053
-	DestY:		1717
+	DestX:		2473
+	DestY:		1662
 	DestRange:	1
 	DestWait:	2
 
@@ -157379,17 +157379,17 @@
 // ********************************************
 #	[6062]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Cap_Rowena
 	Follower:	Cap_Rowena
 	RouteType:	2
 	Formation:	0
-	StartX:		1053
-	StartY:		1729
-	DestX:		1053
-	DestY:		1729
+	StartX:		2470
+	StartY:		1662
+	DestX:		2470
+	DestY:		1662
 	DestRange:	1
 	DestWait:	0
 
@@ -157397,17 +157397,17 @@
 // ********************************************
 #	[6063]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		God_of_War
 	Follower:	God_of_War
 	RouteType:	2
 	Formation:	0
-	StartX:		2125
-	StartY:		2114
-	DestX:		2125
-	DestY:		2114
+	StartX:		2467
+	StartY:		1654
+	DestX:		2467
+	DestY:		1654
 	DestRange:	1
 	DestWait:	0
 	
@@ -157423,12 +157423,12 @@
 	Follower:	Acessorios
 	RouteType:	2
 	Formation:	0
-	StartX:		2095
-	StartY:		2095
+	StartX:		2458
+	StartY:		1650
 	StartRange:	0
 	StartWait:	9
-	DestX:		2095
-	DestY:		2095
+	DestX:		2458
+	DestY:		1650
 	DestRange:	1
 	DestWait:	8
 
@@ -157443,12 +157443,12 @@
 	Follower:	Acessorios2
 	RouteType:	2
 	Formation:	0
-	StartX:		2098
-	StartY:		2095
+	StartX:		2461
+	StartY:		1650
 	StartRange:	0
 	StartWait:	9
-	DestX:		2098
-	DestY:		2095
+	DestX:		2461
+	DestY:		1650
 	DestRange:	1
 	DestWait:	8
 
@@ -157463,12 +157463,12 @@
 	Follower:	Acessorios3
 	RouteType:	2
 	Formation:	0
-	StartX:		2100
-	StartY:		2095
+	StartX:		2464
+	StartY:		1650
 	StartRange:	0
 	StartWait:	9
-	DestX:		2100
-	DestY:		2095
+	DestX:		2464
+	DestY:		1650
 	DestRange:	1
 	DestWait:	8
 
@@ -157483,12 +157483,12 @@
 	Follower:	Acessorios4
 	RouteType:	2
 	Formation:	0
-	StartX:		2103
-	StartY:		2095
+	StartX:		2467
+	StartY:		1650
 	StartRange:	0
 	StartWait:	9
-	DestX:		2103
-	DestY:		2095
+	DestX:		2467
+	DestY:		1650
 	DestRange:	1
 	DestWait:	8
 // no20npc2
@@ -157502,12 +157502,12 @@
 	Follower:	Trajes2
 	RouteType:	2
 	Formation:	0
-	StartX:		2097
-	StartY:		2107
+	StartX:		2467
+	StartY:		1658
 	StartRange:	0
 	StartWait:	9
-	DestX:		2098
-	DestY:		2109
+	DestX:		2467
+	DestY:		1658
 	DestRange:	1
 	DestWait:	8
 
@@ -157522,12 +157522,12 @@
 	Follower:	Runas_Joias
 	RouteType:	2
 	Formation:	0
-	StartX:		2092
-	StartY:		2095
+	StartX:		2482
+	StartY:		1654
 	StartRange:	0
 	StartWait:	9
-	DestX:		2092
-	DestY:		2095
+	DestX:		2482
+	DestY:		1654
 	DestRange:	1
 	DestWait:	8
 
@@ -157542,12 +157542,12 @@
 	Follower:	Arma_Arch
 	RouteType:	2
 	Formation:	0
-	StartX:		2090
-	StartY:		2107
+	StartX:		2476
+	StartY:		1650
 	StartRange:	0
 	StartWait:	9
-	DestX:		2090
-	DestY:		2107
+	DestX:		2476
+	DestY:		1650
 	DestRange:	1
 	DestWait:	8
 
@@ -157562,12 +157562,12 @@
 	Follower:	Evolucao
 	RouteType:	2
 	Formation:	0
-	StartX:		2085
-	StartY:		2101
+	StartX:		2458
+	StartY:		1654
 	StartRange:	0
 	StartWait:	9
-	DestX:		2085
-	DestY:		2101
+	DestX:		2458
+	DestY:		1654
 	DestRange:	1
 	DestWait:	8
 
@@ -157582,12 +157582,12 @@
 	Follower:	Arma_Mortal
 	RouteType:	2
 	Formation:	0
-	StartX:		2091
-	StartY:		2107
+	StartX:		2479
+	StartY:		1650
 	StartRange:	0
 	StartWait:	9
-	DestX:		2091
-	DestY:    	2107
+	DestX:		2479
+	DestY:    	1650
 	DestRange:	1
 	DestWait:	8
 
@@ -157603,12 +157603,12 @@
 	Follower:	Montarias
 	RouteType:	2
 	Formation:	0
-	StartX:		2087
-	StartY:		2095
+	StartX:		2476
+	StartY:		1654
 	StartRange:	0
 	StartWait:	9
-	DestX:		2087
-	DestY:		2095
+	DestX:		2476
+	DestY:		1654
 	DestRange:	1
 	DestWait:	8
 
@@ -157623,12 +157623,12 @@
 	Follower:	Tintas
 	RouteType:	2
 	Formation:	0
-	StartX:		2089
-	StartY:		2095
+	StartX:		2461
+	StartY:		1658
 	StartRange:	0
 	StartWait:	9
-	DestX:		2089
-	DestY:		2095
+	DestX:		2461
+	DestY:		1658
 	DestRange:	1
 	DestWait:	8
 
@@ -157643,12 +157643,12 @@
 	Follower:	Evento
 	RouteType:	2
 	Formation:	0
-	StartX:		2093
-	StartY:		2107
+	StartX:		2491
+	StartY:		1650
 	StartRange:	0
 	StartWait:	9
-	DestX:		2093
-     	DestY:	    	2107
+	DestX:		2491
+     	DestY:	    	1650
 	DestRange:	1
 	DestWait:	8
 
@@ -157664,12 +157664,12 @@
 	Follower:	Gold
 	RouteType:	0
 	Formation:	0
-	StartX:		2094
-	StartY:		2095
+	StartX:		2470
+	StartY:		1654
 	StartRange:	0
 	StartWait:	9
-	DestX:		2094
-   	DestY:		2095
+	DestX:		2470
+   	DestY:		1654
 	DestRange:	1
 	DestWait:	8
 
@@ -157684,12 +157684,12 @@
 	Follower:	Acessorios6
 	RouteType:	2
 	Formation:	0
-	StartX:		2109
-	StartY:		2095
+	StartX:		2473
+	StartY:		1650
 	StartRange:	0
 	StartWait:	9
-	DestX:		2109
-        DestY:	        2095
+	DestX:		2473
+        DestY:	        1650
 	DestRange:	1
 	DestWait:	8
 
@@ -157703,12 +157703,12 @@
 	Follower:	Trajes
 	RouteType:	2
 	Formation:	0
-	StartX:		2104
-	StartY:		2107
+	StartX:		2464
+	StartY:		1658
 	StartRange:	0
 	StartWait:	9
-	DestX:		2104
-        DestY:		2107
+	DestX:		2464
+        DestY:		1658
 	DestRange:	1
 	DestWait:	8
 
@@ -157723,12 +157723,12 @@
 	Follower:	Entradas
 	RouteType:	2
 	Formation:	0
-	StartX:		2085
-	StartY:		2097
+	StartX:		2488
+	StartY:		1650
 	StartRange:	0
 	StartWait:	9
-	DestX:		2085
-        DestY:	        2097
+	DestX:		2488
+        DestY:	        1650
 	DestRange:	1
 	DestWait:	8
 
@@ -157743,12 +157743,12 @@
 	Follower:	Fadas
 	RouteType:	2
 	Formation:	0
-	StartX:		2085
-	StartY:		2105
+	StartX:		2461
+	StartY:		1654
 	StartRange:	0
 	StartWait:	9
-	DestX:		2085
-        DestY:	        2105
+	DestX:		2461
+        DestY:	        1654
 	DestRange:	1
 	DestWait:	8
 
@@ -157756,20 +157756,20 @@
 // ********************************************
 #	[6081]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Curandeiro
 	Follower:	Curandeiro
 	RouteType:	2
 	Formation:	0
-	StartX:		2126
-	StartY:		2114
+	StartX:		2485
+	StartY:		1650
 	StartRange:	0
 	StartWait:	9
 	StartAction:	Venha_ate_mim_e_eu_curo_suas_feridas.
-	DestX:		2126
-	DestY:		2114
+	DestX:		2485
+	DestY:		1650
 	DestRange:	1
 	DestWait:	8
 
@@ -157818,15 +157818,15 @@
 // ********************************************
 #	[6084]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Guarda_da_Sorte
 	Follower:	Guarda_da_Sorte
 	RouteType:	2
 	Formation:	0
-	StartX:		2098
-	StartY:		2101
+	StartX:		2473
+	StartY:		1654
 	StartRange:	0
 	StartWait:	8
 	StartAction:	Guerra_da_Torre_22H
@@ -157840,8 +157840,8 @@
 	Segment2Range:	0
 	Segment2Wait:	8
 	Segment2Action:	Estamos_na_versao_7.650
-	DestX:		2100
-	DestY:		2102
+	DestX:		2473
+	DestY:		1654
 	DestRange:	1
 	DestWait:	8
 	
@@ -157966,12 +157966,12 @@
 	Follower:	Set_BM
 	RouteType:	2
 	Formation:	0
-	StartX:		2092
-	StartY:		2090
+	StartX:		2485
+	StartY:		1654
 	StartRange:	0
 	StartWait:	9
-	DestX:		2092
-     	DestY:	    	2090
+	DestX:		2485
+     	DestY:	    	1654
 	DestRange:	1
 	DestWait:	8
 
@@ -157987,12 +157987,12 @@
 	Follower:	Set_FM
 	RouteType:	2
 	Formation:	0
-	StartX:		2094
-	StartY:		2090
+	StartX:		2488
+	StartY:		1654
 	StartRange:	0
 	StartWait:	9
-	DestX:		2094
-     	DestY:	    	2090
+	DestX:		2488
+     	DestY:	    	1654
 	DestRange:	1
 	DestWait:	8
 
@@ -158008,12 +158008,12 @@
 	Follower:	Set_HT
 	RouteType:	2
 	Formation:	0
-	StartX:		2096
-	StartY:		2090
+	StartX:		2491
+	StartY:		1654
 	StartRange:	0
 	StartWait:	9
-	DestX:		2096
-     	DestY:	    	2090
+	DestX:		2491
+     	DestY:	    	1654
 	DestRange:	1
 	DestWait:	8
 
@@ -158029,12 +158029,12 @@
 	Follower:	Set_TK
 	RouteType:	2
 	Formation:	0
-	StartX:		2098
-	StartY:		2090
+	StartX:		2458
+	StartY:		1658
 	StartRange:	0
 	StartWait:	9
-	DestX:		2098
-     	DestY:	    	2090
+	DestX:		2458
+     	DestY:	    	1658
 	DestRange:	1
 	DestWait:	8
 
@@ -158050,12 +158050,12 @@
 	Follower:	Acessorios5
 	RouteType:	2
 	Formation:	0
-	StartX:		2106
-	StartY:		2095
+	StartX:		2470
+	StartY:		1650
 	StartRange:	0
 	StartWait:	9
-	DestX:		2106
-	DestY:		2095
+	DestX:		2470
+	DestY:		1650
 	DestRange:	1
 	DestWait:	8
 
@@ -158144,19 +158144,19 @@
 // ********************************************
 #	[6098]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		AcessoriosErion
 	Follower:	AcessoriosErion
 	RouteType:	2
 	Formation:	0
-	StartX:		2457
-	StartY:		1987
+	StartX:		2491
+	StartY:		1658
 	StartRange:	0
 	StartWait:	9
-	DestX:		2457
-	DestY:		1987
+	DestX:		2491
+	DestY:		1658
 	DestRange:	1
 	DestWait:	8
 
@@ -158164,19 +158164,19 @@
 // ********************************************
 #	[6099]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Set_TK_Erion
 	Follower:	Set_TK_Erion
 	RouteType:	2
 	Formation:	0
-	StartX:		2459
-	StartY:		1987
+	StartX:		2467
+	StartY:		1662
 	StartRange:	0
 	StartWait:	9
-	DestX:		2459
-     	DestY:	    	1987
+	DestX:		2467
+     	DestY:	    	1662
 	DestRange:	1
 	DestWait:	8
 
@@ -158184,19 +158184,19 @@
 // ********************************************
 #	[6100]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Set_BM_Erion
 	Follower:	Set_BM_Erion
 	RouteType:	2
 	Formation:	0
-	StartX:		2459
-	StartY:		1990
+	StartX:		2458
+	StartY:		1662
 	StartRange:	0
 	StartWait:	9
-	DestX:		2459
-     	DestY:	    	1990
+	DestX:		2458
+     	DestY:	    	1662
 	DestRange:	1
 	DestWait:	8
 
@@ -158204,19 +158204,19 @@
 // ********************************************
 #	[6101]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Set_HT_Erion
 	Follower:	Set_HT_Erion
 	RouteType:	2
 	Formation:	0
-	StartX:		2462
-	StartY:		1990
+	StartX:		2464
+	StartY:		1662
 	StartRange:	0
 	StartWait:	9
-	DestX:		2462
-     	DestY:	    	1990
+	DestX:		2464
+     	DestY:	    	1662
 	DestRange:	1
 	DestWait:	8
 
@@ -158224,19 +158224,19 @@
 // ********************************************
 #	[6102]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Set_FM_Erion
 	Follower:	Set_FM_Erion
 	RouteType:	2
 	Formation:	0
-	StartX:		2464
-	StartY:		1990
+	StartX:		2461
+	StartY:		1662
 	StartRange:	0
 	StartWait:	9
-	DestX:		2464
-     	DestY:	    	1990
+	DestX:		2461
+     	DestY:	    	1662
 	DestRange:	1
 	DestWait:	8
 
@@ -158244,19 +158244,19 @@
 // ********************************************
 #	[6103]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Ferreiro_Azran
 	Follower:	Ferreiro_Azran
 	RouteType:	2
 	Formation:	0
-	StartX:		2511
-	StartY:		1709
+	StartX:		2482
+	StartY:		1658
 	StartRange:	0
 	StartWait:	9
-	DestX:		2511
-     	DestY:	    	1709
+	DestX:		2482
+     	DestY:	    	1658
 	DestRange:	1
 	DestWait:	8
 
@@ -158264,19 +158264,19 @@
 // ********************************************
 #	[6104]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Rainy_Azran
 	Follower:	Rainy_Azran
 	RouteType:	2
 	Formation:	0
-	StartX:		2507
-	StartY:		1709
+	StartX:		2485
+	StartY:		1658
 	StartRange:	0
 	StartWait:	9
-	DestX:		2507
-     	DestY:	    	1709
+	DestX:		2485
+     	DestY:	    	1658
 	DestRange:	1
 	DestWait:	8
 
@@ -158284,19 +158284,19 @@
 // ********************************************
 #	[6105]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Rapein_Azran
 	Follower:	Rapein_Azran
 	RouteType:	2
 	Formation:	0
-	StartX:		2505
-	StartY:		1709
+	StartX:		2488
+	StartY:		1658
 	StartRange:	0
 	StartWait:	9
-	DestX:		2505
-     	DestY:	    	1709
+	DestX:		2488
+     	DestY:	    	1658
 	DestRange:	1
 	DestWait:	8
 
@@ -158304,19 +158304,19 @@
 // ********************************************
 #	[6106]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Arnod_Azran
 	Follower:	Arnod_Azran
 	RouteType:	2
 	Formation:	0
-	StartX:		2502
-	StartY:		1709
+	StartX:		2476
+	StartY:		1658
 	StartRange:	0
 	StartWait:	9
-	DestX:		2502
-     	DestY:	    	1709
+	DestX:		2476
+     	DestY:	    	1658
 	DestRange:	1
 	DestWait:	8
 
@@ -158324,19 +158324,19 @@
 // ********************************************
 #	[6107]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		ArmaMortalAzran
 	Follower:	ArmaMortalAzran
 	RouteType:	2
 	Formation:	0
-	StartX:		2499
-	StartY:		1709
+	StartX:		2473
+	StartY:		1658
 	StartRange:	0
 	StartWait:	9
-	DestX:		2499
-     	DestY:	    	1709
+	DestX:		2473
+     	DestY:	    	1658
 	DestRange:	1
 	DestWait:	8
 
@@ -158344,19 +158344,19 @@
 // ********************************************
 #	[6108]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		ArmaArchAzran
 	Follower:	ArmaArchAzran
 	RouteType:	2
 	Formation:	0
-	StartX:		2496
-	StartY:		1709
+	StartX:		2470
+	StartY:		1658
 	StartRange:	0
 	StartWait:	9
-	DestX:		2496
-     	DestY:	    	1709
+	DestX:		2470
+     	DestY:	    	1658
 	DestRange:	1
 	DestWait:	8
 
@@ -158371,12 +158371,12 @@
 	Follower:	Arma_SemiDeus
 	RouteType:	2
 	Formation:	0
-	StartX:		2088
-	StartY:		2107
+	StartX:		2482
+	StartY:		1650
 	StartRange:	0
 	StartWait:	9
-	DestX:		2088
-	DestY:		2107
+	DestX:		2482
+	DestY:		1650
 	DestRange:	1
 	DestWait:	8
 
@@ -158384,19 +158384,19 @@
 // ********************************************
 #	[6110]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		DonatesBars
 	Follower:	DonatesBars
 	RouteType:	2
 	Formation:	0
-	StartX:		2514
-	StartY:		1709
+	StartX:		2479
+	StartY:		1658
 	StartRange:	0
 	StartWait:	9
-	DestX:		2514
-	DestY:		1709
+	DestX:		2479
+	DestY:		1658
 	DestRange:	1
 	DestWait:	8
 
@@ -158440,11 +158440,11 @@
 	Follower:	Montarias_2
 	RouteType:	2
 	Formation:	0
-	StartX:		2085
-	StartY:		2095
+	StartX:		2479
+	StartY:		1654
 	StartRange:	0
 	StartWait:	9
-	DestX:		2085
-	DestY:		2095
+	DestX:		2479
+	DestY:		1654
 	DestRange:	1
 	DestWait:	8

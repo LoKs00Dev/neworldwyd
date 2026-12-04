@@ -159,7 +159,7 @@ func (f *fakeDB) SetGuildMember(context.Context, int64, int, string, uint16, uin
 
 func (f *fakeDB) LeaveGuild(context.Context, int64, int) error { return nil }
 
-func (f *fakeDB) PromoteGuildMember(_ context.Context, _ uint16, _ int64, _ int, _ int64, _ int, cost int32) (uint8, bool, error) {
+func (f *fakeDB) PromoteGuildMember(_ context.Context, _ uint16, _ int64, _ int, _ int64, _ int, cost int32, _ string) (uint8, bool, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	level := uint8(6 + len(f.promoted))

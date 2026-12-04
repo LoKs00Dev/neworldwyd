@@ -303,6 +303,12 @@ func TestMobAttacksAdjacentPlayer(t *testing.T) {
 		if body.Dam[0].Damage <= 0 {
 			t.Fatalf("mob attack damage = %d, want > 0", body.Dam[0].Damage)
 		}
+		// -1 = "leave the victim's bars alone" (GetFunc.cpp GetAttack). Zeros
+		// emptied the player's mana on the client.
+		if body.CurrentHp != -1 || body.CurrentMp != -1 || body.ReqMp != -1 {
+			t.Fatalf("mob attack CurrentHp/CurrentMp/ReqMp = %d/%d/%d, want -1/-1/-1",
+				body.CurrentHp, body.CurrentMp, body.ReqMp)
+		}
 		return // success
 	}
 	t.Fatal("player never received a mob MSG_Attack")

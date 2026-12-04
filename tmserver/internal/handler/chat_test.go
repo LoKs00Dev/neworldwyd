@@ -232,7 +232,8 @@ func TestCommandSair(t *testing.T) {
 func TestGuildCreateCommand(t *testing.T) {
 	db := newDB()
 	db.loads = map[int64]world.CharacterState{
-		7: {Slot: 0, Name: "Hero", X: 5, Y: 5, HP: 1000, MaxHP: 1000, Clan: 7, Citizen: 1, Coin: 100_000_000},
+		7: {Slot: 0, Name: "Hero", X: 5, Y: 5, HP: 1000, MaxHP: 1000, Clan: 7, Citizen: 1, Coin: 100_000_000,
+			Equip: [world.MaxEquip]world.Item{capeEquipSlot: kingdomCape(clanHekalotia)}},
 	}
 	addr, stop, _ := startServerClock(t, db)
 	defer stop()
@@ -259,7 +260,8 @@ func TestGuildCreateCommand(t *testing.T) {
 func TestGuildCreateRegistersName(t *testing.T) {
 	db := newDB()
 	db.loads = map[int64]world.CharacterState{
-		7: {Slot: 0, Name: "Hero", X: 5, Y: 5, HP: 1000, MaxHP: 1000, Clan: 7, Citizen: 1, Coin: 100_000_000},
+		7: {Slot: 0, Name: "Hero", X: 5, Y: 5, HP: 1000, MaxHP: 1000, Clan: 7, Citizen: 1, Coin: 100_000_000,
+			Equip: [world.MaxEquip]world.Item{capeEquipSlot: kingdomCape(clanHekalotia)}},
 	}
 	addr, stop, _ := startServerClock(t, db)
 	defer stop()

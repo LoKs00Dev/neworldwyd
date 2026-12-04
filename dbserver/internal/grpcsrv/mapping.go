@@ -310,11 +310,12 @@ func protoToAffects(affects []*dbv1.Affect) []domain.Affect {
 
 func guildToProto(g domain.Guild) *dbv1.Guild {
 	return &dbv1.Guild{
-		Id:      uint32(g.ID),
-		Name:    g.Name,
-		Clan:    int32(g.Clan),
-		Fame:    g.Fame,
-		Citizen: int32(g.Citizen),
+		SubNames: g.SubNames[:],
+		Id:       uint32(g.ID),
+		Name:     g.Name,
+		Clan:     int32(g.Clan),
+		Fame:     g.Fame,
+		Citizen:  int32(g.Citizen),
 	}
 }
 

@@ -328,6 +328,8 @@ type GuildRecord struct {
 	Clan    uint8
 	Fame    int32
 	Citizen uint8
+	// SubNames are the sub-guild names of the members ranked 6, 7 and 8.
+	SubNames [3]string
 }
 
 // GuildRelationKind identifies a directed guild relation.
@@ -429,7 +431,7 @@ type Persistence interface {
 	CreateGuild(ctx context.Context, accountID int64, slot int, characterName, guildName string, clan, citizen uint8, serverIndex int, cost int32) (GuildRecord, bool, error)
 	SetGuildMember(ctx context.Context, accountID int64, slot int, characterName string, guildID uint16, guildLevel uint8) error
 	LeaveGuild(ctx context.Context, accountID int64, slot int) error
-	PromoteGuildMember(ctx context.Context, guildID uint16, leaderAccountID int64, leaderSlot int, accountID int64, slot int, cost int32) (uint8, bool, error)
+	PromoteGuildMember(ctx context.Context, guildID uint16, leaderAccountID int64, leaderSlot int, accountID int64, slot int, cost int32, subName string) (uint8, bool, error)
 	TransferGuildLeader(ctx context.Context, guildID uint16, oldAccountID int64, oldSlot int, newAccountID int64, newSlot int) error
 	SetGuildRelation(ctx context.Context, guildID, targetGuildID uint16, kind GuildRelationKind) error
 	ListGuilds(ctx context.Context) ([]GuildRecord, error)
@@ -591,7 +593,7 @@ func (NopPersistence) SetGuildMember(context.Context, int64, int, string, uint16
 func (NopPersistence) LeaveGuild(context.Context, int64, int) error { return errNoPersistence }
 
 // PromoteGuildMember is unsupported without a backend.
-func (NopPersistence) PromoteGuildMember(context.Context, uint16, int64, int, int64, int, int32) (uint8, bool, error) {
+func (NopPersistence) PromoteGuildMember(context.Context, uint16, int64, int, int64, int, int32, string) (uint8, bool, error) {
 	return 0, false, errNoPersistence
 }
 

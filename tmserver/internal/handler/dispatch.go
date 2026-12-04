@@ -105,6 +105,13 @@ type Config struct {
 	// DailyQuests is QuestDiaria.txt by quest index; empty disables the quest.
 	DailyQuests map[int]content.DailyQuest
 
+	// DropItem mirrors gameconfig.txt "DropItem": false (the shipped 0) makes the
+	// server ignore drop requests (_MSG_DropItem.cpp:52).
+	DropItem bool
+
+	// CastleGateMob is the npc/Gate template put on locked Noatum doors (SetCastleDoor).
+	CastleGateMob []byte
+
 	// SancRate is the dust-refine success table (Common/Settings/SancRate.txt over
 	// the Basedef.cpp defaults; *content.SancRate satisfies it). When nil the
 	// compiled defaults are used, so refine still works without a mounted content
@@ -119,6 +126,10 @@ type Config struct {
 	// level.TrainingFieldExpReward). Zero disables it: the field then pays the
 	// plain SoloExpReward like any other map.
 	TrainingFieldExp int64
+
+	// ExpRatePct scales every monster EXP reward, training field included
+	// (100 = unchanged; 0 means unset). GMs change it live with "+set rate".
+	ExpRatePct int
 
 	// Spells is the SkillData.csv catalog (g_pSpell). When nil, skill casting is
 	// rejected and skill learning is refused (no costs are knowable without it).
@@ -198,7 +209,10 @@ type Dispatcher struct {
 	rvr             kingdomWar                   // Guerra de Reinos state and score
 	expEvents       level.ExpEvents              // global EXP event flags
 	fieldExp        int64                        // training-grounds EXP multiplier (0 = off)
+	expRatePct      int                          // server-wide monster EXP rate (0 = 100)
 	kefra           kefraRuntime                 // loop-owned weekly event I/O tracking
+	medalSerial     uint16                       // reserved Medalha do Mestre serial (0 = none)
+	medalBusy       bool                         // a reservation is in flight
 	spells          *content.SkillData           // skill catalog (g_pSpell)
 	heights         *content.Grid                // baked walkability grid (mob pathfinding)
 	attrs           *content.Grid                // raw AttributeMap (training-grounds bit)
@@ -208,6 +222,8 @@ type Dispatcher struct {
 	serverIndex     int                          // legacy guild id high bits
 	guildZones      [5]world.GuildZone           // loop-owned city/guild-zone cache
 	guildWar        guildWar                     // loop-owned weekly guild war
+	coliseum        coliseumState                // loop-owned daily Coliseum
+	castleWar       castleWar                    // loop-owned Noatum castle war (CastleState)
 	taxChangedAt    [5]time.Time                 // day each zone's guildtax last changed (one change/day, lote2-chat.md)
 	guildWars       map[uint16]uint16            // directed guild -> current war target
 	guildAllies     map[uint16]uint16            // directed guild -> current ally target
@@ -311,6 +327,7 @@ func New(cfg Config) *Dispatcher {
 	}
 	d := &Dispatcher{
 		cfg:              cfg,
+		coliseum:         coliseumState{state: coliseumIdle},
 		log:              cfg.Log,
 		routes:           make(map[protocol.Type]handlerFunc),
 		fails:            make(map[string]int),
@@ -335,6 +352,7 @@ func New(cfg Config) *Dispatcher {
 		sancRate:         cfg.SancRate,
 		expEvents:        cfg.ExpEvents,
 		fieldExp:         cfg.TrainingFieldExp,
+		expRatePct:       cfg.ExpRatePct,
 		spells:           cfg.Spells,
 		heights:          cfg.Heights,
 		attrs:            cfg.Attrs,

@@ -100,6 +100,7 @@ func TestGateAlreadyOpenNoop(t *testing.T) {
 	defer stop()
 	c := enterWorld(t, addr)
 	defer c.Close()
+	drainRaw(t, c) // the gate itself arrives as CreateItem on entering the world
 
 	send(t, c, protocol.MsgUpdateItem, (&protocol.MsgUpdateItemBody{ItemID: itemID, State: world.StateOpen}).Encode())
 	if ty, _, ok := readMaybe(t, c); ok {

@@ -1,6 +1,9 @@
 package main
 
-import "testing"
+import (
+	"os"
+	"testing"
+)
 
 const sample = `#include "x.h"
 #define OPEN {
@@ -78,6 +81,28 @@ func TestMarkNamed(t *testing.T) {
 		if f.Units[i].Ported != w {
 			t.Errorf("%s ported=%v, want %v", f.Units[i].Name, f.Units[i].Ported, w)
 		}
+	}
+}
+
+func TestUpdateDoc(t *testing.T) {
+	path := t.TempDir() + "/README.md"
+	in := "# T\n" + blockStart + "\nold\n" + blockEnd + "\nfim\n"
+	if err := os.WriteFile(path, []byte(in), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := updateDoc(path, "NEW\n"); err != nil {
+		t.Fatal(err)
+	}
+	got, _ := os.ReadFile(path)
+	want := "# T\n" + blockStart + "\nNEW\n" + blockEnd + "\nfim\n"
+	if string(got) != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+	if err := os.WriteFile(path, []byte("sem marcadores"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if updateDoc(path, "x") == nil {
+		t.Error("missing markers: want error")
 	}
 }
 

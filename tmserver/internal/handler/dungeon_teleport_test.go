@@ -29,6 +29,7 @@ func TestReqTeleportDungeon(t *testing.T) {
 	}
 	log := slog.New(slog.DiscardHandler)
 	d := New(Config{Log: log})
+	d.guildZones[guildNoatum].Clan = 7 // owned Noatum, so kingdomless players pay
 	w := world.New(world.Config{GridDim: 4096}, log, db, d.Handle)
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan struct{})
@@ -221,6 +222,7 @@ func TestFreeTeleportCellInAreaStaysInsideBounds(t *testing.T) {
 	log := slog.New(slog.DiscardHandler)
 	db := newDB()
 	d := New(Config{Log: log})
+	d.guildZones[guildNoatum].Clan = 7 // owned Noatum, so kingdomless players pay
 	w := world.New(world.Config{GridDim: 4096}, log, db, d.Handle)
 
 	gotX, gotY, ok := d.freeTeleportCellInArea(

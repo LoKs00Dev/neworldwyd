@@ -227,8 +227,10 @@ func TestGenerateMobQueueFallback(t *testing.T) {
 		SegX: [5]int16{20}, SegY: [5]int16{20},
 		LeaderTmpl: genMobTemplate(5),
 	}
-	w.RegisterGenerators([]*Generator{g})
-	ids := w.GenerateMob(0)
+	gens := make([]*Generator, 9) // block 8: past the Coliseum waves, which never respawn
+	gens[8] = g
+	w.RegisterGenerators(gens)
+	ids := w.GenerateMob(8)
 	if len(ids) != 1 || g.CurrentNumMob != 1 {
 		t.Fatalf("setup: ids=%v CurrentNumMob=%d, want 1/1", ids, g.CurrentNumMob)
 	}
@@ -264,5 +266,43 @@ func TestGenerateMobNegativeCapSpawnsStaticMerchant(t *testing.T) {
 	}
 	if got := len(w.GenerateMob(0)); got != 0 {
 		t.Fatalf("second GenerateMob spawned %d, want cap reached", got)
+	}
+}
+
+func TestRebuildGeneratorsFixesDriftedCounter(t *testing.T) {
+	w := New(Config{GridDim: 64}, slogDiscard(), nil, nil)
+	gens := make([]*Generator, MaxUser+1)
+	g := &Generator{
+		MaxNumMob: 1, SegX: [5]int16{20}, SegY: [5]int16{20},
+		LeaderTmpl: genMobTemplate(0),
+	}
+	gens[MaxUser] = g
+	w.RegisterGenerators(gens)
+	if ids := w.GenerateMob(MaxUser); len(ids) != 1 {
+		t.Fatalf("spawned %d, want 1", len(ids))
+	}
+	g.CurrentNumMob = 7 // drift
+	fixed := w.RebuildGenerators()
+	if len(fixed) != 1 || fixed[0] != [3]int{MaxUser, 7, 1} || g.CurrentNumMob != 1 {
+		t.Fatalf("fixed = %v, CurrentNumMob = %d; want [{%d 7 1}] and 1", fixed, g.CurrentNumMob, MaxUser)
+	}
+	if again := w.RebuildGenerators(); len(again) != 0 {
+		t.Fatalf("second rebuild fixed %v, want none", again)
+	}
+}
+
+func TestSetGeneratorLeaderExp(t *testing.T) {
+	w := New(Config{GridDim: 64}, slogDiscard(), nil, nil)
+	g := &Generator{LeaderTmpl: genMobTemplate(0)}
+	binary.LittleEndian.PutUint32(g.LeaderTmpl[44:], 70)
+	w.RegisterGenerators([]*Generator{g})
+	if lvl := w.GeneratorLeaderLevel(0); lvl != 70 {
+		t.Fatalf("level = %d, want 70", lvl)
+	}
+	if !w.SetGeneratorLeaderExp(0, 12345) || binary.LittleEndian.Uint64(g.LeaderTmpl[32:]) != 12345 {
+		t.Fatal("Exp @32 not written")
+	}
+	if w.SetGeneratorLeaderExp(5, 1) {
+		t.Fatal("unknown generator must report false")
 	}
 }

@@ -52,6 +52,10 @@ func (d *Dispatcher) messageChat(w *world.World, s *world.Session, _ protocol.He
 	case "guildtax":
 		d.guildTax(w, s, text)
 	default:
+		if s.MuteChat { // _MSG_MessageChat.cpp:175: the toggles above still work
+			d.sendClientMessage(w, s, noSpeak)
+			return
+		}
 		// Public speech → everyone in view (HEADER.ID = speaker).
 		w.BroadcastInView(s.Conn, protocol.MsgMessageChat, payload)
 	}
@@ -73,20 +77,30 @@ func (d *Dispatcher) messageWhisper(w *world.World, s *world.Session, _ protocol
 		return
 	}
 	name := cstr(body.MobName[:])
-	if name == "" && len(body.String) > 0 && body.String[0] == '-' {
-		d.guildChat(w, s, body)
-		return
+	channel := byte(0) // '-' guild or '=' party line
+	if name == "" && len(body.String) > 0 && (body.String[0] == '-' || body.String[0] == '=') {
+		channel = body.String[0]
 	}
-	if name == "" && len(body.String) > 0 && body.String[0] == '=' {
-		d.partyChat(w, s, body)
-		return
-	}
-	if d.runCommand(w, s, name, body.String) {
+	if channel == 0 && d.runCommand(w, s, name, body.String) {
 		// Freeze investigation: commands were invisible in the logs (the recv
 		// packet line only shows 0x0334), so incident timelines could not tell a
 		// teleport command from a plain whisper. Keyword only — no whisper text.
 		d.log.Info("chat command", "conn", s.Conn, "cmd", strings.TrimPrefix(name, "/"))
 		return // a slash command (the client sends "/x" as a whisper to "x")
+	}
+	// _MSG_MessageWhisper.cpp:1416: a muted player keeps the commands but loses
+	// whisper, "/r", guild and party chat.
+	if s.MuteChat {
+		d.sendClientMessage(w, s, noSpeak)
+		return
+	}
+	switch channel {
+	case '-':
+		d.guildChat(w, s, body)
+		return
+	case '=':
+		d.partyChat(w, s, body)
+		return
 	}
 	// "/r" answers whoever whispered last (the "PM, /r" region of
 	// _MSG_MessageWhisper.cpp, pUser[conn].LastChat). No one yet: not connected.
@@ -104,6 +118,16 @@ func (d *Dispatcher) messageWhisper(w *world.World, s *world.Session, _ protocol
 	}
 	e := w.Entity(s.Conn)
 	if e == nil {
+		return
+	}
+	// "/<nick>" with no text asks about that player (_MSG_MessageWhisper.cpp:1616-1646).
+	if len(body.String) == 0 || body.String[0] == 0 {
+		if te := w.Entity(target.Conn); te != nil && target.Mode == world.UserPlay {
+			d.sendClientMessage(w, s, d.playerInfoLine(w, te))
+			if te.Snd != "" {
+				d.sendClientMessage(w, s, nnSndMessage+" "+te.Snd)
+			}
+		}
 		return
 	}
 	// The legacy writes the speaker's name into MobName before forwarding, and
@@ -158,8 +182,8 @@ func privateWhisperText(in []byte) []byte {
 // A player outside any party is its own leader with an empty list, so nobody
 // receives it. Summons share the PartyList and are skipped (no session).
 //
-// Not reproduced: the MuteChat gate, which is not modeled yet (see magicTrumpet),
-// and the chat_party ChatLog line — the text is never logged.
+// The MuteChat gate runs in messageWhisper. Not reproduced: the chat_party
+// ChatLog line — the text is never logged.
 func (d *Dispatcher) partyChat(w *world.World, s *world.Session, body protocol.MsgWhisperBody) {
 	e := w.Entity(s.Conn)
 	if e == nil {
@@ -405,6 +429,10 @@ func (d *Dispatcher) runCommand(w *world.World, s *world.Session, name string, a
 		d.createGuild(w, s, args)
 		return true
 	}
+	if cmd == "index" {
+		d.guildIndex(w, s)
+		return true
+	}
 	if cmd == "subcreate" {
 		d.subcreate(w, s, args)
 		return true
@@ -640,10 +668,13 @@ const itemMagicTrumpet = 3330
 //     told why nothing happened.
 //   - An empty message is refused instead of shouting "[Nome]> " and eating a
 //     trumpet anyway.
-//   - The MuteChat gate (:118) has no counterpart — muting is not modeled yet.
 func (d *Dispatcher) magicTrumpet(w *world.World, s *world.Session, args []byte) {
 	e := w.Entity(s.Conn)
 	if e == nil {
+		return
+	}
+	if s.MuteChat { // :119, before the trumpet is looked up
+		d.sendClientMessage(w, s, noSpeak)
 		return
 	}
 	text := strings.TrimSpace(cstr(args))
@@ -734,6 +765,24 @@ func (d *Dispatcher) showNick(w *world.World, s *world.Session, rest string) {
 	if te.Snd != "" { // the target's /snd away message (_MSG_MessageWhisper.cpp:1640)
 		d.sendClientMessage(w, s, nnSndMessage+" "+te.Snd)
 	}
+}
+
+// playerInfoLine is "<name> Cidadania: %d / Fama: %d [<guild>]" (_NN_Check_User_Info).
+func (d *Dispatcher) playerInfoLine(w *world.World, e *world.Entity) string {
+	line := fmt.Sprintf("%s Cidadania: %d / Fama: %d", e.Name, e.Citizen, e.Fame)
+	if e.Guild != 0 {
+		name := d.guildDisplayName(w, e.Guild)
+		if e.GuildLevel >= 6 && e.GuildLevel < guildLeaderLevel {
+			// Asked by the user; the legacy line has no rank.
+			sub := "Sublider"
+			if gi, ok := w.GuildInfo(e.Guild); ok && e.GuildLevel <= 8 && gi.SubNames[e.GuildLevel-6] != "" {
+				sub = gi.SubNames[e.GuildLevel-6]
+			}
+			name += " - " + sub
+		}
+		line += " [" + name + "]"
+	}
+	return line
 }
 
 // firstToken returns the first whitespace-separated token of s.

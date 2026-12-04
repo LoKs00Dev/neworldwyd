@@ -179,6 +179,10 @@ func (f *fakeAPI) ListGuildRelations(_ context.Context, _ *dbv1.ListGuildRelatio
 func (f *fakeAPI) LoadGuildZones(_ context.Context, _ *dbv1.LoadGuildZonesRequest, _ ...grpc.CallOption) (*dbv1.LoadGuildZonesResponse, error) {
 	return &dbv1.LoadGuildZonesResponse{}, nil
 }
+func (f *fakeAPI) NextGuildMedal(context.Context, *dbv1.NextGuildMedalRequest, ...grpc.CallOption) (*dbv1.NextGuildMedalResponse, error) {
+	return &dbv1.NextGuildMedalResponse{Serial: 1}, nil
+}
+
 func (f *fakeAPI) SaveGuildCitizen(_ context.Context, _ *dbv1.SaveGuildCitizenRequest, _ ...grpc.CallOption) (*dbv1.SaveGuildCitizenResponse, error) {
 	return &dbv1.SaveGuildCitizenResponse{Ok: true}, nil
 }

@@ -680,6 +680,7 @@ func TestSameKingdomPlayerAttacksDoNotDamageOrEngageNPC(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			db := skillCombatDB(1 << 2)
 			db.loadResult.Clan = kingdom
+			db.loadResult.Equip[capeEquipSlot] = kingdomCape(kingdom)
 			addr, stop, w := startServerSkillsTargetMob(t, db, targetMobWithClan("Guard", kingdom, 0, 5000))
 			defer stop()
 			c := enterWorld(t, addr)
@@ -712,6 +713,7 @@ func TestKingdomCombatStillAllowsOpponentsAndNonKingdomRules(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			db := skillCombatDB(0)
 			db.loadResult.Clan = tt.playerClan
+			db.loadResult.Equip[capeEquipSlot] = kingdomCape(tt.playerClan)
 			addr, stop, w := startServerSkillsTargetMob(t, db, targetMobWithClan("Target", tt.npcClan, 0, 5000))
 			defer stop()
 			c := enterWorld(t, addr)

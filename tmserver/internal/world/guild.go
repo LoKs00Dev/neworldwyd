@@ -10,6 +10,18 @@ type GuildInfo struct {
 	Name    string
 	Fame    int32
 	Citizen uint8 // GuildInfo.Citizen: the channel (ServerIndex+1) members inherit
+	// SubNames are the sub-guild names of ranks 6, 7 and 8 (/subcreate).
+	SubNames [3]string
+}
+
+// SetGuildSubName sets the sub-guild name of rank level (6-8). Loop-only.
+func (w *World) SetGuildSubName(id uint16, level uint8, name string) {
+	if level < 6 || level > 8 {
+		return
+	}
+	gi := w.guilds[id]
+	gi.SubNames[level-6] = name
+	w.guilds[id] = gi
 }
 
 // GuildInfo returns the registered name/fame for a guild id, or false if

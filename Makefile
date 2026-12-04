@@ -1,4 +1,4 @@
-.PHONY: port-status build binaries test lint fmt vet run run-local vuln tidy proto certs certs-clean exp-data item-icons item-icons-publish
+.PHONY: port-status port-status-docs build binaries test lint fmt vet run run-local vuln tidy proto certs certs-clean exp-data item-icons item-icons-publish
 
 build:
 	go build ./...
@@ -76,3 +76,7 @@ certs-clean:
 # Flags: ARGS="-files" | "-missing" | "-all" | "-json".
 port-status:
 	go run ./tools/portstat $(ARGS)
+
+# Rewrite the port-progress table in README.md and docs/STATUS.md.
+port-status-docs:
+	go run ./tools/portstat -readme README.md,docs/STATUS.md

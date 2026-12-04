@@ -379,6 +379,7 @@ func TestArchLindyLateUnlockAndCapeBroadcast(t *testing.T) {
 			db := &archRelogDB{newDB()}
 			db.loadResult = archState(399)
 			db.loadResult.Clan, db.loadResult.Fame = tc.clan, 1
+			db.loadResult.Equip[capeEquipSlot] = kingdomCape(tc.clan)
 			first := lindyRecipe(&db.loadResult, 0)
 			second := lindyRecipe(&db.loadResult, 7)
 			third := lindyRecipe(&db.loadResult, 14)

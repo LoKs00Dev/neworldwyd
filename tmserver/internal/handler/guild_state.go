@@ -81,6 +81,9 @@ func (d *Dispatcher) applyGuildStateSnapshot(w *world.World, snap guildStateSnap
 			w.SetGuildName(guild.ID, guild.Name)
 			w.SetGuildFame(guild.ID, guild.Fame)
 			w.SetGuildCitizen(guild.ID, guild.Citizen)
+			for i, name := range guild.SubNames {
+				w.SetGuildSubName(guild.ID, uint8(6+i), name)
+			}
 		}
 	}
 	if snap.zonesErr != nil {

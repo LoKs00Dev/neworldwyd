@@ -171,6 +171,8 @@ type Guild struct {
 	Clan    uint8
 	Fame    int32
 	Citizen uint8
+	// SubNames are the sub-guild names of the members ranked 6, 7 and 8.
+	SubNames [3]string
 }
 
 // GuildRelationKind identifies one directed guild relation row.

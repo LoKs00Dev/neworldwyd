@@ -54,6 +54,9 @@ func (d *Dispatcher) dropItem(w *world.World, s *world.Session, _ protocol.Heade
 		d.notify(w, s, NoticeCantDropHere)
 		return
 	}
+	if !d.cfg.DropItem {
+		return // gameconfig "DropItem 0": the item stays in the bag
+	}
 	if int(body.SourType) == world.ItemPlaceEquip || int(body.SourType) != world.ItemPlaceCarry {
 		return // can't drop equipped directly; only CARRY in this batch
 	}
@@ -69,13 +72,12 @@ func (d *Dispatcher) dropItem(w *world.World, s *world.Session, _ protocol.Heade
 		return // non-droppable
 	}
 
-	id := w.CreateGroundItem(item, int16(body.GridX), int16(body.GridY))
-	if id < 0 {
-		return // floor full
+	if d.dropToGround(w, item, int16(body.GridX), int16(body.GridY), int16(body.Rotate)) < 0 {
+		d.sendClientMessage(w, s, "Can't create object(item)") // _MSG_DropItem.cpp:117, item stays
+		return
 	}
 	e.Carry[slot] = world.Item{} // clear source
 	w.Send(s, protocol.MsgCNFDropItem, slotPayload(slot))
-	// UNVERIFIED: _MSG_CreateItem broadcast (ground spawn in view) — deferred.
 }
 
 // getItem handles _MSG_GetItem (0x0270), handlers/_MSG_GetItem.md: pick a floor
@@ -128,8 +130,8 @@ func (d *Dispatcher) getItem(w *world.World, s *world.Session, _ protocol.Header
 		return // inventory full/locked/occupied → leave on floor
 	}
 	e.Carry[slot] = gi.Item
-	w.RemoveGroundItem(id) // atomic claim point
 	w.Send(s, protocol.MsgCNFGetItem, slotPayload(slot))
+	d.removeFromGround(w, gi) // atomic claim point; DecayItem to the cell's viewers
 }
 
 // deleteItem handles _MSG_DeleteItem (0x02E4, Basedef.h:2371): destroy a carry
@@ -538,6 +540,8 @@ func (d *Dispatcher) useItem(w *world.World, s *world.Session, _ protocol.Header
 		d.useHealPotion(w, s, e, src)
 	case vol >= 173 && vol <= 175:
 		d.useNightmareScroll(w, s, e, src, vol-173)
+	case vol >= volContractLo && vol <= volContractHi:
+		d.useKingdomContract(w, s, e, src, vol)
 	case vol == volCartaDuelo:
 		d.useCartaDuelo(w, s, e, src)
 	case vol == volGuildBoard:
@@ -1955,7 +1959,7 @@ const (
 	efAcAdd      = 53 // EF_ACADD: extra AC — FLAT (summed with EF_AC), captura §E
 	efResistAll  = 54 // EF_RESISTALL: folds into all four EF_RESISTi — see itemResist
 	efMagic      = 60 // EF_MAGIC: flat magic-attack — excluded on the off-hand weapon slot only (Basedef.cpp:2447)
-	efDamageAdd  = 67 // EF_DAMAGEADD: extra flat damage — only counts for jewels (nUnique 41-50)
+	efDamageAdd  = 67 // EF_DAMAGEADD: never read into Damage by the legacy score (Basedef.cpp:3028)
 	efMagicAdd   = 68 // EF_MAGICADD: extra flat magic-attack — jewel-gated like EF_DAMAGEADD (Basedef.cpp:1699-1703)
 	efHpAdd2     = 69 // EF_HPADD2/EF_MPADD2: also fold into the HPADD%/MPADD% multiplier
 	efMpAdd2     = 70
@@ -2276,7 +2280,7 @@ func (d *Dispatcher) equipBonus(e *world.Entity) equipBonus {
 	var b equipBonus
 	var useAcAdd2 bool // per item, set before its effects are folded
 	// add folds one effect/value pair into the bonus. weaponSlot excludes weapon-hand
-	// EF_DAMAGE; dmgJewel gates EF_DAMAGEADD/EF_MAGICADD to nUnique 41-50 items;
+	// EF_DAMAGE; dmgJewel gates EF_MAGICADD to nUnique 41-50 items;
 	// offHand excludes EF_MAGIC on the off-hand weapon slot only.
 	add := func(eff uint8, val int32, weaponSlot, dmgJewel, offHand bool) {
 		switch eff {
@@ -2317,9 +2321,9 @@ func (d *Dispatcher) equipBonus(e *world.Entity) equipBonus {
 				b.damage += val
 			}
 		case efDamageAdd:
-			if dmgJewel { // only jewels (nUnique 41-50) contribute EF_DAMAGEADD
-				b.damage += val
-			}
+			// Not summed: BASE_GetCurrentScore builds Damage from EF_DAMAGE only
+			// (Basedef.cpp:3028) and never reads EF_DAMAGEADD, unlike EF_MAGICADD
+			// (Basedef.cpp:3194). User decision 2026-12-01: match the legacy.
 		case efMagic:
 			if !offHand { // BASE_GetMobAbility excludes only the off-hand weapon slot
 				b.magicRaw += val
@@ -2478,6 +2482,14 @@ func (d *Dispatcher) refreshScore(e *world.Entity) {
 	e.EquipAttSpeed, e.PvPDamage, e.ReflectPvP = 0, 0, 0
 	e.EquipForceDamage, e.ReflectDamage = 0, 0
 	if world.IsPlayer(e.ID) {
+		// The cape alone gives a player body (face < 4) its kingdom: clan 7-9 is
+		// dropped and re-derived on every recompute (Basedef.cpp:3213-3247).
+		if e.Clan != summonClan {
+			if e.Equip[0].Index/10 < 4 && e.Clan >= 7 && e.Clan <= 9 {
+				e.Clan = 0
+			}
+			e.Clan = kingClanFromCape(e.Clan, e.Equip[capeEquipSlot].Index)
+		}
 		// Basedef.cpp:3145-3149: MaxHp += MaxHp + 2*equipment CON (MP: INT),
 		// i.e. the whole pre-percent maximum is doubled. Issue #321 had left the
 		// doubling out; restored at the user's request (29/11) for legacy HP.
@@ -2696,6 +2708,9 @@ func (d *Dispatcher) sendScore(w *world.World, s *world.Session, e *world.Entity
 			"equip_attr", e.EquipmentAttributeHP, "hp_add_pct", e.HpAddPct, "aff_max_hp", e.AffMaxHP,
 			"buff_pct", affectBuffPct(e), "con", e.Con, "aff_con", e.AffCon, "soul", e.Soul, "affects", e.Affect)
 	}
+	// Temporary: compare with the client's HP bar ("4258 / 67113122" after the
+	// Shaman reset, 02/12). Remove once the cause is found.
+	d.log.Info("score push", "name", e.Name, "hp", sc.Hp, "max_hp", sc.MaxHp, "mp", sc.Mp, "max_mp", sc.MaxMp)
 	body := protocol.EncodeUpdateScore(sc)
 	w.SendTo(s, protocol.Header{Type: protocol.MsgUpdateScore, ID: uint16(s.Conn)}, body)
 	w.BroadcastInView(s.Conn, protocol.MsgUpdateScore, body) // excludes the source

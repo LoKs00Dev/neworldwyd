@@ -134,7 +134,13 @@ func (d *Dispatcher) spawnKefraMobs(w *world.World) {
 		}
 		// A failed placement remains pending; retrying cannot duplicate a boss
 		// or a group that already spawned on an earlier tick.
-		d.revealSpawned(w, w.GenerateMob(idx))
+		ids := w.GenerateMob(idx)
+		for _, id := range ids {
+			if m := w.Entity(id); m != nil {
+				m.NonCombatNPC = false // boss and its mages are always fightable
+			}
+		}
+		d.revealSpawned(w, ids)
 	}
 }
 

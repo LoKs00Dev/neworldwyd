@@ -10,8 +10,8 @@ import (
 )
 
 // Weekly guild war for the city zones (GuildProcess, Server.cpp:7067-7164;
-// DecideWinner :6664; Challange :2863; _MSG_Challange(Confirm).cpp). The arena
-// doors are not ported: the rewrite never sends MSG_CreateItem.
+// DecideWinner :6664; Challange :2863; _MSG_Challange(Confirm).cpp; arena doors
+// SetArenaDoor :6563).
 const (
 	guildWarDay        = time.Sunday // GuildDay 0
 	guildWarHour       = 20          // GuildHour, server local time
@@ -121,6 +121,7 @@ func (d *Dispatcher) tickGuildWar(w *world.World) {
 	switch next {
 	case 2:
 		d.clearGuildWarFields(w)
+		d.setDoors(w, arenaDoors[:], world.StateLocked)
 		for zone, spawn := range guildWarSpawns {
 			if z := d.guildZones[zone]; z.ChallengeGuild != 0 && z.ChargeGuild != 0 {
 				d.summonToGuildWar(w, z.ChargeGuild, zone, spawn.champion)
@@ -134,10 +135,13 @@ func (d *Dispatcher) tickGuildWar(w *world.World) {
 	case 4:
 		d.decideGuildWar(w)
 		d.clearGuildWarFields(w)
+		d.setDoors(w, arenaDoors[:], world.StateLocked)
 		for i := range d.guildZones {
 			d.guildZones[i].ChallengeGuild, d.guildZones[i].ChallengeMoney = 0, 0
 		}
 		d.saveGuildZones(w)
+	case 3:
+		d.setDoors(w, arenaDoors[:], world.StateOpen)
 	case 0:
 		for i := range d.guildZones {
 			if z := &d.guildZones[i]; i != guildNoatum && z.ChallengeGuild == 0 && z.Victory < 4 {

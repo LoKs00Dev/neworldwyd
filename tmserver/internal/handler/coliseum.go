@@ -1,0 +1,105 @@
+package handler
+
+import "github.com/LoKs00Dev/neworldwyd/tmserver/internal/world"
+
+// Daily Coliseum in Azran (GuildProcess, Server.cpp:6941-7060; ColoState). The
+// legacy runs it at GuildHour and NewbieHour, both 20 in the shipped build, so
+// only the GuildHour waves (blocks 0-2) and the level cap ever happen.
+const (
+	coliseumIdle      = 8   // ColoState at boot (Server.cpp:661) and after the event
+	coliseumMinLevel  = 150 // Colo150Limit (_MSG_Action.cpp:326) and ClearAreaLevel
+	coliseumKickLevel = 400
+)
+
+var (
+	coliseumArena      = areaBox{2604, 1708, 2648, 1744}
+	coliseumInnerDoors = [...]int{14, 15, 16, 17, 18} // SetColoseumDoor2
+)
+
+// coliseumState is ColoState plus Colo150Limit. Loop-only.
+type coliseumState struct {
+	state    uint8
+	levelCap bool
+}
+
+// coliseumWaves are the GenerateColoseum blocks per state entered (4..7).
+var coliseumWaves = map[uint8][]int{4: {1}, 5: {0, 1}, 6: {1, 2}, 7: {1, 2}}
+
+// tickColiseum advances at most one step per ProcessMinTimer pass.
+func (d *Dispatcher) tickColiseum(w *world.World) {
+	now := d.now()
+	c := &d.coliseum
+	if now.Hour() != guildWarHour {
+		return
+	}
+	minute := now.Minute()
+	switch {
+	case c.state == coliseumIdle && minute < 3:
+		*c = coliseumState{}
+	case c.state == 0 && minute >= 3:
+		c.state, c.levelCap = 1, true
+		d.setDoors(w, coliseumDoors[:], world.StateLocked)
+		d.clearAreaLevel(w, coliseumArena, coliseumMinLevel, coliseumKickLevel)
+	case c.state == 1 && minute >= 4:
+		c.state = 2
+		d.generateColiseum(w, 0)
+	case c.state == 2 && minute >= 5:
+		c.state = 3
+		d.setDoors(w, coliseumInnerDoors[:], world.StateOpen)
+	case c.state == 3 && minute >= 7, c.state == 4 && minute >= 9, c.state == 5 && minute >= 11, c.state == 6 && minute >= 13:
+		c.state++
+		for _, gen := range coliseumWaves[c.state] {
+			d.generateColiseum(w, gen)
+		}
+	case c.state == 7 && minute >= 15:
+		*c = coliseumState{state: coliseumIdle}
+		d.setDoors(w, coliseumDoors[:], world.StateOpen)
+		d.setDoors(w, coliseumInnerDoors[:], world.StateLocked)
+		d.deleteColiseum(w)
+	}
+}
+
+// generateColiseum is GenerateColoseum: 4-7 groups from one wave block.
+func (d *Dispatcher) generateColiseum(w *world.World, gen int) {
+	for n := 4 + w.Rand().Intn(4); n > 0; n-- {
+		d.revealSpawned(w, w.GenerateMob(gen))
+	}
+}
+
+// deleteColiseum is DeleteColoseum: the wave monsters still alive leave.
+func (d *Dispatcher) deleteColiseum(w *world.World) {
+	var ids []int
+	w.ForEachMob(func(id int, e *world.Entity) {
+		if e.HP > 0 && world.IsColiseumGenerator(int(e.GenIndex)) {
+			ids = append(ids, id)
+		}
+	})
+	for _, id := range ids {
+		w.RemoveGeneratorMob(id, 2)
+	}
+}
+
+// clearAreaLevel is ClearAreaLevel (Server.cpp:6311): players in box whose level
+// is within [minLv, maxLv] are revived if dead and recalled.
+func (d *Dispatcher) clearAreaLevel(w *world.World, box areaBox, minLv, maxLv int) {
+	w.ForEachPlaying(-1, func(s *world.Session, e *world.Entity) {
+		if !box.contains(e.X, e.Y) || int(e.Level) < minLv || int(e.Level) > maxLv {
+			return
+		}
+		if e.HP <= 0 {
+			e.HP = 2
+			d.sendScore(w, s, e)
+		}
+		d.recall(w, s, e)
+	})
+}
+
+// coliseumLevelGuard recalls a level 150+ player moving into the arena while the
+// Coliseum runs (_MSG_Action.cpp:326-337). It reports whether it did.
+func (d *Dispatcher) coliseumLevelGuard(w *world.World, s *world.Session, e *world.Entity, x, y int16) bool {
+	if !d.coliseum.levelCap || int(e.Level) < coliseumMinLevel || !coliseumArena.contains(x, y) {
+		return false
+	}
+	d.recall(w, s, e)
+	return true
+}

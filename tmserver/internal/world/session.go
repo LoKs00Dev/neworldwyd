@@ -130,8 +130,10 @@ type Session struct {
 	LastWhisperFrom string          // who last whispered to this player; "/r" replies there (legacy LastChat)
 	PartyChat       bool            // true blocks the party channel (partychat)
 	GuildChat       bool            // true blocks the guild channel (guildchat)
+	MuteChat        bool            // GM mute (CUser.MuteChat): blocks speech; per connection, cleared on reconnect
 	GuildDisable    bool            // hide guild tag (guildon/guildoff)
 	TradeMode       int             // non-zero while in auto-trade (blocks attacks)
+	CastleStatus    uint8           // CUser.CastleStatus: RegenMob passes spent on the Noatum altar
 	Trade           TradeState      // P2P direct-trade state (lote2-trade-autotrade.md)
 	AutoTrade       *AutoTradeState // non-nil while a personal shop is open (issue #115); TradeMode==1
 	LastAttackTick  uint32          // ClientTick of the last accepted attack (cadence gate)
@@ -289,6 +291,7 @@ type Entity struct {
 	WaitTicks          int16
 	SegmentX, SegmentY int16
 	GenIndex           int16
+	PotionCount        int // CMob.PotionCount: sales of 787/481 by this NPC (_MSG_Buy.cpp:302)
 	// Template is the raw STRUCT_MOB bytes this mob was spawned from (boot template,
 	// shared by reference — no copy). Retained so the mob can be re-spawned at its
 	// SpawnX/SpawnY after it dies (world/respawn.go). nil for players.

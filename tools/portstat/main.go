@@ -71,6 +71,7 @@ func main() {
 	asJSON := flag.Bool("json", false, "print JSON instead of a table")
 	chunk := flag.Int("chunk", 100, "split units longer than this many lines into blocks (0 = off)")
 	names := flag.Bool("names", true, "also count legacy C-style functions (name with '_') mentioned in Go")
+	docs := flag.String("readme", "", "comma-separated markdown files whose port-status block is rewritten")
 	flag.Parse()
 
 	files, err := loadCpp(*src, *all, *chunk)
@@ -95,7 +96,57 @@ func main() {
 		_ = enc.Encode(r)
 		return
 	}
+	if *docs != "" {
+		for _, path := range strings.Split(*docs, ",") {
+			if err := updateDoc(path, markdownTable(r)); err != nil {
+				fmt.Fprintln(os.Stderr, "portstat:", err)
+				os.Exit(1)
+			}
+			fmt.Println("atualizado:", path)
+		}
+		return
+	}
 	printTable(r, *perFile, *missing)
+}
+
+const (
+	blockStart = "<!-- port-status:start -->"
+	blockEnd   = "<!-- port-status:end -->"
+)
+
+// markdownTable renders the per-module progress for the README / STATUS page.
+func markdownTable(r fullReport) string {
+	var b strings.Builder
+	b.WriteString("| Módulo legado | Progresso | % | Linhas portadas |\n|---|---|---:|---:|\n")
+	row := func(s stat, bold bool) {
+		name, pct := strings.Replace(s.Name, "(root)", "Raiz (Basedef, CPSock)", 1), fmt.Sprintf("%.1f%%", s.Percent)
+		if bold {
+			name, pct = "**"+name+"**", "**"+pct+"**"
+		}
+		fmt.Fprintf(&b, "| %s | `%s` | %s | %d / %d |\n", name, bar(s.Percent), pct, s.LinesPorted, s.Lines)
+	}
+	for _, m := range r.Modules {
+		row(m, false)
+	}
+	row(r.Total, true)
+	return b.String()
+}
+
+// updateDoc replaces the text between the port-status markers of a markdown
+// file, leaving the rest untouched. Missing markers are an error, so a typo
+// never silently skips the update.
+func updateDoc(path, table string) error {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	s := string(b)
+	i, j := strings.Index(s, blockStart), strings.Index(s, blockEnd)
+	if i < 0 || j < i {
+		return fmt.Errorf("%s: markers %s / %s not found", path, blockStart, blockEnd)
+	}
+	s = s[:i+len(blockStart)] + "\n" + table + s[j:]
+	return os.WriteFile(path, []byte(s), 0o644)
 }
 
 // loadCpp parses every .cpp/.h file under root into units.

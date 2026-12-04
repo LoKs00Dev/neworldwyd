@@ -91,6 +91,7 @@ service AccountService {
   rpc LoadGuildZones(LoadGuildZonesRequest) returns (LoadGuildZonesResponse);
   rpc SaveGuildZone(SaveGuildZoneRequest) returns (SaveGuildZoneResponse);
   rpc SaveGuildCitizen(SaveGuildCitizenRequest) returns (SaveGuildCitizenResponse);
+  rpc NextGuildMedal(NextGuildMedalRequest) returns (NextGuildMedalResponse);
   rpc LoadGuildTowerState(LoadGuildTowerStateRequest) returns (LoadGuildTowerStateResponse);
   rpc SaveGuildTowerState(SaveGuildTowerStateRequest) returns (SaveGuildTowerStateResponse);
   rpc LoadCastleQuestState(LoadCastleQuestStateRequest) returns (LoadCastleQuestStateResponse);
@@ -458,6 +459,7 @@ message Guild {
   int32 clan = 3;
   int32 fame = 4;
   int32 citizen = 5;
+  repeated string sub_names = 6; // sub-guild names of ranks 6, 7, 8
 }
 
 enum GuildRelationKind {
@@ -508,6 +510,7 @@ message PromoteGuildMemberRequest {
   int64 account_id = 4;
   int32 slot = 5;
   int32 cost = 6;
+  string sub_name = 7;
 }
 message PromoteGuildMemberResponse {
   bool ok = 1;
@@ -559,6 +562,10 @@ message SaveGuildCitizenRequest {
   uint32 citizen = 2;
 }
 message SaveGuildCitizenResponse { bool ok = 1; }
+
+// NextGuildMedal reserves one Medalha do Mestre (509) serial.
+message NextGuildMedalRequest {}
+message NextGuildMedalResponse { uint32 serial = 1; }
 
 message GuildTowerState {
   uint32 owner_guild = 1;

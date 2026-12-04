@@ -392,6 +392,7 @@ func (d *Dispatcher) completeCharacterLogin(w *world.World, s *world.Session, st
 		// into Equip[0].sIndex (Basedef.cpp:4106, ProcessDBMessage.cpp). Only the
 		// wire copy changes; the saved body item does not.
 		if e := w.Entity(s.Conn); e != nil {
+			equip[0].Eff[2] = [2]uint8{world.EffectCitizen, e.Citizen} // ProcessDBMessage.cpp:762-763
 			if value, _, ok := activeTransform(e); ok {
 				equip[0].Index = transMesh(value)
 			}
@@ -556,6 +557,12 @@ func (d *Dispatcher) enterWorldView(w *world.World, s *world.Session) {
 	})
 	// (C) the newcomer sees the NPCs/monsters in view.
 	d.revealMobsInView(w, s)
+	// (D) and the world objects (city flags) in view.
+	d.itemViewDelta(w, s, 0, 0, false)
+	if d.castleWar.state != 0 {
+		d.sendCastleStateTo(w, s) // ProcessDBMessage.cpp:1133
+	}
+	d.clearCrown(w, s, w.Entity(s.Conn)) // ProcessDBMessage.cpp:1136
 }
 
 // revealMobsInView sends a MSG_CreateMob for every NPC/monster now in the player's
@@ -634,6 +641,13 @@ func (d *Dispatcher) createMobFrom(e *world.Entity, createType uint16) protocol.
 		sc := d.computeScore(e)
 		data.Level, data.Ac, data.Damage = sc.Level, sc.Ac, sc.Damage
 		data.Str, data.Int, data.Dex, data.Con = sc.Str, sc.Int, sc.Dex, sc.Con
+	} else {
+		// A monster's AC never reaches the client: it is the summon flag
+		// (GetFunc.cpp:1121-1127). Kefra's real 0 made it unattackable.
+		data.Ac = 1
+		if e.Clan == summonClan {
+			data.Ac = 0
+		}
 	}
 	return data
 }

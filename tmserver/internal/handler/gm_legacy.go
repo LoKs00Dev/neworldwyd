@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"fmt"
 	"strconv"
 	"strings"
 
@@ -134,6 +135,93 @@ func (d *Dispatcher) runLegacyGM(w *world.World, s *world.Session, line string) 
 			d.mobKilled(w, e, m)
 		}
 		d.sendClientMessage(w, s, "KILLKEFRA")
+	case "mute": // +mute <name> toggles CUser.MuteChat (imple.cpp:1517)
+		var t *world.Session
+		if len(f) > 1 {
+			t, _ = w.SessionByName(f[1])
+		}
+		if t == nil {
+			d.notify(w, s, NoticeNotConnected)
+			return true
+		}
+		t.MuteChat = !t.MuteChat
+		d.sendClientMessage(w, s, "MUTE")
+		d.sendClientMessage(w, t, chatProhibition)
+	case "muteall", "desmuteall": // imple.cpp:1537-1565; the legacy loop also stops at the first empty slot (bug), here every player is covered
+		mute := strings.ToLower(f[0]) == "muteall"
+		w.ForEachPlayer(func(ts *world.Session, _ *world.Entity) {
+			ts.MuteChat = mute
+			if mute {
+				d.sendClientMessage(w, ts, chatProhibition)
+			}
+		})
+		if mute {
+			d.sendClientMessage(w, s, "MUTE ALL")
+		} else {
+			d.sendClientMessage(w, s, "DESMUTE ALL")
+		}
+	case "chiefnotice": // +chiefnotice <text>: panel to every guild leader (SendNoticeChief)
+		text := rest(1)
+		w.ForEachPlayer(func(ts *world.Session, te *world.Entity) {
+			if te.GuildLevel == 9 && te.Guild > 0 {
+				d.sendClientMessage(w, ts, text)
+			}
+		})
+		d.sendClientMessage(w, s, "CHIEFNOTICE")
+	case "chiefsummon": // SendSummonChief (SendFunc.cpp:195): leaders of a city-holding guild go to its zone
+		w.ForEachPlayer(func(ts *world.Session, te *world.Entity) {
+			if te.GuildLevel != 9 || te.Guild == 0 {
+				return
+			}
+			zone := -1
+			for k, z := range d.guildZones {
+				if z.ChargeGuild != 0 && int(z.ChargeGuild)+d.serverIndex<<12 == int(te.Guild) {
+					zone = k
+					break
+				}
+			}
+			if zone < 0 {
+				return // the legacy returns for the whole loop here; skipping this leader is the safe reading
+			}
+			tx := 7*d.serverIndex/5 + 317
+			ty := 4025 - 2*d.serverIndex%5
+			if d.serverIndex/5 != 0 {
+				tx += zone
+			} else {
+				tx -= zone
+			}
+			d.doTeleport(w, ts, int16(tx), int16(ty))
+		})
+		d.sendClientMessage(w, s, "CHIEFSUMMON")
+	case "rebuild": // RebuildGenerator (Server.cpp:3814)
+		for _, c := range w.RebuildGenerators() {
+			d.log.Info("rebuild generator", "idx", c[0], "old", c[1], "new", c[2])
+		}
+		d.sendClientMessage(w, s, "REBUILDGENERATOR")
+	case "waterexp", "nigexp": // +waterexp <room 0=N 1=M 2=A> <exp> (imple.cpp:1206, 1390)
+		room, xp := num(1), int64(num(2))
+		start, end, done := 183, 191, "WATER EXP CHANGED" // Water A
+		if strings.ToLower(f[0]) == "nigexp" {
+			start, end, done = 2385, 2394, "NIGHTMARE EXP CHANGED"
+			switch room {
+			case 0:
+				start, end = 2368, 2375
+			case 1:
+				start, end = 2377, 2384
+			}
+		} else {
+			switch room {
+			case 0:
+				start, end = 171, 179
+			case 1: // the legacy loop ends at WATER_N_INITIAL+8 (typo); the M room is 10..18
+				start, end = 10, 18
+			}
+		}
+		for i := start; i <= end; i++ {
+			// Exp = xp * Leader level / FREEEXP; in memory only, the legacy also rewrote ./npc/<name>
+			w.SetGeneratorLeaderExp(i, xp*int64(w.GeneratorLeaderLevel(i))/freeExpLevel)
+		}
+		d.sendClientMessage(w, s, done)
 	case "gsummon": // +gsummon <guild>
 		g := uint16(num(1))
 		d.legacySummon(w, s, e, func(te *world.Entity) bool { return g != 0 && te.Guild == g })
@@ -164,6 +252,21 @@ func (d *Dispatcher) legacySummon(w *world.World, s *world.Session, e *world.Ent
 	}
 }
 
+// maxExpRatePct caps "+set rate" (100x).
+const maxExpRatePct = 10000
+
+// setExpRate changes the server-wide monster EXP rate, refusing values outside
+// 1..maxExpRatePct.
+// shortcut: lives until restart (then NWYD_EXP_RATE); persist it in
+// world_event_config if the web panel needs to own it.
+func (d *Dispatcher) setExpRate(pct int) bool {
+	if pct < 1 || pct > maxExpRatePct {
+		return false
+	}
+	d.expRatePct = pct
+	return true
+}
+
 // legacyGMSet is "+set <field> <value>" on the caller (imple.cpp:95-470).
 func (d *Dispatcher) legacyGMSet(w *world.World, s *world.Session, e *world.Entity, field string, num func(int) int, f []string) bool {
 	v := num(2)
@@ -173,6 +276,18 @@ func (d *Dispatcher) legacyGMSet(w *world.World, s *world.Session, e *world.Enti
 		d.sendSetHpMp(w, s, e)
 	}
 	switch field {
+	case "rate": // +set rate <percent>: server-wide EXP (not in the legacy)
+		if !d.setExpRate(v) {
+			now := d.expRatePct
+			if now == 0 {
+				now = 100
+			}
+			d.sendClientMessage(w, s, fmt.Sprintf("Taxa de EXP atual: %d%%. Use +set rate 1 a %d.", now, maxExpRatePct))
+			return true
+		}
+		d.log.Info("gm exp rate", "conn", s.Conn, "percent", v)
+		d.sendClientMessage(w, s, fmt.Sprintf("Taxa de EXP do servidor: %d%%", v))
+		return true
 	case "double": // +set double <n>: DOUBLEMODE = n, nonzero doubles PvE EXP (imple.cpp:1024)
 		// shortcut: lives until restart or the next world_event_config change; the
 		// web panel (double_exp_enabled) is the persistent switch.

@@ -2,6 +2,21 @@ package world
 
 import "testing"
 
+// The client's select screen reads "Cidadania" from effect 28 of the body item
+// (ProcessDBMessage.cpp:762-763).
+func TestCharacterSaveStampsCitizenOnBody(t *testing.T) {
+	w := New(Config{GridDim: 16}, slogDiscard(), nil, nil)
+	e := &Entity{Citizen: 1}
+	e.Equip[0] = Item{Index: 21}
+	save := w.CharacterSaveFor(&Session{Conn: 1}, e)
+	if len(save.Equip) != 1 || save.Equip[0].Eff3 != 28 || save.Equip[0].EffV3 != 1 {
+		t.Fatalf("saved body = %+v, want effect 28 value 1 in slot 3", save.Equip)
+	}
+	if e.Equip[0].Effects[2] != (Effect{}) {
+		t.Fatal("snapshot mutated the live body item")
+	}
+}
+
 func TestCharacterSaveExcludesEquipmentAttributeResources(t *testing.T) {
 	w := New(Config{GridDim: 16}, slogDiscard(), nil, nil)
 	e := &Entity{

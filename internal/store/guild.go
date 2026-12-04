@@ -148,7 +148,7 @@ func (s *Store) LeaveGuild(ctx context.Context, accountID int64, slot int) error
 
 // PromoteGuildMember assigns the first available sub-leader level (6, 7, 8) and
 // debits the leader in the same transaction.
-func (s *Store) PromoteGuildMember(ctx context.Context, guildID uint16, leaderAccountID int64, leaderSlot int, accountID int64, slot int, cost int32) (uint8, error) {
+func (s *Store) PromoteGuildMember(ctx context.Context, guildID uint16, leaderAccountID int64, leaderSlot int, accountID int64, slot int, cost int32, subName string) (uint8, error) {
 	tx, err := s.pool.Begin(ctx)
 	if err != nil {
 		return 0, fmt.Errorf("store: begin promote guild member: %w", err)
@@ -225,6 +225,9 @@ func (s *Store) PromoteGuildMember(ctx context.Context, guildID uint16, leaderAc
 	}
 	if err := setGuildMemberTx(ctx, tx, accountID, slot, charID, name, guildID, level); err != nil {
 		return 0, err
+	}
+	if _, err := tx.Exec(ctx, `UPDATE guild_member SET sub_name = $2 WHERE character_id = $1`, charID, subName); err != nil {
+		return 0, fmt.Errorf("store: set sub guild name: %w", err)
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return 0, fmt.Errorf("store: commit promote guild member: %w", err)
@@ -373,7 +376,11 @@ func (s *Store) SetGuildRelation(ctx context.Context, guildID, targetGuildID uin
 // ListGuilds returns every registered guild ordered by id.
 func (s *Store) ListGuilds(ctx context.Context) ([]domain.Guild, error) {
 	rows, err := s.pool.Query(ctx,
-		`SELECT id, name, clan, fame, citizen FROM guild ORDER BY id`)
+		`SELECT g.id, g.name, g.clan, g.fame, g.citizen,
+		        COALESCE((SELECT sub_name FROM guild_member m WHERE m.guild_id = g.id AND m.guild_level = 6 LIMIT 1), ''),
+		        COALESCE((SELECT sub_name FROM guild_member m WHERE m.guild_id = g.id AND m.guild_level = 7 LIMIT 1), ''),
+		        COALESCE((SELECT sub_name FROM guild_member m WHERE m.guild_id = g.id AND m.guild_level = 8 LIMIT 1), '')
+		   FROM guild g ORDER BY g.id`)
 	if err != nil {
 		return nil, fmt.Errorf("store: list guilds: %w", err)
 	}
@@ -381,7 +388,8 @@ func (s *Store) ListGuilds(ctx context.Context) ([]domain.Guild, error) {
 	var out []domain.Guild
 	for rows.Next() {
 		var g domain.Guild
-		if err := rows.Scan(&g.ID, &g.Name, &g.Clan, &g.Fame, &g.Citizen); err != nil {
+		if err := rows.Scan(&g.ID, &g.Name, &g.Clan, &g.Fame, &g.Citizen,
+			&g.SubNames[0], &g.SubNames[1], &g.SubNames[2]); err != nil {
 			return nil, fmt.Errorf("store: scan guild: %w", err)
 		}
 		out = append(out, g)

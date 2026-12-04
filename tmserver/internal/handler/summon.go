@@ -25,8 +25,13 @@ const summonClan = 4
 const affectSummonLife = 24
 
 // summonLifeTicks is the non-item summon lifespan: 20 affect ticks of 8s
-// (Server.cpp:3193-3196). The 28..37 "permanent" mounts are out of scope.
-const summonLifeTicks = 20
+// (Server.cpp:3193-3196). Templates 28..37 never expire.
+const (
+	summonLifeTicks      = 20
+	summonPermanentLo    = 28
+	summonPermanentHi    = 37
+	summonPermanentTicks = 2_000_000_000
+)
 
 // Baby mounts (crias, item 2330..2359) are equipment-backed summons: while the
 // item is alive in Equip[14], MountProcess creates the corresponding BaseSummon
@@ -136,7 +141,8 @@ func (d *Dispatcher) cellAvailable(w *world.World, x, y int16) bool {
 // The item-backed mount recall path uses refreshBabyMountSummon below; this
 // function stays on the spell/sItem==nil branch.
 func (d *Dispatcher) generateSummon(w *world.World, s *world.Session, e *world.Entity, summonID, count int) bool {
-	if count <= 0 || summonID < 0 || summonID >= len(d.summonMobs) || summonID >= len(summonBonus) || d.summonMobs[summonID] == nil {
+	permanent := summonID >= summonPermanentLo && summonID <= summonPermanentHi
+	if count <= 0 || summonID < 0 || summonID >= len(d.summonMobs) || summonID >= len(summonBonus) && !permanent || d.summonMobs[summonID] == nil {
 		return false
 	}
 	leaderID := e.Leader
@@ -165,7 +171,11 @@ func (d *Dispatcher) generateSummon(w *world.World, s *world.Session, e *world.E
 	if existing >= count {
 		return false
 	}
-	bonus := summonBonus[summonID]
+	// pSummonBonus is zero past the table, so the permanent templates do not scale.
+	bonus, life := summonBonus[8], uint32(summonPermanentTicks)
+	if !permanent {
+		bonus, life = summonBonus[summonID], summonLifeTicks
+	}
 	spawned := 0
 	for i := existing; i < count; i++ {
 		slot := -1
@@ -208,7 +218,7 @@ func (d *Dispatcher) generateSummon(w *world.World, s *world.Session, e *world.E
 		// clan-4 template as a town actor inside a city, and that flag would keep
 		// runsMobAI from ever letting it fight after the owner walks out.
 		mob.NonCombatNPC = false
-		mob.Affect[0] = world.Affect{Type: affectSummonLife, Time: summonLifeTicks}
+		mob.Affect[0] = world.Affect{Type: affectSummonLife, Time: life}
 		le.PartyList[slot] = id
 		if spawned == 0 {
 			d.sendAddParty(w, leaderID, leaderID, 0)

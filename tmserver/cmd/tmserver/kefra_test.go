@@ -24,7 +24,7 @@ func TestSpawnNPCsDefersKefraUntilStateLoad(t *testing.T) {
 	var config strings.Builder
 	// NPCGener indices are the block order; the bracketed number is a comment.
 	for idx := 0; idx <= 400; idx++ {
-		if idx > 0 && idx < 396 {
+		if idx != 8 && idx < 396 { // 8: first block past the Coliseum waves
 			fmt.Fprintf(&config, "# [%d]\nLeader: 0\n\n", idx)
 			continue
 		}
@@ -36,7 +36,7 @@ func TestSpawnNPCsDefersKefraUntilStateLoad(t *testing.T) {
 	log := slog.New(slog.DiscardHandler)
 	w := world.New(world.Config{GridDim: 64}, log, nil, nil)
 	spawnNPCs(w, dir, nil, false, nil, log)
-	if w.GeneratorAt(0) == nil || w.GeneratorAt(0).CurrentNumMob != 1 {
+	if w.GeneratorAt(8) == nil || w.GeneratorAt(8).CurrentNumMob != 1 {
 		t.Fatal("ordinary generator did not spawn")
 	}
 	for idx := 396; idx <= 400; idx++ {

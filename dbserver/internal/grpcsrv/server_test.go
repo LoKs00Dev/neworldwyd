@@ -260,7 +260,7 @@ func (f *fakeStore) SetGuildMember(_ context.Context, _ int64, _ int, _ string, 
 
 func (f *fakeStore) LeaveGuild(_ context.Context, _ int64, _ int) error { return nil }
 
-func (f *fakeStore) PromoteGuildMember(_ context.Context, _ uint16, _ int64, _ int, _ int64, _ int, _ int32) (uint8, error) {
+func (f *fakeStore) PromoteGuildMember(_ context.Context, _ uint16, _ int64, _ int, _ int64, _ int, _ int32, _ string) (uint8, error) {
 	return 6, nil
 }
 
@@ -282,6 +282,7 @@ func (f *fakeStore) LoadGuildZones(context.Context) ([]domain.GuildZone, error) 
 
 func (f *fakeStore) SaveGuildZone(context.Context, domain.GuildZone) error { return nil }
 func (f *fakeStore) SaveGuildCitizen(context.Context, uint16, uint8) error { return nil }
+func (f *fakeStore) NextGuildMedal(context.Context) (uint16, error)        { return 1, nil }
 
 func (f *fakeStore) LoadGuildTowerState(context.Context) (domain.GuildTowerState, error) {
 	return domain.GuildTowerState{}, nil

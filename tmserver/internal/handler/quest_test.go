@@ -212,6 +212,9 @@ func TestKibitaSoulWithRealTemplate(t *testing.T) {
 			st.Clan = tt.clan
 			st.Carry[7] = world.Item{Index: tt.stone, Effects: [3]world.Effect{{Effect: 61, Value: 9}}}
 			st.Equip[capeEquipSlot] = world.Item{Index: 4006}
+			if cape := kingdomCape(tt.clan); cape.Index != 0 {
+				st.Equip[capeEquipSlot] = cape
+			}
 			db.loadResult = st
 			addr, stop, npcID := startServerQuestNPC(t, db, tmpl)
 			defer stop()
@@ -800,6 +803,7 @@ func TestKingArchRejectsClanMismatch(t *testing.T) {
 	st.Equip[10] = world.Item{Index: 1742}
 	st.Equip[11] = world.Item{Index: 1762}
 	st.Clan = 8 // player is Clan 8 — mismatch
+	st.Equip[capeEquipSlot] = kingdomCape(clanAkelonia)
 	db.loadResult = st
 	addr, stop, npcID := startServerQuestNPC(t, db, tmpl)
 	defer stop()

@@ -1,18 +1,23 @@
 # Status do NeworldWYD
 
-Situação em **01/12/2026**. Mantido por **LoKs00Dev**.
+Situação em **04/12/2026**. Mantido por **LoKs00Dev**.
 
 Para ver o número atualizado a qualquer momento, rode `make port-status`.
 
 ## Progresso do port (C++ → Go)
 
-| Módulo legado | Portado | Observação |
-|---|---|---|
-| TMSrv (servidor do jogo) | **69,4%** | Núcleo do jogo; quase todos os handlers de mensagem já existem em Go |
-| Raiz (`Basedef`, `CPSock`) | **58,1%** | Tabelas, fórmulas e o protocolo de rede |
-| DBSrv (banco de contas) | **13,8%** | Baixo por desenho: o banco em arquivos foi trocado por PostgreSQL, não portado linha a linha |
-| BISrv (billing) | **15,1%** | Substituído por um gate gRPC simples |
-| **Total** | **62,0%** | 38.674 de 62.415 linhas de C++ |
+<!-- port-status:start -->
+| Módulo legado | Progresso | % | Linhas portadas |
+|---|---|---:|---:|
+| TMSrv | `[###############.....]` | 74.2% | 34813 / 46920 |
+| Raiz (Basedef, CPSock) | `[############........]` | 58.3% | 5238 / 8990 |
+| DBSrv | `[###.................]` | 13.8% | 878 / 6353 |
+| BISrv | `[###.................]` | 15.1% | 23 / 152 |
+| **TOTAL** | `[#############.......]` | **65.6%** | 40952 / 62415 |
+<!-- port-status:end -->
+
+DBSrv e BISrv ficam baixos por desenho: o banco em arquivos foi trocado por PostgreSQL e o billing
+por um gate gRPC simples. Atualize esta tabela com `make port-status-docs`.
 
 O número é uma estimativa que tende a ficar abaixo do real: código portado sem citação da origem
 não é contado. Veja "Progresso do port" em [ARQUITETURA.md](ARQUITETURA.md).
@@ -22,7 +27,7 @@ não é contado. Veja "Progresso do port" em [ARQUITETURA.md](ARQUITETURA.md).
 ### Infraestrutura
 - Quatro serviços em Go (tmServer, dbServer, binServer, webServer) com gRPC interno e mTLS opcional.
 - Protocolo CPSock compatível com o cliente 7662 sem modificação: ofuscação, checksum e framing.
-- Persistência em PostgreSQL, com 89 arquivos de migration aplicados automaticamente.
+- Persistência em PostgreSQL, com 46 migrations aplicadas automaticamente.
 - Importador das contas legadas (`dbserver convert`), com as senhas convertidas para argon2id.
 - Loop de jogo de dono único, sem locks, contra duplicação de itens.
 - RNG idêntico ao `rand()` do MSVC, para paridade de drops, refinos e críticos.
@@ -60,12 +65,17 @@ não é contado. Veja "Progresso do port" em [ARQUITETURA.md](ARQUITETURA.md).
 - Party, guild (estado, chat, info, expulsão e aliança) e guerra de guild.
 - Reinos (Hekalotia e Akelonia), capas, Rei e guerra de reinos.
 - Imposto das cidades e coletor de impostos com a guild dona da zona.
+- Medalhas de guild, sub-nomes de guild e zonas de guild.
+- Contratos do reino (itens de contrato de Hekalotia e Akelonia), coroa e dragões do reino.
+- Portões de troca (`trade_gate`) e regras de troca por guild.
 
 ### Quests e eventos
 - Quests do legado (`_MSG_Quest`), quest diária e quests de novato.
 - Pista de Runas: inscrição, kills, chefes, prêmios e portais.
 - Campo de Treino, com multiplicador de EXP e trava de nível.
 - Kefra: evento, Hall e persistência.
+- Coliseu diário de Azran.
+- Guerra de Castelos de Noatum (domingos 21:00), com altar e troca de dono.
 - Nightmare, Guerra de Torres, Castelo, Dragão Dourado, Guarda Real, Olho Crescente e Molar de Gárgula.
 - Sorteio horário (loteria).
 - Evoluções: Arch, Celestial, Sub Celestial, Circle e Soul do Mortal.
@@ -75,7 +85,7 @@ não é contado. Veja "Progresso do port" em [ARQUITETURA.md](ARQUITETURA.md).
   `/rei`, `/reino`, `/buffs`, `/sair`, `/destravar40`, `/destravar90` e `/arcana`. A lista completa está
   em [game.md](game.md).
 - Comandos de GM: `kick`, `notice`, `goto`, `summon`, `spawn`, `item`, `setlevel`, `setgold`, `ban`,
-  `unban`, `guildname`, `guildfame` e `sorteio`, além dos comandos legados.
+  `unban`, `guildname`, `guildfame`, `sorteio` e `noatum`, além dos comandos legados.
 
 ### Web-api (webServer)
 - Cadastro e login web, e lista dos meus personagens.
@@ -90,7 +100,7 @@ não é contado. Veja "Progresso do port" em [ARQUITETURA.md](ARQUITETURA.md).
 Arquivos legados com menos de 30% portado, segundo `make port-status ARGS="-files"`:
 
 - **TMSrv:** `CCastleZakum`, `CItem`, `CNPCGene.cpp`, `CUser`, `CReadFiles` (24%),
-  `ProcessClientMessage` (27%) e `_MSG_Trade` (25%).
+  `ProcessClientMessage` (27%).
   - Parte disso já existe em Go com outra estrutura, como o gerador de NPCs e a leitura de arquivos,
     mas sem citação da origem. Vale revisar e citar.
 - **DBSrv:** `Server.cpp`, `CReadFiles`, `CUser` e `CFileDB` (30%). Foram substituídos pelo PostgreSQL;

@@ -93,4 +93,5 @@ func (d *Dispatcher) moveMulticast(w *world.World, moverID int, oldX, oldY int16
 		}
 	})
 	d.revealMobsInView(w, moverSess)
+	d.itemViewDelta(w, moverSess, oldX, oldY, true)
 }

@@ -450,8 +450,9 @@ func (c *Client) LeaveGuild(ctx context.Context, accountID int64, slot int) erro
 
 // PromoteGuildMember assigns the first available sub-leader rank and charges the
 // leader in the same dbServer transaction.
-func (c *Client) PromoteGuildMember(ctx context.Context, guildID uint16, leaderAccountID int64, leaderSlot int, accountID int64, slot int, cost int32) (uint8, bool, error) {
+func (c *Client) PromoteGuildMember(ctx context.Context, guildID uint16, leaderAccountID int64, leaderSlot int, accountID int64, slot int, cost int32, subName string) (uint8, bool, error) {
 	resp, err := c.api.PromoteGuildMember(ctx, &dbv1.PromoteGuildMemberRequest{
+		SubName:         subName,
 		GuildId:         uint32(guildID),
 		LeaderAccountId: leaderAccountID,
 		LeaderSlot:      int32(leaderSlot),
@@ -536,6 +537,15 @@ func (c *Client) LoadGuildZones(ctx context.Context) ([]world.GuildZone, error) 
 		out = append(out, zoneFromProto(z))
 	}
 	return out, nil
+}
+
+// NextGuildMedal reserves one Medalha do Mestre (509) serial.
+func (c *Client) NextGuildMedal(ctx context.Context) (uint16, error) {
+	resp, err := c.api.NextGuildMedal(ctx, &dbv1.NextGuildMedalRequest{})
+	if err != nil {
+		return 0, fmt.Errorf("dbclient: next guild medal: %w", err)
+	}
+	return uint16(resp.GetSerial()), nil
 }
 
 // SaveGuildCitizen records the channel a guild belongs to.
@@ -623,12 +633,15 @@ func guildFromProto(g *dbv1.Guild) world.GuildRecord {
 	if g == nil {
 		return world.GuildRecord{}
 	}
+	var subs [3]string
+	copy(subs[:], g.GetSubNames())
 	return world.GuildRecord{
-		ID:      uint16(g.GetId()),
-		Name:    g.GetName(),
-		Clan:    uint8(g.GetClan()),
-		Fame:    g.GetFame(),
-		Citizen: uint8(g.GetCitizen()),
+		SubNames: subs,
+		ID:       uint16(g.GetId()),
+		Name:     g.GetName(),
+		Clan:     uint8(g.GetClan()),
+		Fame:     g.GetFame(),
+		Citizen:  uint8(g.GetCitizen()),
 	}
 }
 

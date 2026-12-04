@@ -207,10 +207,10 @@ func (d *Dispatcher) kingdomWarPortal(w *world.World, s *world.Session, e *world
 // why; once open the legacy treats the command as a whisper to nobody.
 func (d *Dispatcher) warBlocksTeleport(w *world.World, s *world.Session, cmd string) bool {
 	tower := d.events.tower.Phase()
-	if !kingdomWarTeleportCmds[cmd] || (d.rvr.state == 0 && tower == worldevents.TowerIdle) {
+	if !kingdomWarTeleportCmds[cmd] || (d.rvr.state == 0 && tower == worldevents.TowerIdle && d.castleWar.state == 0) {
 		return false
 	}
-	if d.rvr.state == 1 || tower == worldevents.TowerAnnounced {
+	if d.rvr.state == 1 || tower == worldevents.TowerAnnounced || d.castleWar.state == 1 {
 		d.sendClientMessage(w, s, msgNoWarTeleport)
 	} else {
 		d.notify(w, s, NoticeNotConnected)

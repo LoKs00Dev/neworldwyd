@@ -459,9 +459,18 @@ func (w *World) CharacterSaveFor(s *Session, e *Entity) CharacterSave {
 		cs.Affects = append(cs.Affects, a)
 	}
 	cs.Carry = savedItems(e.Carry[:])
-	cs.Equip = savedItems(e.Equip[:])
+	equip := e.Equip
+	if !equip[0].Empty() {
+		// The client reads "Cidadania" from the body item, on the select screen
+		// too (ProcessDBMessage.cpp:762-763 writes it into the saved MOB).
+		equip[0].Effects[2] = Effect{Effect: EffectCitizen, Value: e.Citizen}
+	}
+	cs.Equip = savedItems(equip[:])
 	return cs
 }
+
+// EffectCitizen is the body-item effect carrying the city citizenship.
+const EffectCitizen = 28
 
 // savedItems flattens a positional item array into the non-empty SavedItem slots.
 func savedItems(items []Item) []SavedItem {

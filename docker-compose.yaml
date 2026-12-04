@@ -83,6 +83,9 @@ services:
       context: .
       args:
         SVC: tmserver
+    environment:
+      # Server-wide monster EXP in percent; "/gm +set rate" changes it until restart.
+      NWYD_EXP_RATE: ${NWYD_EXP_RATE:-100}
     command:
       - "-addr"
       - ":8281"

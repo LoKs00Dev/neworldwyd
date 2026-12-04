@@ -182,7 +182,7 @@ func (d *Dispatcher) combineDust(w *world.World, e *world.Entity, item, prize in
 		}
 	}
 	r.Rand() // CreateItem rotation
-	w.CreateGroundItem(p, e.X, e.Y)
+	d.dropToGround(w, p, e.X, e.Y, 0)
 }
 
 // shama is the SHAMA case (_MSG_Quest.cpp:612-691): spend a pure circle to

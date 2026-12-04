@@ -15,6 +15,12 @@ import (
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/world"
 )
 
+// coliseumPad returns n generator blocks led by leader. Blocks 0-2 and 5-7 are
+// the Coliseum waves, never spawned at boot, so tests put their blocks after it.
+func coliseumPad(leader string, n int) string {
+	return strings.Repeat("# [pad]\n\tLeader: "+leader+"\n\tMinGroup: 0\n\tMaxGroup: 0\n\tMaxNumMob: 1\n\tStartX: 30\n\tStartY: 30\n\n", n)
+}
+
 func TestSpawnNPCsLeavesWaterGeneratorsForRoomLifecycle(t *testing.T) {
 	dir := t.TempDir()
 	runDir := filepath.Join(dir, "TMsrv", "run")
@@ -53,7 +59,7 @@ func TestSpawnNPCsWarnsMissingTemplates(t *testing.T) {
 	if err := os.MkdirAll(npcDir, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	const npcGener = `# [0]
+	npcGener := `# [0]
 	Leader: MissingLeader
 	MinGroup: 0
 	MaxGroup: 0
@@ -61,7 +67,7 @@ func TestSpawnNPCsWarnsMissingTemplates(t *testing.T) {
 	StartX: 10
 	StartY: 10
 
-# [1]
+` + coliseumPad("ExistingLeader", 7) + `# [8]
 	Leader: ExistingLeader
 	Follower: MissingFollower
 	MinGroup: 1
@@ -85,7 +91,7 @@ func TestSpawnNPCsWarnsMissingTemplates(t *testing.T) {
 	if g := w.GeneratorAt(0); g != nil {
 		t.Fatalf("missing leader generator = %#v, want skipped nil slot", g)
 	}
-	g := w.GeneratorAt(1)
+	g := w.GeneratorAt(8)
 	if g == nil {
 		t.Fatal("existing leader generator was not registered")
 	}
@@ -119,7 +125,7 @@ func TestSpawnNPCsResolvesLegacyTemplateNames(t *testing.T) {
 	if err := os.MkdirAll(npcDir, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	const npcGener = `# [0]
+	npcGener := coliseumPad("Reiners", 8) + `# [8]
 	Leader: Chefe_Treina.
 	MinGroup: 0
 	MaxGroup: 0
@@ -150,7 +156,7 @@ func TestSpawnNPCsResolvesLegacyTemplateNames(t *testing.T) {
 	w := world.New(world.Config{GridDim: 64}, logger, nil, nil)
 	spawnNPCs(w, dir, nil, false, nil, logger)
 
-	for i := 0; i < 2; i++ {
+	for i := 8; i < 10; i++ {
 		g := w.GeneratorAt(i)
 		if g == nil {
 			t.Fatalf("generator %d was not registered", i)

@@ -237,8 +237,8 @@ func (d *Dispatcher) attack(w *world.World, s *world.Session, h protocol.Header,
 		// AttributeMap PvP-arena tile (bit 0x40, under the ATTACKER), a target
 		// that has neither K on nor Guilty takes no damage. No duel exception —
 		// the duel arena tile is 0x44 and the legacy has none. towerPvP stands in
-		// for the tower war; the kingdom war lifts the gate (castle siege not modeled).
-		if pvpHit && combatHit && d.rvr.state == 0 && !d.towerPvP(e, target) && d.pvpArenaTile(e.X, e.Y) && !target.PKMode && !pkGuilty(target) {
+		// for the tower war; the kingdom and castle wars lift the gate.
+		if pvpHit && combatHit && d.rvr.state == 0 && d.castleWar.state == 0 && !d.towerPvP(e, target) && d.pvpArenaTile(e.X, e.Y) && !target.PKMode && !pkGuilty(target) {
 			writeDamage(payload, i, 0)
 			continue
 		}
@@ -248,7 +248,7 @@ func (d *Dispatcher) attack(w *world.World, s *world.Session, h protocol.Header,
 		// display value. Like the Guilty stamp below, it only runs outside cities
 		// and guild war areas (arena == 5 && village == 5, attacker's position;
 		// issue #421).
-		if pvpHit && combatHit && !d.dueling(s.Conn, tid) && !world.PvPZone(e.X, e.Y) && int(e.PKPoint) <= 10 && int(target.PKPoint) > 10 {
+		if pvpHit && combatHit && !d.dueling(s.Conn, tid) && !world.PvPZone(e.X, e.Y) && !d.castleWarMap(e.X, e.Y) && int(e.PKPoint) <= 10 && int(target.PKPoint) > 10 {
 			d.sendClientMessage(w, s, fmt.Sprintf(cantKillUser, int(e.PKPoint)))
 			writeDamage(payload, i, 0)
 			continue
@@ -310,14 +310,18 @@ func (d *Dispatcher) attack(w *world.World, s *world.Session, h protocol.Header,
 			dmg, mountLoss = mountAbsorb(target, dmg)
 			dmg = d.applyManaControl(w, e, target, tid, dmg)
 			hpBefore := target.HP
-			target.HP -= int32(dmg)
+			// Monster fairy 786/1936/1937 in Equip[13] divides the HP actually lost
+			// (_MSG_Attack.cpp:1570-1612; Kefra's "20x HP" item). The Dam entry keeps
+			// the full damage the client shows.
+			hpLoss := fairyHitHpLoss(target, dmg)
+			target.HP -= hpLoss
 			if target.HP < 0 {
 				target.HP = 0
 			}
 			ts := w.Session(tid)
 			// Drop the victim's heal target by the damage, or the regen tick heals
 			// it straight back (_MSG_Attack.cpp:1638-1642).
-			damageReqHp(ts, target, int32(dmg))
+			damageReqHp(ts, target, hpLoss)
 			if ts != nil && target.HP != hpBefore {
 				seen := false
 				for _, syncID := range hpSyncTargets {
@@ -1139,6 +1143,24 @@ func itemRawSanc(it world.Item) int {
 		}
 	}
 	return 0
+}
+
+// fairyHitHpLoss is the HP a hit removes from a target wearing a monster fairy:
+// 786 divides by sanc, 1936 by sanc*10, 1937 by sanc*1000 (sanc min 2).
+func fairyHitHpLoss(target *world.Entity, dmg int) int32 {
+	mult := 0
+	switch target.Equip[fairyEquipSlot].Index {
+	case 786:
+		mult = 1
+	case 1936:
+		mult = 10
+	case 1937:
+		mult = 1000
+	}
+	if mult == 0 {
+		return int32(dmg)
+	}
+	return int32(dmg / (max(itemRawSanc(target.Equip[fairyEquipSlot]), 2) * mult))
 }
 
 func (d *Dispatcher) foemaHealAmount(target *world.Entity, heal int32) int32 {

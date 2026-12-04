@@ -41,6 +41,7 @@ func resetTestSchema(ctx context.Context, pool *pgxpool.Pool) {
 	_, _ = pool.Exec(ctx, `
 		DROP TABLE IF EXISTS
 			capsule,
+			guild_medal_counter,
 			kefra_state,
 			sapphire_balance,
 			world_event_audit,

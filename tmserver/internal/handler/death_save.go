@@ -11,11 +11,10 @@ const itemResurrectScroll = 3463 // Pergaminho da Ressurreição
 // deathSave runs the top of MobKilled (MobKilled.cpp:67-162) for a downed
 // player: Nyerdes or the Resurrection Scroll. True means the death is cancelled,
 // so the caller skips the kill message, the penalties and the kill rewards.
-// The castle war state the legacy also checks is not modeled.
 func (d *Dispatcher) deathSave(w *world.World, s *world.Session, e *world.Entity) bool {
 	if fairy := &e.Equip[fairyEquipSlot]; fairy.Index == item769 {
 		switch tower := d.events.tower.Phase(); {
-		case d.rvr.state == 0 && tower == worldevents.TowerIdle:
+		case d.rvr.state == 0 && tower == worldevents.TowerIdle && d.castleWar.state == 0:
 			if level := refine.Level(*fairy); level > 0 {
 				// Legacy quirk: only a literal EF_SANC pair is rewritten, with
 				// the bare level (the pity counter is dropped).
@@ -33,7 +32,7 @@ func (d *Dispatcher) deathSave(w *world.World, s *world.Session, e *world.Entity
 			d.refreshEquip(w, s, e)
 			d.revive(w, s, e)
 			return true
-		case d.rvr.state == 1 || tower == worldevents.TowerAnnounced:
+		case d.rvr.state == 1 || tower == worldevents.TowerAnnounced || d.castleWar.state == 1:
 			// Legacy war state 1: the death is cancelled but HP stays at 0.
 			return true
 		}
@@ -57,6 +56,9 @@ func (d *Dispatcher) deathSave(w *world.World, s *world.Session, e *world.Entity
 func (d *Dispatcher) playerDowned(w *world.World, s *world.Session, killer, victim *world.Entity) {
 	vs := w.Session(victim.ID)
 	if vs != nil && d.deathSave(w, vs, victim) {
+		return
+	}
+	if d.castleAltarDeath(w, vs, victim) {
 		return
 	}
 	if d.dueling(s.Conn, victim.ID) {

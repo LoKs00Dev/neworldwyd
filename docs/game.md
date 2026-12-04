@@ -55,6 +55,7 @@
 ✅ /gm guildname \<id\> \<nome\>: registra o nome de uma guild (issue #131; só em memória — não há fluxo de criação de guild ainda) <br/>
 ✅ /gm guildfame \<id\> \<fama\>: registra a fama de uma guild (issue #131; mesma ferramenta admin-only do legado `+guildfame set`) <br/>
 ✅ /gm sorteio [on|off|premios \<id\> ...|premios padrao]: sorteio horário do legado (`ProcessSecMinTimer.cpp:869`): a cada 3700 s um jogador online ganha um dos prêmios no cargo. Nasce desligado; estado só em memória (reinício desliga e restaura os cupons 3210-3212) <br/>
+✅ /gm noatum [anunciar|abrir|fechar|fim]: força a Guerra de Noatum (que roda sozinha aos domingos 21:00-21:56, hora do servidor) para o passo pedido; sem argumento mostra o estado <br/>
 
 > `notice` sai como linha de chat prefixada `[GM]` (o pacote de aviso dedicado é
 > UNVERIFIED até uma captura). `ban`/`unban` gravam em `account.is_blocked` — o login

@@ -54,6 +54,7 @@ func (d *Dispatcher) mobKilled(w *world.World, killer, mob *world.Entity) {
 	// Refill auxiliaries after DespawnMob releases their population slot.
 	defer d.kefraMobKilled(w, mob)
 	d.kingdomKingKilled(w, mob)
+	d.castleGateKilled(w, mob)
 	// Observability for in-game EXP checks: every kill a player is credited for,
 	// with the mob's template level/EXP, so a "no EXP" report can be told apart
 	// from "the mob never died".
@@ -359,6 +360,9 @@ func (d *Dispatcher) applyMobExp(w *world.World, ks *world.Session, killer *worl
 	if gain <= 0 {
 		d.log.Info("exp zero", "name", killer.Name, "level", killer.Level, "class_master", killer.ClassMaster)
 		return
+	}
+	if d.expRatePct > 0 {
+		gain = max(gain*int64(d.expRatePct)/100, 1)
 	}
 	previousExp := killer.Exp
 	killer.Exp += gain

@@ -7,6 +7,8 @@ package world
 // decrements its population, so farmed areas repopulate in groups the way the
 // original world does. All of this is loop-only state.
 
+import "encoding/binary"
+
 // Generator is the runtime state of one NPCGener.txt block (NPCGENLIST,
 // CNPCGene.h:29-51): the spawn recipe plus the live population counter.
 type Generator struct {
@@ -313,4 +315,48 @@ func (w *World) emptyCellNear(x, y int16) (int16, int16, bool) {
 		}
 	}
 	return 0, 0, false
+}
+
+// SetGeneratorLeaderExp rewrites STRUCT_MOB.Exp (@32) of generator idx's leader
+// template, so later spawns reward it (the /gm waterexp and nigexp commands,
+// imple.cpp:1206-1495). Live mobs keep the Exp they were created with, like the
+// legacy ReadNPCGenerator reload. Reports false for an unusable generator.
+func (w *World) SetGeneratorLeaderExp(idx int, exp int64) bool {
+	g := w.GeneratorAt(idx)
+	if g == nil || len(g.LeaderTmpl) < 816 {
+		return false
+	}
+	binary.LittleEndian.PutUint64(g.LeaderTmpl[32:], uint64(exp))
+	return true
+}
+
+// GeneratorLeaderLevel is the leader template's BaseScore.Level (@44), 0 if none.
+func (w *World) GeneratorLeaderLevel(idx int) int32 {
+	g := w.GeneratorAt(idx)
+	if g == nil || len(g.LeaderTmpl) < 816 {
+		return 0
+	}
+	return int32(binary.LittleEndian.Uint32(g.LeaderTmpl[44:]))
+}
+
+// RebuildGenerators recounts every live mob per generator and fixes
+// CurrentNumMob where it drifted (RebuildGenerator, Server.cpp:3814-3841; blocks
+// below MaxUser are skipped like the legacy). It returns "idx old new" per fix.
+func (w *World) RebuildGenerators() [][3]int {
+	counts := make([]int, len(w.generators))
+	w.ForEachMob(func(_ int, e *Entity) {
+		if gi := int(e.GenIndex); gi >= 0 && gi < len(counts) {
+			counts[gi]++
+		}
+	})
+	var fixed [][3]int
+	for i := MaxUser; i < len(w.generators); i++ {
+		g := w.generators[i]
+		if g == nil || g.CurrentNumMob == counts[i] {
+			continue
+		}
+		fixed = append(fixed, [3]int{i, g.CurrentNumMob, counts[i]})
+		g.CurrentNumMob = counts[i]
+	}
+	return fixed
 }

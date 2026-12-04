@@ -58,6 +58,14 @@ func (d *Dispatcher) buy(w *world.World, s *world.Session, _ protocol.Header, pa
 	if s.Mode != world.UserPlay || len(payload) < 6 {
 		return
 	}
+	if e := w.Entity(s.Conn); e == nil || e.HP <= 0 {
+		w.AddCrackError(s, 10, 21) // dead buyer (_MSG_Buy.cpp:25)
+		return
+	}
+	if s.TradeMode != 0 || s.Trade.Active {
+		d.removeTrade(w, s) // buying closes the shop or trade instead (_MSG_Buy.cpp:31-42)
+		return
+	}
 	target := int(binary.LittleEndian.Uint16(payload[0:2]))
 	npcPos := int(int16(binary.LittleEndian.Uint16(payload[2:4])))
 	myPos := int(int16(binary.LittleEndian.Uint16(payload[4:6])))
@@ -85,11 +93,16 @@ func (d *Dispatcher) buy(w *world.World, s *world.Session, _ protocol.Header, pa
 		w.Send(s, protocol.MsgSendItem, protocol.EncodeSendItemBody(protocol.ItemPlaceCarry, myPos, itemToSel(e.Carry[myPos])))
 		return
 	}
+	priceIndex := int(item.Index) // the sub-guild look swap must not change the price (_MSG_Buy.cpp:37)
+	if !stampGuildItem(&item, e) {
+		d.sendClientMessage(w, s, onlyGuildMasterBuy)
+		return
+	}
 	if cost := d.itemAbility(item, efDonate); cost > 0 {
 		d.buyDonateItem(w, s, e, item, myPos, int32(cost))
 		return
 	}
-	base, ok := d.itemPrices[int(item.Index)]
+	base, ok := d.itemPrices[priceIndex]
 	village := world.Village(npc.X, npc.Y)
 	price, guildShare := d.shopPrice(base, village, e.Guild)
 	if !ok || base < 0 || price > int64(e.Coin) {
@@ -101,9 +114,16 @@ func (d *Dispatcher) buy(w *world.World, s *world.Session, _ protocol.Header, pa
 		}
 		return
 	}
+	if int(item.Index) == itemMasterMedal && d.medalSerial == 0 {
+		d.reserveGuildMedal(w) // no serial ready: the sale is refused, as with a zero GuildCounter
+		return
+	}
 	e.Coin -= int32(price)
 	d.creditCityTax(village, guildShare/2)
 	d.creditCityTax(guildNoatum, guildShare)
+	if int(item.Index) == itemMasterMedal {
+		d.stampMasterMedal(w, &item)
+	}
 	e.Carry[myPos] = item
 	d.log.Info("buy ok", "conn", s.Conn, "npcPos", npcPos, "item", item.Index, "myPos", myPos, "price", price, "gold", e.Coin)
 	// Reply in the EXACT order of the original (_MSG_Buy.cpp:271-296): the MSG_Buy
@@ -118,7 +138,22 @@ func (d *Dispatcher) buy(w *world.World, s *world.Session, _ protocol.Header, pa
 	w.SendTo(s, protocol.Header{Type: protocol.MsgBuy, ID: protocol.IDScene}, echo)
 	d.sendEtc(w, s, e)
 	w.Send(s, protocol.MsgSendItem, protocol.EncodeSendItemBody(protocol.ItemPlaceCarry, myPos, itemToSel(item)))
+	// _MSG_Buy.cpp:302-310: an event NPC leaves after POTIONCOUNT sales of the
+	// potions 787/481, and the 259/230 look is a one-sale NPC.
+	if item.Index == 787 || item.Index == 481 {
+		npc.PotionCount++
+		if npc.PotionCount > potionCount {
+			w.RemoveGeneratorMob(target, 3)
+			return
+		}
+	}
+	if face := mobFace(npc); face == 259 || face == 230 {
+		w.RemoveGeneratorMob(target, 3)
+	}
 }
+
+// potionCount is POTIONCOUNT (Server.cpp:629), the sales an event NPC makes of 787/481.
+const potionCount = 10
 
 // merchantInView is the gate _MSG_Buy.cpp:55-64 and _MSG_Sell.cpp:103-112 share:
 // only Merchant 1 trades items. Every other NPC with a Merchant tag (the skill
@@ -161,18 +196,47 @@ func (d *Dispatcher) sell(w *world.World, s *world.Session, _ protocol.Header, p
 	if s.Mode != world.UserPlay || len(payload) < 6 {
 		return
 	}
+	if e := w.Entity(s.Conn); e == nil || e.HP <= 0 {
+		w.AddCrackError(s, 10, 23) // dead seller (_MSG_Sell.cpp:25)
+		return
+	}
+	if s.Trade.Active {
+		d.removeTrade(w, s) // selling cancels an open trade instead (_MSG_Sell.cpp:32)
+		return
+	}
 	target := int(binary.LittleEndian.Uint16(payload[0:2]))
 	myType := int(int16(binary.LittleEndian.Uint16(payload[2:4])))
 	myPos := int(int16(binary.LittleEndian.Uint16(payload[4:6])))
 	npc := w.Entity(target)
 	e := w.Entity(s.Conn)
-	if e == nil || myType != 1 {
-		return // only inventory (Carry) sell supported this pass
-	}
-	if !carrySlotAccessible(e, myPos) {
+	if e == nil {
 		return
 	}
-	index := e.Carry[myPos].Index
+	// The sold item may sit in the equipment (slots 1-15), the inventory or the
+	// account cargo (_MSG_Sell.cpp:41-91, GetItemPointer).
+	var it *world.Item
+	switch myType {
+	case protocol.ItemPlaceEquip:
+		if myPos > 0 && myPos < world.MaxEquip {
+			it = &e.Equip[myPos]
+		}
+	case protocol.ItemPlaceCarry:
+		if carrySlotAccessible(e, myPos) {
+			it = &e.Carry[myPos]
+		}
+	case protocol.ItemPlaceCargo:
+		if s.TradeMode != 0 { // _MSG_Sell.cpp:38
+			d.notify(w, s, NoticeCantAutoTrade)
+			return
+		}
+		if cargo := w.Cargo(s.AccountID); cargo != nil && myPos >= 0 && myPos < world.MaxCargo {
+			it = &cargo.Items[myPos]
+		}
+	}
+	if it == nil {
+		return
+	}
+	index := it.Index
 	if index == 747 || index == 3193 || index == 3194 {
 		return // _MSG_Sell.cpp:93: never bought, no answer
 	}
@@ -215,10 +279,50 @@ func (d *Dispatcher) sell(w *world.World, s *world.Session, _ protocol.Header, p
 		d.creditCityTax(guildNoatum, cut)
 	}
 	e.Coin = int32(min(int64(e.Coin)+int64(sp), maxTradeCoin))
-	e.Carry[myPos] = world.Item{}
-	d.log.Info("sell ok", "conn", s.Conn, "slot", myPos, "gain", sp, "gold", e.Coin)
+	*it = world.Item{}
+	d.log.Info("sell ok", "conn", s.Conn, "place", myType, "slot", myPos, "gain", sp, "gold", e.Coin)
 	w.SendTo(s, protocol.Header{Type: protocol.MsgSell, ID: protocol.IDScene}, payload)
 	// Clear the sold slot on the client (sIndex 0) + refresh gold.
-	w.Send(s, protocol.MsgSendItem, protocol.EncodeSendItemBody(protocol.ItemPlaceCarry, myPos, protocol.SelItem{}))
+	w.Send(s, protocol.MsgSendItem, protocol.EncodeSendItemBody(myType, myPos, protocol.SelItem{}))
+	switch {
+	case myType == protocol.ItemPlaceEquip:
+		d.refreshEquip(w, s, e) // SendEquip + the lost gear's stats (_MSG_Sell.cpp:231)
+	case myType == protocol.ItemPlaceCargo:
+		w.SaveCargoThen(s, func(*world.World, *world.Session) {})
+	}
 	d.sendEtc(w, s, e)
+}
+
+const onlyGuildMasterBuy = "Somente o Mestre de Guilda pode comprar." // _NN_Only_Guild_Master_Can_Buy_It (114)
+
+// stampGuildItem marks the guild items an NPC sells with the buyer's guild
+// (_MSG_Buy.cpp:165-206): scroll 446, medal 508 and the vice/captain medals
+// 526-531 need a guild rank (526-531 at least 2) and carry effects 56/57 (guild
+// id) — 508 also effect 85 and the sub-guild look 532-534 of the worn Equip[12].
+// It reports false when the buyer may not buy the item.
+//
+// Medalha do Mestre 509 is stamped apart (stampMasterMedal). The legacy also writes
+// the guild id's low byte into both effects,
+// here the id is split high/low so itemGuild reads it back.
+func stampGuildItem(item *world.Item, e *world.Entity) bool {
+	idx := int(item.Index)
+	if idx != 508 && idx != 446 && (idx < 526 || idx > 531) {
+		return true
+	}
+	if e.GuildLevel == 0 || (e.GuildLevel < 2 && idx >= 526 && idx <= 531) {
+		return false
+	}
+	item.Effects[0] = world.Effect{Effect: efHWordGuild, Value: uint8(e.Guild >> 8)}
+	item.Effects[1] = world.Effect{Effect: efLWordGuild, Value: uint8(e.Guild)}
+	if idx == 508 {
+		sub := 0
+		if w := int(e.Equip[12].Index); w >= 526 && w <= 537 {
+			sub = (w-526)%3 + 1
+		}
+		item.Effects[2] = world.Effect{Effect: 85, Value: uint8(sub)}
+		if sub >= 1 && sub <= 3 {
+			item.Index = int16(sub + 531)
+		}
+	}
+	return true
 }

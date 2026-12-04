@@ -114,12 +114,14 @@ func run(logger *slog.Logger) error {
 	clientVersion := flag.Int("client-version", envInt("NWYD_CLIENT_VERSION", 7640), "MSG_AccountLogin.ClientVersion the client must send (protocol-spec says 7640; this 7662 'Cavaleiros de Kersef' build sends 12000)")
 	doubleExp := flag.Bool("double-exp", envBool("NWYD_DOUBLE_EXP", false), "DOUBLEMODE: double PvE experience (gameconfig double)")
 	newbieEvent := flag.Bool("newbie-event", envBool("NWYD_NEWBIE_EVENT", false), "NewbieEventServer: +15% exp and newbie under-100 bonus (gameconfig)")
+	dropItem := flag.Bool("drop-item", envBool("NWYD_DROP_ITEM", false), "gameconfig DropItem: let players drop items on the floor (shipped 0; dropped items are not shown to other clients yet)")
 	kefraLive := flag.Bool("kefra-live", envBool("NWYD_KEFRA_LIVE", false), "initial Kefra defeated state (true opens city); persisted cycle takes precedence; false halves PvE exp")
 	// Issue #383: a fresh character must reach displayed level 35 in ~15 min on
 	// the training grounds. The measured pace with the plain reward was ~1k exp/min
 	// (×0.425 from Kefra/newbie included) against the ~11.7k needed; dropping
 	// those reducers gives ~2.35×, and 6 closes the rest with headroom.
 	trainingFieldExp := flag.Int("training-field-exp", envInt("NWYD_TRAINING_FIELD_EXP", 6), "EXP multiplier for training-grounds kills (AttributeMap 0x80 generators) by mortals below stored level 35; replaces the global event modifiers there. 0 = legacy reward")
+	expRate := flag.Int("exp-rate", envInt("NWYD_EXP_RATE", 100), "server-wide monster EXP in percent (100 = unchanged, 200 = double)")
 	logSends := flag.Bool("log-sends", envBool("NWYD_LOG_SENDS", false), "log every S→C frame (conn/type/id/len) — client-freeze diagnostics (investigacao-freeze-cliente.md); high volume, enable only while reproducing an incident")
 	maintenanceCountdown := flag.Duration("maintenance-countdown", 30*time.Second, "on SIGINT/SIGTERM, warn in-play players for this long before shutting down (skipped when nobody is online)")
 	// Cast-buff duration tuning (issue #229). The legacy formula is
@@ -219,6 +221,7 @@ func run(logger *slog.Logger) error {
 	var baseMobs map[int][]byte
 	var summonMobs [][]byte
 	var vineMob []byte
+	var castleGateMob []byte
 	var castleQuests []content.CastleQuest
 	var dailyQuests map[int]content.DailyQuest
 	var levelItems []content.LevelItem
@@ -252,6 +255,12 @@ func run(logger *slog.Logger) error {
 		} else {
 			vineMob = vm
 			logger.Info("vine template loaded")
+		}
+		// CreateMob("GATE", ..., "npc") in SetCastleDoor; the content tree names it npc/Gate.
+		if gm, err := content.LoadNPCTemplate(*contentDir, "Gate"); err != nil {
+			logger.Warn("castle gate template not loaded (Noatum doors open without a GATE mob)", "err", err)
+		} else {
+			castleGateMob = gm
 		}
 		if cq, err := content.LoadCastleQuests(filepath.Join(*contentDir, "Common", "Settings", "CastleQuest.txt")); err != nil {
 			logger.Warn("castle quests not loaded (Castle/Zakum disabled)", "err", err)
@@ -323,11 +332,12 @@ func run(logger *slog.Logger) error {
 	dispatch := handler.New(handler.Config{
 		MaxNightmare:          *maxNightmare,
 		KefraEntriesPerScroll: *kefraEntriesPerScroll,
-		Log:                   logger, ClientVersion: int32(*clientVersion), BaseMobs: baseMobs, SummonMobs: summonMobs, VineMob: vineMob, ItemPrices: itemPrices, ItemEffects: itemEffects, ItemReqs: itemReqs,
+		Log:                   logger, ClientVersion: int32(*clientVersion), BaseMobs: baseMobs, SummonMobs: summonMobs, VineMob: vineMob, CastleGateMob: castleGateMob, ItemPrices: itemPrices, ItemEffects: itemEffects, ItemReqs: itemReqs,
 		ItemVolatiles: itemVolatiles, ItemPos: itemPos, ItemUnique: itemUnique, ItemGrades: itemGrades, ItemExtra: itemExtra, ItemNames: itemNames, Spells: spells, Heights: heights, Attrs: attrs,
 		SancRate:         sancRate,
 		ExpEvents:        level.ExpEvents{DoubleMode: *doubleExp, NewbieEvent: *newbieEvent, KefraLive: *kefraLive},
 		TrainingFieldExp: int64(*trainingFieldExp),
+		ExpRatePct:       *expRate,
 		CombineFamilies:  combineFamilies,
 		OdinCatalog:      odinCatalog,
 		CombineCatalog:   odinCatalog,
@@ -337,6 +347,7 @@ func run(logger *slog.Logger) error {
 		WorldEvents:      worldEvents,
 		CastleQuests:     castleQuests,
 		DailyQuests:      dailyQuests,
+		DropItem:         *dropItem,
 		LevelItems:       levelItems,
 		EventRNGSeed:     eventSeed,
 		AffectDuration: world.AffectDuration{
@@ -392,6 +403,7 @@ func run(logger *slog.Logger) error {
 	if *contentDir != "" {
 		spawnNPCs(w, *contentDir, attrs, npcConfig != nil, mobStatOverrides, logger)
 		seedWorldItems(w, *contentDir, logger)
+		dispatch.InitGates(w)
 	}
 	if npcConfig != nil {
 		// Retries while the dbServer is still coming up; ctx aborts the wait on
@@ -573,7 +585,7 @@ func spawnNPCs(w *world.World, dir string, attrs *content.Grid, skipMerchants bo
 
 	total := 0
 	for i := range wgens {
-		if wgens[i] != nil && !dbOwned[i] && !world.IsWaterGenerator(i) && !world.IsKefraGenerator(i) && world.NightmareGenerator(i) < 0 && !world.IsRuneQuestGenerator(i) && !world.IsKingdomWarGenerator(i) {
+		if wgens[i] != nil && !dbOwned[i] && !world.IsWaterGenerator(i) && !world.IsKefraGenerator(i) && world.NightmareGenerator(i) < 0 && !world.IsRuneQuestGenerator(i) && !world.IsKingdomWarGenerator(i) && !world.IsColiseumGenerator(i) && !world.IsNoatumTowerGenerator(i) {
 			total += len(w.GenerateMob(i))
 		}
 	}
@@ -606,6 +618,7 @@ func seedWorldItems(w *world.World, dir string, logger *slog.Logger) {
 		// Gates seed open (parity with CreateItem); locking arrives with the deferred
 		// event/timer systems. SeedWorldItem returns -1 only when the id table is full.
 		if id := w.SeedWorldItem(world.Item{Index: it.Index}, it.PosX, it.PosY, world.StateOpen); id >= 0 {
+			w.GroundItem(id).Rotate = it.Rotate
 			seeded++
 		}
 	}

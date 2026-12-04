@@ -110,6 +110,13 @@ func (d *Dispatcher) Tick(w *world.World) {
 	d.tickTowerWar(w)
 	d.tickKingdomWar(w)
 	d.tickGuildWar(w)
+	if d.tickCount%minTimerTickPeriod == 0 {
+		d.reserveGuildMedal(w)
+		d.relockGates(w)
+		d.tickColiseum(w)
+		d.tickCastleWar(w)
+	}
+	d.decayGroundItems(w)
 	d.tickCityTaxSave(w)
 	d.tickCastle(w)
 	d.tickWater(w)
@@ -477,6 +484,9 @@ func (d *Dispatcher) regenPlayers(w *world.World) {
 			return
 		}
 		d.expireWandererBags(w, s, e, now)
+		if d.tickCount%regenMobTicks == 0 {
+			d.chargeAltar(w, s, e)
+		}
 		// Expire the Divine buff when its wall-clock deadline passes (captura §B): drop
 		// the affect and push the (now lower) score + buff snapshot.
 		if e.DivineEnd > 0 && now >= e.DivineEnd && e.HasAffect(world.AffectDivine) {
@@ -735,7 +745,10 @@ func (d *Dispatcher) mobAttack(w *world.World, id int, e, target *world.Entity) 
 	}
 
 	body := protocol.MsgAttackBody{
-		CurrentHp:  e.HP,
+		// -1 = leave the receiver's HP/MP alone (GetFunc.cpp GetAttack).
+		CurrentHp:  -1,
+		CurrentMp:  -1,
+		ReqMp:      -1,
 		PosX:       uint16(e.X),
 		PosY:       uint16(e.Y),
 		TargetX:    uint16(target.X),
@@ -1279,7 +1292,7 @@ func (d *Dispatcher) mobAreaAttack(w *world.World, id int, e *world.Entity) {
 		skill = kefraSkillThorns
 	}
 	body := protocol.MsgAttackBody{
-		CurrentHp: e.HP, PosX: uint16(e.X), PosY: uint16(e.Y), TargetX: uint16(e.X), TargetY: uint16(e.Y),
+		CurrentHp: -1, CurrentMp: -1, ReqMp: -1, PosX: uint16(e.X), PosY: uint16(e.Y), TargetX: uint16(e.X), TargetY: uint16(e.Y),
 		AttackerID: uint16(id), SkillIndex: skill,
 	}
 	var hit []*world.Entity

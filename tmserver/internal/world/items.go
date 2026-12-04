@@ -41,16 +41,18 @@ const (
 //
 // The same id space also holds static world objects (gates/doors from
 // InitItem.csv): State carries their gate state (see gate.go) and Static marks
-// them so the pickup/decay paths leave them alone. For a dropped item State is 0
-// and Static is false.
+// them so the pickup/decay paths leave them alone. A dropped item is StateOpen
+// (CreateItem, Server.cpp:8075) and Static is false.
 type GroundItem struct {
 	ID     int
 	Item   Item
 	X      int16
 	Y      int16
 	Mode   int
-	State  int16 // gate state for Static world objects (STATE_OPEN/STATE_LOCKED); 0 for dropped items
+	State  int16 // STATE_OPEN/STATE_LOCKED; dropped items are always open
 	Static bool  // true for boot-seeded gates/doors: never picked up or decayed
+	Rotate int16 // facing from InitItem.csv, sent in MSG_CreateItem
+	Delay  int16 // pItem.Delay: decay passes left (dropped) or relock timer (gates)
 }
 
 // CreateGroundItem places item on the floor at (x,y) and indexes it in the
@@ -59,7 +61,7 @@ type GroundItem struct {
 func (w *World) CreateGroundItem(item Item, x, y int16) int {
 	for id := 1; id < MaxItem; id++ {
 		if w.ground[id] == nil {
-			w.ground[id] = &GroundItem{ID: id, Item: item, X: x, Y: y, Mode: 1}
+			w.ground[id] = &GroundItem{ID: id, Item: item, X: x, Y: y, Mode: 1, State: StateOpen}
 			w.grid.SetItem(int(x), int(y), uint16(id))
 			return id
 		}
@@ -81,6 +83,17 @@ func (w *World) SeedWorldItem(item Item, x, y, state int16) int {
 		}
 	}
 	return -1
+}
+
+// ForEachGroundItem calls fn for every floor item and world object, in id order
+// (seeded objects first). Static objects stay off the spatial grid, so view code
+// finds them here. fn may remove the item it is given. Loop-only.
+func (w *World) ForEachGroundItem(fn func(*GroundItem)) {
+	for _, gi := range w.ground {
+		if gi != nil {
+			fn(gi)
+		}
+	}
 }
 
 // GroundItem returns the floor item with the given id, or nil.

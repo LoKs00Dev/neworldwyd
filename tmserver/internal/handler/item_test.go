@@ -90,15 +90,25 @@ func TestDropAndGet(t *testing.T) {
 	c := enterWorld(t, addr)
 	defer c.Close()
 
+	// CreateItem multicasts the new floor item (dropper included, Height 0)
+	// before the CNFDropItem ack (_MSG_DropItem.cpp:115-140, Server.cpp:8097).
 	dropFrame(t, c, 0, 5, 5)
+	if ty, body, ok := readMaybe(t, c); !ok || ty != protocol.MsgCreateItem ||
+		le16(body[4:6]) != world.GroundItemIDOffset+1 || body[15] != world.StateOpen || body[16] != 0 {
+		t.Fatalf("drop got %#x % x ok=%v, want CreateItem of item 10001", ty, body, ok)
+	}
 	if ty, _, ok := readMaybe(t, c); !ok || ty != protocol.MsgCNFDropItem {
 		t.Fatalf("drop got %#x ok=%v, want CNFDropItem", ty, ok)
 	}
 
-	// First ground item gets id 1 ⇒ wire ItemID 10001.
+	// First ground item gets id 1 ⇒ wire ItemID 10001. The pickup is acked, then
+	// DecayItem goes to everyone viewing the cell (_MSG_GetItem.cpp:236-247).
 	getFrame(t, c, world.GroundItemIDOffset+1, 0)
 	if ty, _, ok := readMaybe(t, c); !ok || ty != protocol.MsgCNFGetItem {
 		t.Errorf("get got %#x ok=%v, want CNFGetItem", ty, ok)
+	}
+	if ty, body, ok := readMaybe(t, c); !ok || ty != protocol.MsgDecayItem || le16(body) != world.GroundItemIDOffset+1 {
+		t.Errorf("get got %#x ok=%v, want DecayItem of item 10001", ty, ok)
 	}
 }
 
@@ -134,9 +144,7 @@ func TestGetTooFar(t *testing.T) {
 	defer c.Close()
 
 	dropFrame(t, c, 0, 15, 15) // player is at (5,5); item is >3 cells away
-	if ty, _, ok := readMaybe(t, c); !ok || ty != protocol.MsgCNFDropItem {
-		t.Fatalf("drop got %#x ok=%v", ty, ok)
-	}
+	expect(t, c, protocol.MsgCNFDropItem)
 	getFrame(t, c, world.GroundItemIDOffset+1, 0)
 	if ty, _, ok := readMaybe(t, c); ok {
 		t.Errorf("far get produced %#x; should be rejected", ty)
@@ -144,7 +152,7 @@ func TestGetTooFar(t *testing.T) {
 }
 
 // TestDupRace proves the atomic claim: two gets of the same ground item ⇒ exactly
-// one CNFGetItem, the other DecayItem (the loop serializes them).
+// one CNFGetItem; the winner's view gets DecayItem and so does the loser.
 func TestDupRace(t *testing.T) {
 	addr, stop, _ := startServerClock(t, itemDB(1100))
 	defer stop()
@@ -152,19 +160,18 @@ func TestDupRace(t *testing.T) {
 	defer c.Close()
 
 	dropFrame(t, c, 0, 5, 5)
-	if ty, _, ok := readMaybe(t, c); !ok || ty != protocol.MsgCNFDropItem {
-		t.Fatalf("drop got %#x ok=%v", ty, ok)
-	}
+	expect(t, c, protocol.MsgCNFDropItem)
 
 	getFrame(t, c, world.GroundItemIDOffset+1, 0)
 	getFrame(t, c, world.GroundItemIDOffset+1, 1)
 
-	ty1, _, _ := readMaybe(t, c)
-	ty2, _, _ := readMaybe(t, c)
-	got := map[protocol.Type]int{ty1: 1}
-	got[ty2]++
-	if got[protocol.MsgCNFGetItem] != 1 || got[protocol.MsgDecayItem] != 1 {
-		t.Errorf("dup race responses = %#x, %#x; want one CNFGetItem + one DecayItem", ty1, ty2)
+	got := map[protocol.Type]int{}
+	for i := 0; i < 3; i++ {
+		ty, _, _ := readMaybe(t, c)
+		got[ty]++
+	}
+	if got[protocol.MsgCNFGetItem] != 1 || got[protocol.MsgDecayItem] != 2 {
+		t.Errorf("dup race responses = %v; want one CNFGetItem + two DecayItem", got)
 	}
 }
 
@@ -1086,9 +1093,10 @@ func TestTradingItemCarryMove(t *testing.T) {
 }
 
 // TestEquipBonusDivines verifies the divine effect types beyond the basic SIDC set
-// fold into the score: EF_SPECIAL1-4, EF_DAMAGEADD and EF_ACADD as instance effects.
+// fold into the score: EF_SPECIAL1-4 and EF_ACADD as instance effects. EF_DAMAGEADD
+// is ignored even on a damage jewel, like the legacy score (Basedef.cpp:3028).
 func TestEquipBonusDivines(t *testing.T) {
-	// Item 700 is a damage jewel (nUnique 45 ∈ [41,50]) so its EF_DAMAGEADD counts.
+	// Item 700 is a damage jewel (nUnique 45 ∈ [41,50]); its EF_DAMAGEADD still adds nothing.
 	d := New(Config{ItemUnique: map[int]int{700: 45}})
 	e := &world.Entity{}
 	// A ring with a divine special, a divine flat-damage and a divine flat-AC.
@@ -1101,8 +1109,8 @@ func TestEquipBonusDivines(t *testing.T) {
 	if b.special[0] != 10 {
 		t.Errorf("special[0] = %d, want 10", b.special[0])
 	}
-	if b.damage != 25 {
-		t.Errorf("damage = %d, want 25 (EF_DAMAGEADD on a jewel)", b.damage)
+	if b.damage != 0 {
+		t.Errorf("damage = %d, want 0 (legacy never reads EF_DAMAGEADD)", b.damage)
 	}
 	if b.ac != 7 {
 		t.Errorf("ac = %d, want 7 (EF_ACADD)", b.ac)
@@ -1123,8 +1131,7 @@ func TestEquipBonusSpecialAll(t *testing.T) {
 	}
 }
 
-// TestEquipBonusDamageAddGate confirms EF_DAMAGEADD is ignored on a NON-jewel item
-// (nUnique outside [41,50]) — only damage jewels contribute it (captura §B/E).
+// TestEquipBonusDamageAddGate confirms EF_DAMAGEADD is ignored on a NON-jewel item too.
 func TestEquipBonusDamageAddGate(t *testing.T) {
 	d := New(Config{}) // no nUnique → not a jewel
 	e := &world.Entity{}
@@ -2292,6 +2299,7 @@ func TestUseSeloDoGuerreiro(t *testing.T) {
 		Slot: 0, Name: "Hero", X: 5, Y: 5, HP: 1000, MaxHP: 1000,
 		Level: 354, ClassMaster: classMasterMortal, Clan: 7,
 	}
+	st.Equip[capeEquipSlot] = kingdomCape(clanHekalotia)
 	st.Carry[0] = world.Item{Index: itemSeloDoGuerreiro}
 	db.loadResult = st
 	addr, stop := startServerClockVol(t, db, nil)

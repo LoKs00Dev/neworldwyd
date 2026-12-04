@@ -14,8 +14,9 @@ import (
 const weatherAuto = int32(-1)
 
 // weatherTickPeriod is the roll cadence in world ticks. The legacy rolls once
-// per ProcessMinTimer pass (ProcessSecMinTimer.cpp:2791) and our tick is 1s.
-const weatherTickPeriod = 60
+// per ProcessMinTimer pass (ProcessSecMinTimer.cpp:2791), which runs every 12 s,
+// and our tick is 1s. Castle, war and tax blocks share the same pass.
+const weatherTickPeriod = minTimerTickPeriod
 
 // currentWeather is the single accessor for CurrentWeather. It feeds three
 // consumers: the MSG_CNFCharacterLogin snapshot (ProcessDBMessage.cpp:834), the

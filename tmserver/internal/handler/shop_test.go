@@ -38,6 +38,8 @@ type shopNPC struct {
 	wire     uint8 // CurrentScore.Merchant when it differs from MOB.Merchant (0 = same)
 	x, y     int16
 	grid     int
+	face     uint16 // Equip[0].sIndex (the NPC look); 0 = none
+	stock    uint16 // Carry[0] item; 0 = 1100
 }
 
 func startServerShopNPC(t *testing.T, persist world.Persistence, prices map[int]int32, vols map[int]int, n shopNPC) (string, func()) {
@@ -59,9 +61,14 @@ func startServerShopNPC(t *testing.T, persist world.Persistence, prices map[int]
 	}
 	binary.LittleEndian.PutUint32(tmpl[92+16:], 100) // MaxHp
 	binary.LittleEndian.PutUint32(tmpl[92+24:], 100) // Hp
-	binary.LittleEndian.PutUint16(tmpl[268:], 1100)  // Carry[0].sIndex
-	tmpl[268+2] = 61                                 // EF_AMOUNT
-	tmpl[268+3] = 120                                // stack amount
+	stock := uint16(1100)
+	if n.stock != 0 {
+		stock = n.stock
+	}
+	binary.LittleEndian.PutUint16(tmpl[140:], n.face) // Equip[0].sIndex
+	binary.LittleEndian.PutUint16(tmpl[268:], stock)  // Carry[0].sIndex
+	tmpl[268+2] = 61                                  // EF_AMOUNT
+	tmpl[268+3] = 120                                 // stack amount
 	if id := w.SpawnMob(tmpl, n.x, n.y); id != shopNPCID {
 		t.Fatalf("shop NPC spawned as id %d, want %d", id, shopNPCID)
 	}
@@ -314,4 +321,94 @@ func TestBuyFromFlaggedMerchant(t *testing.T) {
 
 	buyFrame(t, c, shopNPCID, 0, 3)
 	expect(t, c, protocol.MsgBuy)
+}
+
+// TestSellFromEquipment: an equipped item (slot 6) is sold straight from the
+// equipment (_MSG_Sell.cpp:62-70, isEquip → SendEquip); slot 0 stays refused.
+func TestSellFromEquipment(t *testing.T) {
+	db := newDB()
+	st := world.CharacterState{Slot: 0, Name: "Hero", X: 5, Y: 5, HP: 1000, MaxHP: 1000, Coin: 1000}
+	st.Equip[6] = world.Item{Index: 1100}
+	db.loadResult = st
+	addr, stop := startServerShop(t, db, map[int]int32{1100: 400})
+	defer stop()
+	c := enterWorld(t, addr)
+	defer c.Close()
+
+	sell := func(pos int) {
+		body := make([]byte, 8)
+		binary.LittleEndian.PutUint16(body[0:2], uint16(shopNPCID))
+		binary.LittleEndian.PutUint16(body[2:4], 0) // MyType = Equip
+		binary.LittleEndian.PutUint16(body[4:6], uint16(pos))
+		send(t, c, protocol.MsgSell, body)
+	}
+	sell(0)
+	if ty, _, ok := readMaybe(t, c); ok {
+		t.Fatalf("equip slot 0 produced %#x; must be refused in silence", ty)
+	}
+	sell(6)
+	expect(t, c, protocol.MsgSell)
+	expect(t, c, protocol.MsgUpdateEquip)
+	etc := expect(t, c, protocol.MsgUpdateEtc)
+	if got := int32(le(etc[28:32])); got != 1100 { // 1000 + 400/4
+		t.Errorf("gold = %d, want 1100", got)
+	}
+}
+
+// TestShopNPCLeavesAfterPotionSales: an NPC selling 787/481 leaves once it has
+// made more than POTIONCOUNT (10) sales (_MSG_Buy.cpp:302-308).
+func TestShopNPCLeavesAfterPotionSales(t *testing.T) {
+	addr, stop := startServerShopNPC(t, shopDB(0), map[int]int32{787: 0}, nil, shopNPC{merchant: 1, x: 5, y: 5, grid: 16, stock: 787})
+	defer stop()
+	c := enterWorld(t, addr)
+	defer c.Close()
+
+	for slot := 0; slot <= potionCount; slot++ { // sales 1..11; the 11th removes the NPC
+		buyFrame(t, c, shopNPCID, 0, slot)
+		expect(t, c, protocol.MsgBuy)
+		expect(t, c, protocol.MsgSendItem)
+	}
+	buyFrame(t, c, shopNPCID, 0, potionCount+1)
+	if ty, _, ok := readMaybe(t, c); ok && ty == protocol.MsgBuy {
+		t.Fatalf("NPC still sold after %d potion sales", potionCount+1)
+	}
+}
+
+// TestShopNPCWithOneSaleLook: the 259/230 look is a one-sale NPC (_MSG_Buy.cpp:309).
+func TestShopNPCWithOneSaleLook(t *testing.T) {
+	addr, stop := startServerShopNPC(t, shopDB(0), map[int]int32{1100: 0}, nil, shopNPC{merchant: 1, x: 5, y: 5, grid: 16, face: 259})
+	defer stop()
+	c := enterWorld(t, addr)
+	defer c.Close()
+
+	buyFrame(t, c, shopNPCID, 0, 0)
+	expect(t, c, protocol.MsgBuy)
+	expect(t, c, protocol.MsgSendItem)
+	buyFrame(t, c, shopNPCID, 0, 1)
+	if ty, _, ok := readMaybe(t, c); ok && ty == protocol.MsgBuy {
+		t.Fatal("one-sale NPC sold twice")
+	}
+}
+
+// TestSellFromCargo: an item in the account cargo sells straight from the vault
+// (_MSG_Sell.cpp:49-58); the slot empties and the gold arrives.
+func TestSellFromCargo(t *testing.T) {
+	addr, stop := startServerShop(t, cargoDB(1000, 0, 0, 1100), map[int]int32{1100: 400})
+	defer stop()
+	c := enterWorld(t, addr)
+	defer c.Close()
+
+	body := make([]byte, 8)
+	binary.LittleEndian.PutUint16(body[0:2], uint16(shopNPCID))
+	binary.LittleEndian.PutUint16(body[2:4], protocol.ItemPlaceCargo)
+	binary.LittleEndian.PutUint16(body[4:6], 0)
+	send(t, c, protocol.MsgSell, body)
+	expect(t, c, protocol.MsgSell)
+	item := expect(t, c, protocol.MsgSendItem)
+	if place := int(le16(item[0:2])); place != protocol.ItemPlaceCargo {
+		t.Errorf("cleared place = %d, want cargo", place)
+	}
+	if got := int32(le(expect(t, c, protocol.MsgUpdateEtc)[28:32])); got != 1100 {
+		t.Errorf("gold = %d, want 1100", got)
+	}
 }

@@ -108,8 +108,8 @@ func (d *Dispatcher) pvpKilledInZone(w *world.World, ks, vs *world.Session, kill
 // pvpKilledInField is the open-field branch: EXP loss for the victim, the
 // field CP rate for the killer, and the victim's PKPoint recovery.
 func (d *Dispatcher) pvpKilledInField(w *world.World, ks, vs *world.Session, killer, victim *world.Entity) {
-	// The kingdom and tower wars also count as war (MobKilled.cpp:3121-3125).
-	atWar := d.guildsAtWar(killer.Guild, victim.Guild) || d.rvr.status() || d.events.tower.Phase() != worldevents.TowerIdle
+	// The kingdom, tower and castle wars also count as war (MobKilled.cpp:3118-3125).
+	atWar := d.guildsAtWar(killer.Guild, victim.Guild) || d.rvr.status() || d.events.tower.Phase() != worldevents.TowerIdle || d.castleWarMap(victim.X, victim.Y)
 
 	// Kingdom war pair (clan 7 vs 8; the legacy calls it SameClan): its own CP
 	// rate and an EXP bonus on the victim's streak (MobKilled.cpp:3105, 3235).

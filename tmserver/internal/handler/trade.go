@@ -28,10 +28,8 @@ const maxTradeCoin = 2_000_000_000
 //     (_MSG_UpdateCarry carries Coin too), persists both and closes the trade.
 //
 // Any validation failure cancels the trade (_MSG_QuitTrade to both linked sides).
-// Divergences from the legacy: the PK-mode/whisper-block gates and the guild-item
-// rules are not ported (the server did not have them before either), and a
-// failed swap (space/gold) cancels the trade instead of leaving both windows
-// checked.
+// Divergence from the legacy: a failed swap (space/gold) cancels the trade
+// instead of leaving both windows checked.
 func (d *Dispatcher) trade(w *world.World, s *world.Session, _ protocol.Header, payload []byte) {
 	e := w.Entity(s.Conn)
 	if e == nil || e.HP == 0 || s.Mode != world.UserPlay {
@@ -57,6 +55,20 @@ func (d *Dispatcher) trade(w *world.World, s *world.Session, _ protocol.Header, 
 	}
 	offer, ok := d.tradeOffer(e, &body)
 	if !ok {
+		d.rejectTrade(w, s)
+		return
+	}
+	// Either side in PK mode or blocking whispers ends the trade, telling both.
+	if refusal := tradeModeRefusal(s, other, e, oe); refusal != "" {
+		d.sendClientMessage(w, s, refusal)
+		d.sendClientMessage(w, other, refusal)
+		d.rejectTrade(w, s)
+		return
+	}
+	if !guildTradeAllowed(&offer, e, oe) {
+		// _MSG_Trade.cpp:146-178: both sides are told, then the trade is torn down.
+		d.sendClientMessage(w, s, onlyWithGuildMaster)
+		d.sendClientMessage(w, other, onlyWithGuildMaster)
 		d.rejectTrade(w, s)
 		return
 	}
@@ -315,4 +327,28 @@ func putBack(e *world.Entity, slots []int, items []world.Item) {
 			e.Carry[sl] = items[i]
 		}
 	}
+}
+
+const onlyWithGuildMaster = "Transa\xe7\xe3o dispon\xedvel somente para Mestre de Guilda." // _NN_Only_With_Guild_Master (81)
+
+// guildTradeAllowed ports the guild-item rules of _MSG_Trade.cpp:146-178 for the
+// offer being sent: 747/3993/3994 never trade; the guild items 446, 508, 522 and
+// 526-537 trade only when the guild stamped on the item (effects 56/57) is the
+// guild of one of the two players AND that player holds a guild rank
+// (GuildLevel != 0), so a leader or sub-leader can hand a medal to a plain
+// member of the same guild but two plain members cannot. Medal 509 is not part
+// of the legacy rule and trades freely.
+func guildTradeAllowed(offer *world.TradeState, me, opp *world.Entity) bool {
+	for _, it := range offer.Items {
+		switch idx := int(it.Index); {
+		case idx == 747 || idx == 3993 || idx == 3994:
+			return false
+		case idx == 446 || idx == 508 || idx == 522 || (idx >= 526 && idx <= 537):
+			g := itemGuild(it)
+			if (g != int32(me.Guild) || me.GuildLevel == 0) && (g != int32(opp.Guild) || opp.GuildLevel == 0) {
+				return false
+			}
+		}
+	}
+	return true
 }

@@ -51,7 +51,7 @@ type Store interface {
 	CreateGuild(ctx context.Context, accountID int64, slot int, characterName, guildName string, clan, citizen uint8, serverIndex int, cost int32) (domain.Guild, error)
 	SetGuildMember(ctx context.Context, accountID int64, slot int, characterName string, guildID uint16, guildLevel uint8) error
 	LeaveGuild(ctx context.Context, accountID int64, slot int) error
-	PromoteGuildMember(ctx context.Context, guildID uint16, leaderAccountID int64, leaderSlot int, accountID int64, slot int, cost int32) (uint8, error)
+	PromoteGuildMember(ctx context.Context, guildID uint16, leaderAccountID int64, leaderSlot int, accountID int64, slot int, cost int32, subName string) (uint8, error)
 	TransferGuildLeader(ctx context.Context, guildID uint16, oldAccountID int64, oldSlot int, newAccountID int64, newSlot int) error
 	SetGuildRelation(ctx context.Context, guildID, targetGuildID uint16, kind domain.GuildRelationKind) error
 	ListGuilds(ctx context.Context) ([]domain.Guild, error)
@@ -59,6 +59,7 @@ type Store interface {
 	LoadGuildZones(ctx context.Context) ([]domain.GuildZone, error)
 	SaveGuildZone(ctx context.Context, zone domain.GuildZone) error
 	SaveGuildCitizen(ctx context.Context, guildID uint16, citizen uint8) error
+	NextGuildMedal(ctx context.Context) (uint16, error)
 	LoadGuildTowerState(ctx context.Context) (domain.GuildTowerState, error)
 	SaveGuildTowerState(ctx context.Context, state domain.GuildTowerState) error
 	LoadCastleQuestState(ctx context.Context) (domain.CastleQuestState, error)
@@ -402,7 +403,7 @@ func (s *Server) LeaveGuild(ctx context.Context, req *dbv1.LeaveGuildRequest) (*
 // PromoteGuildMember promotes a member to the first free sub-leader rank.
 func (s *Server) PromoteGuildMember(ctx context.Context, req *dbv1.PromoteGuildMemberRequest) (*dbv1.PromoteGuildMemberResponse, error) {
 	level, err := s.store.PromoteGuildMember(ctx, uint16(req.GetGuildId()), req.GetLeaderAccountId(), int(req.GetLeaderSlot()),
-		req.GetAccountId(), int(req.GetSlot()), req.GetCost())
+		req.GetAccountId(), int(req.GetSlot()), req.GetCost(), req.GetSubName())
 	if errors.Is(err, store.ErrNotFound) || errors.Is(err, store.ErrConflict) || errors.Is(err, store.ErrNoFreeSlot) {
 		return &dbv1.PromoteGuildMemberResponse{Ok: false}, nil
 	}
@@ -474,6 +475,15 @@ func (s *Server) SaveGuildZone(ctx context.Context, req *dbv1.SaveGuildZoneReque
 		return nil, status.Errorf(codes.Internal, "save guild zone: %v", err)
 	}
 	return &dbv1.SaveGuildZoneResponse{Ok: true}, nil
+}
+
+// NextGuildMedal reserves one Medalha do Mestre serial.
+func (s *Server) NextGuildMedal(ctx context.Context, _ *dbv1.NextGuildMedalRequest) (*dbv1.NextGuildMedalResponse, error) {
+	serial, err := s.store.NextGuildMedal(ctx)
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "next guild medal: %v", err)
+	}
+	return &dbv1.NextGuildMedalResponse{Serial: uint32(serial)}, nil
 }
 
 // SaveGuildCitizen persists a guild's citizenship channel.

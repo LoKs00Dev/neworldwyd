@@ -44,6 +44,7 @@ func (d *Dispatcher) inviteGuild(w *world.World, s *world.Session, _ protocol.He
 		return
 	}
 	if d.now().Weekday() == time.Sunday {
+		d.sendClientMessage(w, s, nnNotOnSunday)
 		return
 	}
 	other, te := w.Session(target), w.Entity(target)
@@ -145,10 +146,7 @@ func validGuildName(name string) bool {
 
 func (d *Dispatcher) subcreate(w *world.World, s *world.Session, args []byte) {
 	e := w.Entity(s.Conn)
-	if e == nil || s.Mode != world.UserPlay || e.Guild == 0 || e.GuildLevel != guildLeaderLevel || e.Coin < guildSubCost {
-		if e != nil && e.Coin < guildSubCost {
-			d.notify(w, s, NoticeNotEnoughCoin)
-		}
+	if e == nil || s.Mode != world.UserPlay || e.Guild == 0 {
 		return
 	}
 	fields := strings.Fields(cstr(args))
@@ -163,8 +161,27 @@ func (d *Dispatcher) subcreate(w *world.World, s *world.Session, args []byte) {
 	if targetSession.Mode != world.UserPlay {
 		return
 	}
-	if target.Guild != e.Guild || target.GuildLevel != 0 {
+	// Gate order of _MSG_MessageWhisper.cpp:317-352.
+	switch {
+	case target.Guild != e.Guild:
 		return
+	case e.GuildLevel != guildLeaderLevel:
+		d.sendClientMessage(w, s, nnOnlyMasterChallenge)
+		return
+	case target.GuildLevel != 0:
+		d.sendClientMessage(w, s, nnNoGuildMedal)
+		return
+	case e.Coin < guildSubCost:
+		d.sendClientMessage(w, s, fmt.Sprintf("Voc\xea precisa de %d Gold.", guildSubCost)) // _DN_D_Cost (204)
+		return
+	}
+	subName := ""
+	if len(fields) > 1 {
+		subName = fields[1] // _MSG_MessageWhisper.cpp:309 reads it; only we keep it
+		if !validSubGuildName(subName) {
+			d.sendClientMessage(w, s, nnBadSubName)
+			return
+		}
 	}
 	p := w.Persistence()
 	guildID := e.Guild
@@ -175,7 +192,7 @@ func (d *Dispatcher) subcreate(w *world.World, s *world.Session, args []byte) {
 	s.Mode = world.UserWaitDB
 	targetSession.Mode = world.UserWaitDB
 	w.GoDetached(func() func(*world.World) {
-		level, ok, err := p.PromoteGuildMember(context.Background(), guildID, leaderAccountID, leaderSlot, accountID, slot, guildSubCost)
+		level, ok, err := p.PromoteGuildMember(context.Background(), guildID, leaderAccountID, leaderSlot, accountID, slot, guildSubCost, subName)
 		return func(w *world.World) {
 			ls := w.Session(leaderConn)
 			if ls != leaderSession {
@@ -201,6 +218,7 @@ func (d *Dispatcher) subcreate(w *world.World, s *world.Session, args []byte) {
 			if !ok || level < 6 || level > 8 {
 				return
 			}
+			w.SetGuildSubName(guildID, level, subName)
 			if ls != nil {
 				if le := w.Entity(leaderConn); le != nil {
 					le.Coin -= guildSubCost
@@ -217,6 +235,22 @@ func (d *Dispatcher) subcreate(w *world.World, s *world.Session, args []byte) {
 			}
 		}
 	})
+}
+
+const nnBadSubName = "Nome de subguilda inv\xe1lido (at\xe9 16 letras ou n\xfameros)."
+
+// validSubGuildName keeps the name printable ASCII: it travels as a proto
+// string (must be UTF-8) and the client reads Windows-1252.
+func validSubGuildName(name string) bool {
+	if name == "" || len(name) > guildNameMaxLen {
+		return false
+	}
+	for i := 0; i < len(name); i++ {
+		if name[i] < 0x21 || name[i] > 0x7e {
+			return false
+		}
+	}
+	return true
 }
 
 func (d *Dispatcher) handoverGuild(w *world.World, s *world.Session, args []byte) {
@@ -268,9 +302,13 @@ func (d *Dispatcher) handoverGuild(w *world.World, s *world.Session, args []byte
 				}
 				return
 			}
+			// The legacy zeroes the guild's fame on every handover
+			// (_MSG_MessageWhisper.cpp:493 GuildInfo.Fame = 0).
+			w.SetGuildFame(guildID, 0)
 			if ls != nil {
 				if le := w.Entity(leaderConn); le != nil && le.Guild == guildID {
 					le.GuildLevel = 0
+					d.clearCrown(w, ls, le) // the ex-leader loses the crown (_MSG_MessageWhisper.cpp:481)
 					d.refreshGuildTag(w, leaderConn)
 					w.SaveCharacterAsync(ls)
 				}
@@ -315,7 +353,11 @@ func (d *Dispatcher) kickGuild(w *world.World, s *world.Session, args []byte) {
 		d.notify(w, s, NoticeNotConnected)
 		return
 	}
-	if target.Guild != e.Guild || target.ID == s.Conn || e.GuildLevel <= target.GuildLevel {
+	if target.Guild != e.Guild || target.ID == s.Conn {
+		return
+	}
+	if e.GuildLevel <= target.GuildLevel {
+		d.sendClientMessage(w, s, nnOnlyGuildMaster)
 		return
 	}
 	target.Guild = 0
@@ -330,15 +372,26 @@ func (d *Dispatcher) kickGuild(w *world.World, s *world.Session, args []byte) {
 
 // Guild notices (Release/TMsrv/run/Language.txt, cp1252).
 const (
-	snJoinGuild            = "Voc\xea entrou na Guilda %s."                   // _SN_JOINGUILD (422)
-	snCreateGuild          = "Guilda %s foi criada."                          // _SN_CREATEGUILD (421)
-	nnDisqualifiedByMaster = "Desclassificado pelo Mestre de Guilda."         // _NN_Disqualified_By_Guild_Master (145)
-	nnDisqualify           = "Voc\xea tomou o requerimento do advers\xe1rio." // _NN_Disqualify (146)
+	snJoinGuild            = "Voc\xea entrou na Guilda %s."                                         // _SN_JOINGUILD (422)
+	snCreateGuild          = "Guilda %s foi criada."                                                // _SN_CREATEGUILD (421)
+	nnDisqualifiedByMaster = "Desclassificado pelo Mestre de Guilda."                               // _NN_Disqualified_By_Guild_Master (145)
+	nnDisqualify           = "Voc\xea tomou o requerimento do advers\xe1rio."                       // _NN_Disqualify (146)
+	nnOnlyMasterChallenge  = "Somente o mestre de guilda pode desafiar para uma guerra de guildas." // _NN_Only_Guild_Master_can (24)
+	nnOnlyGuildMaster      = "Uso restrito ao Mestre de Guilda."                                    // _NN_Only_Guild_Master_Can (144)
+	nnNoGuildMedal         = "O usu\xe1rio n\xe3o possui a medalha de l\xedder de guilda."          // _NN_Haven_Guild_Medal (147)
+	nnNotOnSunday          = "N\xe3o \xe9 possivel utilizar domingo."                               // _NN_NotEquip_Saturday (390)
 )
 
 func (d *Dispatcher) summonGuild(w *world.World, s *world.Session) {
 	e := w.Entity(s.Conn)
-	if e == nil || e.Guild == 0 || e.GuildLevel == 0 || world.Village(e.X, e.Y) < 0 {
+	if e == nil {
+		return
+	}
+	if e.GuildLevel == 0 {
+		d.sendClientMessage(w, s, nnOnlyGuildMaster) // _MSG_MessageWhisper.cpp:910
+		return
+	}
+	if e.Guild == 0 || world.Village(e.X, e.Y) < 0 {
 		return
 	}
 	count := 0
@@ -353,6 +406,21 @@ func (d *Dispatcher) summonGuild(w *world.World, s *world.Session) {
 		d.doTeleport(w, ts, x, y)
 		count++
 	})
+}
+
+// guildIndex is /index: the leader reads the guild id and fame
+// (_MSG_MessageWhisper.cpp:97-111).
+func (d *Dispatcher) guildIndex(w *world.World, s *world.Session) {
+	e := w.Entity(s.Conn)
+	if e == nil {
+		return
+	}
+	if e.Guild == 0 || e.GuildLevel != guildLeaderLevel {
+		d.sendClientMessage(w, s, nnOnlyMasterChallenge)
+		return
+	}
+	gi, _ := w.GuildInfo(e.Guild)
+	d.sendClientMessage(w, s, fmt.Sprintf("Guild ID [%d] Fama Atual [%d]", e.Guild, gi.Fame))
 }
 
 func (d *Dispatcher) guildTax(w *world.World, s *world.Session, text string) bool {

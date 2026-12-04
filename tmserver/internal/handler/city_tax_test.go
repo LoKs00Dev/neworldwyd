@@ -134,6 +134,7 @@ func TestCityTaxOnPaidTeleport(t *testing.T) {
 		s, e := w.SessionByName("Hero")
 		w.SetEntityPos(e.ID, 2457, 2017) // Erion to Noatum, 700 gold
 		e.Coin = 1000
+		d.guildZones[noatum].Clan = 7 // owned Noatum, so kingdomless players pay
 		d.reqTeleport(w, s, protocol.Header{}, nil)
 		if e.Coin != 300 || d.guildZones[noatum].TaxVault != 350 {
 			t.Errorf("coin %d noatum vault %d, want 300 350", e.Coin, d.guildZones[noatum].TaxVault)
@@ -200,6 +201,22 @@ func TestCityTaxOnPersonalShop(t *testing.T) {
 		// Legacy: both vaults receive the whole tax, 200000 * 10% = 20000.
 		if a, n := d.guildZones[armia].TaxVault, d.guildZones[noatum].TaxVault; a != 20_000 || n != 20_000 {
 			t.Errorf("vaults armia %d noatum %d, want 20000 20000", a, n)
+		}
+	})
+}
+
+// A player of the kingdom that owns Noatum teleports free (_MSG_ReqTeleport.cpp:31).
+func TestPaidTeleportFreeForNoatumKingdom(t *testing.T) {
+	d, w, _ := startCityTax(t)
+	runInLoop(t, w, func() {
+		s, e := w.SessionByName("Hero")
+		d.guildZones[noatum].Clan = 7
+		e.Clan = 7
+		w.SetEntityPos(e.ID, 2457, 2017) // Erion to Noatum, 700 gold
+		e.Coin = 1000
+		d.reqTeleport(w, s, protocol.Header{}, nil)
+		if e.Coin != 1000 || d.guildZones[noatum].TaxVault != 0 {
+			t.Errorf("coin %d vault %d, want 1000 0 (free)", e.Coin, d.guildZones[noatum].TaxVault)
 		}
 	})
 }

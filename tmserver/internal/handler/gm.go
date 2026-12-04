@@ -83,6 +83,8 @@ func (d *Dispatcher) runGMCommand(w *world.World, s *world.Session, args []byte)
 		d.gmWeather(w, s, rest)
 	case "sorteio":
 		d.gmLottery(w, s, rest)
+	case "noatum":
+		d.gmCastleWar(w, s, rest)
 	default:
 		d.log.Warn("gm command: unknown subcommand", "account", s.AccountName, "cmd", sub)
 		d.sendClientMessage(w, s, gmHelpText)
@@ -93,7 +95,7 @@ func (d *Dispatcher) runGMCommand(w *world.World, s *world.Session, args []byte)
 // non-GM denial above stays silent). It must fit MSG_MessagePanel's 127 chars.
 const gmLegacyHelp = "/gm +set level|exp|hp|mp|ac|dam|str|int|dex|con|coin|sanc|item  +teleport +kick +notice +kill +buff +cp"
 
-const gmHelpText = "/gm: item setlevel setgold spawn goto summon kick ban unban notice weather guildname guildfame sorteio"
+const gmHelpText = "/gm: item setlevel setgold spawn goto summon kick ban unban notice weather guildname guildfame sorteio noatum"
 
 // gmKick disconnects an online player by character name. Mirrors the legacy guard
 // (imple.cpp:1824): a moderator cannot kick another moderator/admin of equal or
