@@ -8,7 +8,12 @@ const (
 	eventArenaLast  = 4888
 )
 
-// IsEventArenaGenerator reports a block that must not spawn or respawn on its own.
+// strayKrillGen is a level-8 Krill placed inside Kefra's room (2352,3919, same
+// spot as a Mago_Negro). Like the arena, the legacy never generates it.
+const strayKrillGen = 395
+
+// IsEventArenaGenerator reports a block that must not spawn or respawn on its
+// own: the arena, plus the stray Krill.
 func IsEventArenaGenerator(idx int) bool {
-	return idx >= eventArenaFirst && idx <= eventArenaLast
+	return idx == strayKrillGen || idx >= eventArenaFirst && idx <= eventArenaLast
 }
