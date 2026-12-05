@@ -46,7 +46,7 @@ func (d *Dispatcher) advanceKefraSchedule(w *world.World, st world.KefraState, n
 		// skips missed occurrences without closing an already-open city.
 		st.LastSpawnUnix = st.NextSpawnUnix
 		st.NextSpawnUnix = nextKefraSpawn(now).Unix()
-		st.Defeated = false
+		st.Defeated, st.DefeatNotice = false, ""
 		st.Revision++
 		w.SetKefraState(st)
 		d.expEvents.KefraLive = false
@@ -159,10 +159,10 @@ func (d *Dispatcher) kefraMobKilled(w *world.World, mob, killer *world.Entity) {
 	if int(mob.GenIndex) == world.KefraBossGenIndex {
 		st.Defeated = true
 		st.Revision++
+		st.DefeatNotice = d.announceKefraDefeat(w, killer)
 		w.SetKefraState(st)
 		d.expEvents.KefraLive = true
 		d.saveKefra(w, d.now())
-		d.announceKefraDefeat(w, killer)
 		return
 	}
 	// MobKilled.cpp:2989 immediately replenishes these generators while alive.

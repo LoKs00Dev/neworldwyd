@@ -423,6 +423,7 @@ func (d *Dispatcher) completeCharacterLogin(w *world.World, s *world.Session, st
 		}
 		d.sendLoginAffects(w, s)
 		d.dailyQuestLogin(w, s, time.Now())
+		d.sendKefraNotice(w, s)
 		return
 	}
 	d.log.Info("char login: sending CNFCharacterLogin (fallback, no template)",
@@ -471,6 +472,7 @@ func (d *Dispatcher) completeCharacterLogin(w *world.World, s *world.Session, st
 	}
 	d.sendLoginAffects(w, s)
 	d.dailyQuestLogin(w, s, time.Now())
+	d.sendKefraNotice(w, s)
 }
 
 // loginBaseScore is the persisted STRUCT_SCORE that rides the login snapshot as

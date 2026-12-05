@@ -10,9 +10,9 @@ import (
 )
 
 func TestKefraStateMapping(t *testing.T) {
-	api := &fakeAPI{kefraOK: true, kefraResp: &dbv1.LoadKefraStateResponse{State: &dbv1.KefraState{Defeated: true, NextSpawnUnix: 200, LastSpawnUnix: 100, Revision: 4}}}
+	api := &fakeAPI{kefraOK: true, kefraResp: &dbv1.LoadKefraStateResponse{State: &dbv1.KefraState{Defeated: true, DefeatNotice: "x derrotou", NextSpawnUnix: 200, LastSpawnUnix: 100, Revision: 4}}}
 	c := newClient(api)
-	want := world.KefraState{Defeated: true, NextSpawnUnix: 200, LastSpawnUnix: 100, Revision: 4}
+	want := world.KefraState{Defeated: true, DefeatNotice: "x derrotou", NextSpawnUnix: 200, LastSpawnUnix: 100, Revision: 4}
 	got, err := c.LoadKefraState(context.Background())
 	if err != nil || got != want {
 		t.Fatalf("load: %+v %v", got, err)
@@ -21,7 +21,7 @@ func TestKefraStateMapping(t *testing.T) {
 		t.Fatal(err)
 	}
 	p := api.kefraSaved.GetState()
-	if !p.GetDefeated() || p.GetNextSpawnUnix() != 200 || p.GetLastSpawnUnix() != 100 || p.GetRevision() != 4 {
+	if !p.GetDefeated() || p.GetNextSpawnUnix() != 200 || p.GetLastSpawnUnix() != 100 || p.GetRevision() != 4 || p.GetDefeatNotice() != "x derrotou" {
 		t.Fatalf("save: %+v", p)
 	}
 	api.kefraOK = false

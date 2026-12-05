@@ -15,12 +15,12 @@ func (c *Client) LoadKefraState(ctx context.Context) (world.KefraState, error) {
 		return world.KefraState{}, fmt.Errorf("dbclient: load kefra state: %w", err)
 	}
 	p := resp.GetState()
-	return world.KefraState{Defeated: p.GetDefeated(), NextSpawnUnix: p.GetNextSpawnUnix(), LastSpawnUnix: p.GetLastSpawnUnix(), Revision: p.GetRevision()}, nil
+	return world.KefraState{Defeated: p.GetDefeated(), NextSpawnUnix: p.GetNextSpawnUnix(), LastSpawnUnix: p.GetLastSpawnUnix(), Revision: p.GetRevision(), DefeatNotice: p.GetDefeatNotice()}, nil
 }
 
 // SaveKefraState persists a value snapshot of the weekly cycle.
 func (c *Client) SaveKefraState(ctx context.Context, st world.KefraState) error {
-	resp, err := c.api.SaveKefraState(ctx, &dbv1.SaveKefraStateRequest{State: &dbv1.KefraState{Defeated: st.Defeated, NextSpawnUnix: st.NextSpawnUnix, LastSpawnUnix: st.LastSpawnUnix, Revision: st.Revision}})
+	resp, err := c.api.SaveKefraState(ctx, &dbv1.SaveKefraStateRequest{State: &dbv1.KefraState{Defeated: st.Defeated, NextSpawnUnix: st.NextSpawnUnix, LastSpawnUnix: st.LastSpawnUnix, Revision: st.Revision, DefeatNotice: st.DefeatNotice}})
 	if err != nil {
 		return fmt.Errorf("dbclient: save kefra state: %w", err)
 	}

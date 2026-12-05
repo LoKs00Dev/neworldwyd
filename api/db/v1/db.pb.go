@@ -7092,6 +7092,7 @@ type KefraState struct {
 	NextSpawnUnix int64                  `protobuf:"varint,2,opt,name=next_spawn_unix,json=nextSpawnUnix,proto3" json:"next_spawn_unix,omitempty"`
 	LastSpawnUnix int64                  `protobuf:"varint,3,opt,name=last_spawn_unix,json=lastSpawnUnix,proto3" json:"last_spawn_unix,omitempty"`
 	Revision      int64                  `protobuf:"varint,4,opt,name=revision,proto3" json:"revision,omitempty"`
+	DefeatNotice  string                 `protobuf:"bytes,5,opt,name=defeat_notice,json=defeatNotice,proto3" json:"defeat_notice,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -7152,6 +7153,13 @@ func (x *KefraState) GetRevision() int64 {
 		return x.Revision
 	}
 	return 0
+}
+
+func (x *KefraState) GetDefeatNotice() string {
+	if x != nil {
+		return x.DefeatNotice
+	}
+	return ""
 }
 
 type LoadKefraStateRequest struct {
@@ -7882,13 +7890,14 @@ const file_api_db_v1_db_proto_rawDesc = "" +
 	"\aresist2\x18% \x01(\x05R\aresist2\x12\x18\n" +
 	"\aresist3\x18& \x01(\x05R\aresist3\x12\x18\n" +
 	"\aresist4\x18' \x01(\x05R\aresist4\x121\n" +
-	"\x05equip\x18( \x03(\v2\x1b.db.v1.MobTemplateEquipItemR\x05equip\"\x94\x01\n" +
+	"\x05equip\x18( \x03(\v2\x1b.db.v1.MobTemplateEquipItemR\x05equip\"\xb9\x01\n" +
 	"\n" +
 	"KefraState\x12\x1a\n" +
 	"\bdefeated\x18\x01 \x01(\bR\bdefeated\x12&\n" +
 	"\x0fnext_spawn_unix\x18\x02 \x01(\x03R\rnextSpawnUnix\x12&\n" +
 	"\x0flast_spawn_unix\x18\x03 \x01(\x03R\rlastSpawnUnix\x12\x1a\n" +
-	"\brevision\x18\x04 \x01(\x03R\brevision\"\x17\n" +
+	"\brevision\x18\x04 \x01(\x03R\brevision\x12#\n" +
+	"\rdefeat_notice\x18\x05 \x01(\tR\fdefeatNotice\"\x17\n" +
 	"\x15LoadKefraStateRequest\"A\n" +
 	"\x16LoadKefraStateResponse\x12'\n" +
 	"\x05state\x18\x01 \x01(\v2\x11.db.v1.KefraStateR\x05state\"@\n" +

@@ -786,6 +786,7 @@ message KefraState {
   int64 next_spawn_unix = 2;
   int64 last_spawn_unix = 3;
   int64 revision = 4;
+  string defeat_notice = 5;
 }
 message LoadKefraStateRequest {}
 message LoadKefraStateResponse { KefraState state = 1; }

@@ -16,7 +16,7 @@ func (s *Server) LoadKefraState(ctx context.Context, _ *dbv1.LoadKefraStateReque
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "load kefra state: %v", err)
 	}
-	return &dbv1.LoadKefraStateResponse{State: &dbv1.KefraState{Defeated: st.Defeated, NextSpawnUnix: st.NextSpawnUnix, LastSpawnUnix: st.LastSpawnUnix, Revision: st.Revision}}, nil
+	return &dbv1.LoadKefraStateResponse{State: &dbv1.KefraState{Defeated: st.Defeated, NextSpawnUnix: st.NextSpawnUnix, LastSpawnUnix: st.LastSpawnUnix, Revision: st.Revision, DefeatNotice: st.DefeatNotice}}, nil
 }
 
 // SaveKefraState validates the cycle before committing its monotonic revision.
@@ -25,7 +25,7 @@ func (s *Server) SaveKefraState(ctx context.Context, req *dbv1.SaveKefraStateReq
 	if p.GetRevision() <= 0 || p.GetNextSpawnUnix() <= 0 || p.GetLastSpawnUnix() < 0 || p.GetLastSpawnUnix() >= p.GetNextSpawnUnix() {
 		return nil, status.Error(codes.InvalidArgument, "invalid kefra state")
 	}
-	st := domain.KefraState{Defeated: p.GetDefeated(), NextSpawnUnix: p.GetNextSpawnUnix(), LastSpawnUnix: p.GetLastSpawnUnix(), Revision: p.GetRevision()}
+	st := domain.KefraState{Defeated: p.GetDefeated(), NextSpawnUnix: p.GetNextSpawnUnix(), LastSpawnUnix: p.GetLastSpawnUnix(), Revision: p.GetRevision(), DefeatNotice: p.GetDefeatNotice()}
 	if err := s.store.SaveKefraState(ctx, st); err != nil {
 		return nil, status.Errorf(codes.Internal, "save kefra state: %v", err)
 	}

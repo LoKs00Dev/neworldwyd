@@ -2,6 +2,7 @@ package handler
 
 import (
 	"bytes"
+	"net"
 	"testing"
 	"time"
 
@@ -21,11 +22,41 @@ func TestKefraDefeatNotice(t *testing.T) {
 		w.SetKefraState(st)
 		d.kefraMobKilled(w, &world.Entity{GenIndex: world.KefraBossGenIndex}, w.Entity(s.Conn))
 	})
+	expectText(t, c, "Hero derrotou Kefra!")
+	runInLoop(t, w, func() {
+		st, _ := w.KefraState()
+		if st.DefeatNotice != "Hero derrotou Kefra!." {
+			t.Errorf("saved notice = %q", st.DefeatNotice)
+		}
+		// The weekly respawn forgets the winner.
+		if st = d.advanceKefraSchedule(w, st, time.Unix(st.NextSpawnUnix, 0)); st.DefeatNotice != "" {
+			t.Errorf("notice kept after respawn: %q", st.DefeatNotice)
+		}
+	})
+}
+
+// While Kefra stays defeated, entering the world repeats who defeated it
+// (ProcessDBMessage.cpp:1179).
+func TestKefraDefeatNoticeOnLogin(t *testing.T) {
+	addr, _, w, _ := startKefraServer(t, perzenDB(0))
+	runInLoop(t, w, func() {
+		w.SetKefraState(world.KefraState{
+			Defeated: true, DefeatNotice: "A guilda Alfa derrotou Kefra!.",
+			NextSpawnUnix: time.Now().Add(24 * time.Hour).Unix(), Revision: 1,
+		})
+	})
+	c := enterWorld(t, addr)
+	defer c.Close()
+	expectText(t, c, "A guilda Alfa derrotou Kefra!")
+}
+
+func expectText(t *testing.T, c net.Conn, want string) {
+	t.Helper()
 	deadline := time.Now().Add(2 * time.Second)
 	for time.Now().Before(deadline) {
-		if _, payload, ok := readMaybeHeaderRaw(t, c); ok && bytes.Contains(payload, []byte("Hero derrotou Kefra!")) {
+		if _, payload, ok := readMaybeHeaderRaw(t, c); ok && bytes.Contains(payload, []byte(want)) {
 			return
 		}
 	}
-	t.Fatal("no Kefra defeat notice with the killer's nick")
+	t.Fatalf("no message containing %q", want)
 }

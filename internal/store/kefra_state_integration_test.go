@@ -15,7 +15,7 @@ func TestKefraStatePersistence(t *testing.T) {
 	if err != nil || st.Revision != 0 {
 		t.Fatalf("initial load: %+v %v", st, err)
 	}
-	want := domain.KefraState{Defeated: true, NextSpawnUnix: 200, LastSpawnUnix: 100, Revision: 5}
+	want := domain.KefraState{Defeated: true, DefeatNotice: "x derrotou", NextSpawnUnix: 200, LastSpawnUnix: 100, Revision: 5}
 	if err := s.SaveKefraState(ctx, want); err != nil {
 		t.Fatal(err)
 	}
@@ -54,7 +54,7 @@ func TestKefraStatePersistence(t *testing.T) {
 	if err != nil || got != want {
 		t.Fatal("failed write changed state")
 	}
-	for _, name := range []string{"0023_kefra_state.down.sql", "0023_kefra_state.up.sql"} {
+	for _, name := range []string{"0023_kefra_state.down.sql", "0023_kefra_state.up.sql", "0040_kefra_defeat_notice.up.sql"} {
 		sql, err := migrations.FS.ReadFile(name)
 		if err != nil {
 			t.Fatal(err)

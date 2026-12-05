@@ -19,13 +19,13 @@ func TestKefraRPC(t *testing.T) {
 	if err != nil || resp.GetState().GetRevision() != 0 {
 		t.Fatal("first boot not represented")
 	}
-	p := &dbv1.KefraState{Defeated: true, NextSpawnUnix: 200, LastSpawnUnix: 100, Revision: 3}
+	p := &dbv1.KefraState{Defeated: true, DefeatNotice: "x derrotou", NextSpawnUnix: 200, LastSpawnUnix: 100, Revision: 3}
 	if _, err := s.SaveKefraState(ctx, &dbv1.SaveKefraStateRequest{State: p}); err != nil {
 		t.Fatal(err)
 	}
 	resp, err = s.LoadKefraState(ctx, &dbv1.LoadKefraStateRequest{})
 	got := resp.GetState()
-	if err != nil || !got.GetDefeated() || got.GetNextSpawnUnix() != 200 || got.GetLastSpawnUnix() != 100 || got.GetRevision() != 3 {
+	if err != nil || !got.GetDefeated() || got.GetNextSpawnUnix() != 200 || got.GetLastSpawnUnix() != 100 || got.GetRevision() != 3 || got.GetDefeatNotice() != "x derrotou" {
 		t.Fatalf("roundtrip: %v %v", got, err)
 	}
 	for _, invalid := range []*dbv1.KefraState{nil, {}, {Revision: 1, NextSpawnUnix: 200, LastSpawnUnix: 200}, {Revision: 1, NextSpawnUnix: 200, LastSpawnUnix: -1}} {

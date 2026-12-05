@@ -7,4 +7,5 @@ type KefraState struct {
 	NextSpawnUnix int64
 	LastSpawnUnix int64
 	Revision      int64
+	DefeatNotice  string // who defeated the current cycle's boss, repeated on login
 }
