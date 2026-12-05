@@ -96,3 +96,21 @@ func TestWorldEventDropRollsItemBonus(t *testing.T) {
 		t.Fatalf("event drop = %+v, want item 777 with rolled effects", it)
 	}
 }
+
+// Dropped dust carries random noise pairs; the legacy still stacks it by index
+// alone and writes the amount in slot 0 (_MSG_TradingItem.cpp:249-275).
+func TestNoisyDustDropsStack(t *testing.T) {
+	noisy := func(v uint8) world.Item {
+		return world.Item{Index: itemLacDust, Effects: [3]world.Effect{
+			{Effect: 59, Value: v}, {Effect: 59, Value: v + 1}, {Effect: 59, Value: v + 2},
+		}}
+	}
+	src, dst := noisy(10), noisy(90)
+
+	if !tryMergeItemStacks(&src, &dst) {
+		t.Fatal("noisy dust of the same kind did not stack")
+	}
+	if !src.Empty() || stackAmount(dst) != 2 {
+		t.Fatalf("src = %+v dst = %+v, want one stack of 2", src, dst)
+	}
+}

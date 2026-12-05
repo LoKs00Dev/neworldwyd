@@ -201,6 +201,11 @@ const itemPedraDoSabio = 1774
 
 const maxStackAmount = 120
 
+// efNoise is the random pair SetItemBonus writes into empty effects of dusts and
+// other drops; stacking ignores and overwrites it, since the legacy merges by
+// item index alone (_MSG_TradingItem.cpp:249-275).
+const efNoise = 59
+
 // setItemAmount writes n into the item's EF_AMOUNT effect slot (mirrors
 // BASE_SetItemAmount): reuse an existing EF_AMOUNT effect, else claim the first
 // empty effect slot. It is the inverse of itemAmount/consumeOneItem.
@@ -212,7 +217,7 @@ func setItemAmount(it *world.Item, n int) {
 		}
 	}
 	for i := range it.Effects {
-		if it.Effects[i].Effect == 0 {
+		if it.Effects[i].Effect == 0 || it.Effects[i].Effect == efNoise {
 			it.Effects[i].Effect = efAmount
 			it.Effects[i].Value = uint8(n)
 			return
@@ -270,7 +275,7 @@ func sameStackClass(a, b world.Item) bool {
 
 func canWriteItemAmount(it world.Item) bool {
 	for _, ef := range it.Effects {
-		if ef.Effect == 0 || ef.Effect == efAmount {
+		if ef.Effect == 0 || ef.Effect == efAmount || ef.Effect == efNoise {
 			return true
 		}
 	}
@@ -281,7 +286,7 @@ func nonAmountEffects(it world.Item) ([3]world.Effect, int) {
 	var out [3]world.Effect
 	n := 0
 	for _, ef := range it.Effects {
-		if ef.Effect == 0 || ef.Effect == efAmount {
+		if ef.Effect == 0 || ef.Effect == efAmount || ef.Effect == efNoise {
 			continue
 		}
 		out[n] = ef
