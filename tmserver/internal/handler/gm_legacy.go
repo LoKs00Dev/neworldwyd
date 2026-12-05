@@ -366,6 +366,21 @@ func (d *Dispatcher) legacyGMSet(w *world.World, s *world.Session, e *world.Enti
 		d.log.Info("gm double exp", "conn", s.Conn, "on", v != 0)
 		d.sendClientMessage(w, s, "SET DOUBLEMODE")
 		return true
+	case "champ", "chall": // +set champ|chall <zone> <guild> (imple.cpp:1052-1081)
+		if v < 0 || v >= len(d.guildZones) {
+			return true
+		}
+		guild := uint16(num(3))
+		label := "Champion"
+		if field == "champ" {
+			d.guildZones[v].ChargeGuild = guild
+		} else {
+			label, d.guildZones[v].ChallengeGuild = "Challanger", guild
+		}
+		d.saveGuildZones(w)
+		d.log.Info("gm guild zone", "account", s.AccountName, "field", field, "zone", v, "guild", guild)
+		d.sendClientMessage(w, s, fmt.Sprintf("Set %s Guild - Zone:%d Guild %d", label, v, guild))
+		return true
 	case "level":
 		v = min(max(v, 1), legacyGMMaxLevel)
 		if int32(v) > e.Level && int32(v) <= level.MaxLevel {
