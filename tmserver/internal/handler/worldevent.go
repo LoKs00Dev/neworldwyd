@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/protocol"
+	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/refine"
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/world"
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/worldcfg"
 )
@@ -91,7 +92,7 @@ func (d *Dispatcher) applyWorldEventConfig(w *world.World, snap worldcfg.Snapsho
 	d.worldEventVersion = snap.Version
 }
 
-func (d *Dispatcher) tryWorldEventDrop(w *world.World, reward *world.Entity) {
+func (d *Dispatcher) tryWorldEventDrop(w *world.World, reward *world.Entity, mobLevel int) {
 	cfg := w.WorldEventConfig()
 	if !worldEventDropActive(cfg) {
 		return
@@ -108,6 +109,7 @@ func (d *Dispatcher) tryWorldEventDrop(w *world.World, reward *world.Entity) {
 			{Effect: eventSerialRand, Value: uint8(w.Rand().Rand())},
 		}
 	}
+	refine.ItemBonus(&item, mobLevel, false, 0, d.bonusItem(item.Index), w.Rand().Rand) // MobKilled.cpp:2752
 	slot := firstEmptyAccessibleCarry(reward)
 	if slot < 0 {
 		conn := -1

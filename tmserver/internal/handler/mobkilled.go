@@ -7,6 +7,7 @@ import (
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/level"
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/loot"
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/protocol"
+	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/refine"
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/world"
 )
 
@@ -123,10 +124,10 @@ func (d *Dispatcher) mobKilled(w *world.World, killer, mob *world.Entity) {
 
 	d.generatorKill(w, ks, reward, mob)
 
-	d.tryWorldEventDrop(w, reward)
+	d.tryWorldEventDrop(w, reward, int(mob.Level))
 
 	// Item drop: each occupied loot slot rolls against its g_pDropRate odds.
-	for slot := range mob.Carry {
+	for slot := 0; slot < len(mob.Carry); slot++ {
 		it := mob.Carry[slot]
 		// MobKilled.cpp only admits real droppable catalog entries here. Low
 		// indices are internal/legacy objects and 454 is explicitly suppressed.
@@ -135,13 +136,17 @@ func (d *Dispatcher) mobKilled(w *world.World, killer, mob *world.Entity) {
 		}
 		rate := loot.EffectiveDropRate(slot, int(reward.EquipDropBonus), int(mob.Level))
 		if loot.Drops(w.Rand(), rate) {
-			if d.castleKeyDrop(w, reward, it) {
-				continue
-			}
+			// SetItemBonus(item, mob level, 0, DropBonus) (MobKilled.cpp:2867).
+			refine.ItemBonus(&it, int(mob.Level), false, int(reward.EquipDropBonus), d.bonusItem(it.Index), w.Rand().Rand)
 			// Ordinary legacy mob loot goes through PutItem: it is delivered
 			// directly to the killer's Carry and synchronized with SendItem. It is
 			// not a floor object and therefore must not use CreateGroundItem.
-			d.putMobDrop(w, reward, it)
+			if !d.castleKeyDrop(w, reward, it) {
+				d.putMobDrop(w, reward, it)
+			}
+			if slot >= 8 && slot <= 10 {
+				slot = 11 // one drop among these resumes at slot 12 (MobKilled.cpp:2893)
+			}
 		}
 	}
 	d.terraMisticaKill(w, ks, reward, mob)

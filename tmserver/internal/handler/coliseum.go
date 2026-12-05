@@ -1,6 +1,9 @@
 package handler
 
-import "github.com/LoKs00Dev/neworldwyd/tmserver/internal/world"
+import (
+	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/refine"
+	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/world"
+)
 
 // Daily Coliseum in Azran (GuildProcess, Server.cpp:6941-7060; ColoState). The
 // legacy runs it at GuildHour and NewbieHour, both 20 in the shipped build, so
@@ -116,7 +119,9 @@ func (d *Dispatcher) generatorKill(w *world.World, ks *world.Session, reward, mo
 			return
 		}
 	}
-	d.putMobDrop(w, reward, world.Item{Index: item})
+	it := world.Item{Index: item}
+	refine.ItemBonus(&it, 0, false, 0, d.bonusItem(item), w.Rand().Rand) // MobKilled.cpp:1821, 1842
+	d.putMobDrop(w, reward, it)
 }
 
 // clearAreaLevel is ClearAreaLevel (Server.cpp:6311): players in box whose level
