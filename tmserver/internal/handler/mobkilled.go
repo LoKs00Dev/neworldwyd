@@ -47,6 +47,9 @@ const (
 // _MSG_CNFMobKill kill confirmation. Water Scroll regions use their dedicated
 // legacy distribution below.
 func (d *Dispatcher) mobKilled(w *world.World, killer, mob *world.Entity) {
+	if d.mobDeathSave(w, killer, mob) {
+		return
+	}
 	if d.kingdomTowerKilled(w, mob) {
 		return
 	}
@@ -117,6 +120,8 @@ func (d *Dispatcher) mobKilled(w *world.World, killer, mob *world.Entity) {
 	if mob.Clan != 4 && !d.grantNightmareExp(w, reward, mob) && !d.grantWaterExp(w, reward, mob) {
 		d.grantExp(w, ks, killer, reward, mob)
 	}
+
+	d.generatorKill(w, ks, reward, mob)
 
 	d.tryWorldEventDrop(w, reward)
 

@@ -39,6 +39,7 @@ type fakeDB struct {
 	archOK      bool
 	// guildCitizenSaves records SaveGuildCitizen calls as {guild, citizen}.
 	guildCitizenSaves [][2]int
+	guildFameSaves    [][2]int // SaveGuildFame calls as {guild, fame}
 	archErr           error
 	archReq           struct {
 		accountID                            int64
@@ -188,6 +189,13 @@ func (f *fakeDB) ListGuildRelations(context.Context) ([]world.GuildRelation, err
 func (f *fakeDB) LoadGuildZones(context.Context) ([]world.GuildZone, error) { return nil, nil }
 
 func (f *fakeDB) SaveGuildZone(context.Context, world.GuildZone) error { return nil }
+func (f *fakeDB) SaveGuildFame(_ context.Context, guildID uint16, fame int32) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.guildFameSaves = append(f.guildFameSaves, [2]int{int(guildID), int(fame)})
+	return nil
+}
+
 func (f *fakeDB) SaveGuildCitizen(_ context.Context, guildID uint16, citizen uint8) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()

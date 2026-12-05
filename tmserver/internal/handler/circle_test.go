@@ -131,6 +131,36 @@ func TestJeffi(t *testing.T) {
 	}
 }
 
+// A forgotten skill left on the hotbar stalls the client's magic macro, so the
+// reset empties those slots and pushes the new bar.
+func TestShamaDropsForgottenSkillsFromBar(t *testing.T) {
+	addr, d, w, _ := startKefraServer(t, perzenDB(0))
+	c := enterWorld(t, addr)
+	defer c.Close()
+	runInLoop(t, w, func() {
+		npc := w.SpawnMob(npcTemplate(t, "Shaman"), 6, 6)
+		s, e := w.SessionByName("Hero")
+		e.Equip[circleEquipSlot] = world.Item{Index: 695} // complete circle, third tree
+		e.LearnedSkill = 0x7c78ff01
+		e.SkillBar = [4]uint8{255, 19, 21, 13}
+		s.ShortSkill = [16]uint8{12, 20, 102, 0, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255}
+		sent := w.SentOfType(s, protocol.MsgSetShortSkill)
+
+		d.quest(w, s, protocol.Header{}, protocol.EncodeStandardParm2(int32(npc), 0))
+
+		if want := [4]uint8{255, 255, 255, 13}; e.SkillBar != want {
+			t.Errorf("SkillBar = %v, want %v", e.SkillBar, want)
+		}
+		want := [16]uint8{12, 255, 102, 0, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255}
+		if s.ShortSkill != want {
+			t.Errorf("ShortSkill = %v, want %v", s.ShortSkill, want)
+		}
+		if got := w.SentOfType(s, protocol.MsgSetShortSkill) - sent; got != 1 {
+			t.Errorf("MsgSetShortSkill sent %d times, want 1", got)
+		}
+	})
+}
+
 // TestShama follows _MSG_Quest.cpp:612-691 with the issue #405 CD-04 state:
 // Special [60,60,60,60], all three trees learned.
 func TestShama(t *testing.T) {

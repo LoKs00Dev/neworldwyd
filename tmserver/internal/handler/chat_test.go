@@ -24,7 +24,7 @@ func celestialDB(classMaster uint8) *fakeDB {
 func chatDB() *fakeDB {
 	db := newDB()
 	db.loads = map[int64]world.CharacterState{
-		7:  {Slot: 0, Name: "Hero", X: 5, Y: 5, HP: 1000, MaxHP: 1000},
+		7:  {Slot: 0, Name: "Hero", X: 5, Y: 5, Coin: teleportFee, HP: 1000, MaxHP: 1000},
 		11: {Slot: 0, Name: "HeroB", X: 5, Y: 5, HP: 1000, MaxHP: 1000},
 	}
 	return db
@@ -103,7 +103,7 @@ func TestCommandKingdomAliases(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			db := newDB()
 			db.loads = map[int64]world.CharacterState{
-				7: {Slot: 0, Name: "Hero", X: 5, Y: 5, HP: 1000, MaxHP: 1000,
+				7: {Slot: 0, Name: "Hero", X: 5, Y: 5, Coin: teleportFee, HP: 1000, MaxHP: 1000,
 					Equip: [world.MaxEquip]world.Item{reinoCapeSlot: {Index: tc.cape}}},
 			}
 			addr, stop, _ := startServerClock(t, db)
@@ -148,7 +148,7 @@ func TestCommandKingAliases(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			db := newDB()
 			db.loads = map[int64]world.CharacterState{
-				7: {Slot: 0, Name: "Hero", X: 5, Y: 5, HP: 1000, MaxHP: 1000,
+				7: {Slot: 0, Name: "Hero", X: 5, Y: 5, Coin: teleportFee, HP: 1000, MaxHP: 1000,
 					Equip: [world.MaxEquip]world.Item{reinoCapeSlot: {Index: tc.cape}}},
 			}
 			addr, stop, _ := startServerClock(t, db)
@@ -879,6 +879,7 @@ func TestCommandKefra(t *testing.T) {
 			runInLoop(t, w, func() {
 				d.expEvents.KefraLive = tc.defeated
 				w.SetEntityPos(s.Conn, 2100, 2100)
+				e.Coin = teleportFee
 				panels := w.SentOfType(s, protocol.MsgMessagePanel)
 				if !d.runCommand(w, s, "kefra", nil) {
 					t.Fatal("/kefra not handled")

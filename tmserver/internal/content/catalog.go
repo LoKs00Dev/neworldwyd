@@ -134,11 +134,17 @@ func (l *ItemList) BaseEffects() map[int][]BaseEffect {
 // pair). On _MSG_UseItem the server classifies the action by this value: 0 = equippable,
 // 64/65/66 = Divine 7/15/30d, 58 = Vigor, 1 = HP/MP potion, etc.
 // (captura-wyd-affect-divina.md §B; note EF_VOLATILE the *id* is 38).
-func (l *ItemList) Volatiles() map[int]int {
+func (l *ItemList) Volatiles() map[int]int { return l.namedValues("EF_VOLATILE") }
+
+// Grids returns item index → EF_GRID, the item's inventory shape.
+func (l *ItemList) Grids() map[int]int { return l.namedValues("EF_GRID") }
+
+// namedValues returns item index → the value following the first name token.
+func (l *ItemList) namedValues(name string) map[int]int {
 	out := make(map[int]int)
 	for idx, e := range l.items {
 		for i := 0; i+1 < len(e.Fields); i++ {
-			if strings.TrimSpace(e.Fields[i]) == "EF_VOLATILE" {
+			if strings.TrimSpace(e.Fields[i]) == name {
 				if v, err := strconv.Atoi(strings.TrimSpace(e.Fields[i+1])); err == nil {
 					out[idx] = v
 				}

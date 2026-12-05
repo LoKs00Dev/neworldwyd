@@ -1180,7 +1180,7 @@ func TestMasterGriffOpcodeUsesWarpDestinations(t *testing.T) {
 	}
 }
 
-func TestMasterGriffWarpIDZeroDefaultsToFirstDestination(t *testing.T) {
+func TestMasterGriffWarpIDZeroIsTrainingField(t *testing.T) {
 	withMasterGriffTravelDelay(t, 20*time.Millisecond)
 	st := world.CharacterState{
 		Slot: 0, Name: "Hero", Level: 200, X: 2113, Y: 2079,
@@ -1194,8 +1194,8 @@ func TestMasterGriffWarpIDZeroDefaultsToFirstDestination(t *testing.T) {
 	send(t, c, protocol.MsgMasterGriff, protocol.EncodeStandardParm2(0, 0))
 	time.Sleep(masterGriffTravelDelay + 100*time.Millisecond)
 	body := expectAction(t, c)
-	if body.TargetX != 2372 || body.TargetY != 2099 {
-		t.Fatalf("master griff target = %d,%d, want first destination", body.TargetX, body.TargetY)
+	if body.TargetX != 2112 || body.TargetY != 2051 {
+		t.Fatalf("master griff target = %d,%d, want Campo de Treino", body.TargetX, body.TargetY)
 	}
 }
 

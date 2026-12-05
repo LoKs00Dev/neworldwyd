@@ -304,15 +304,13 @@ const (
 // teleportKefra is /kefra. The war-state guard is warBlocksTeleport; the
 // castle siege is not modeled.
 func (d *Dispatcher) teleportKefra(w *world.World, s *world.Session) {
-	if w.Entity(s.Conn) == nil {
-		return
-	}
 	dest, msg := kefraDestAlive, msgKefraStillAlive
 	if d.expEvents.KefraLive { // legacy name: true means defeated
 		dest, msg = kefraDestDefeated, msgTeleportKefra
 	}
-	d.doTeleport(w, s, dest[0]+int16(w.Rand().Intn(3)), dest[1]+int16(w.Rand().Intn(3)))
-	d.sendClientMessage(w, s, msg)
+	if d.paidTeleport(w, s, dest[0]+int16(w.Rand().Intn(3)), dest[1]+int16(w.Rand().Intn(3))) {
+		d.sendClientMessage(w, s, msg)
+	}
 }
 
 // reinoCapeSlot is the cape equip slot (Equip[15]), confirmed by _MSG_Quest.cpp:702
@@ -399,6 +397,12 @@ func (d *Dispatcher) runCommand(w *world.World, s *world.Session, name string, a
 	case "fimirma":
 		d.endGuildRelation(w, s, world.GuildRelationAlly)
 		return true
+	case "summon":
+		d.summonPlayer(w, s, strings.TrimSpace(cstr(args)))
+		return true
+	case "online":
+		d.showOnline(w, s)
+		return true
 	case "relo":
 		d.relocate(w, s, strings.TrimSpace(cstr(args)))
 		return true
@@ -408,9 +412,7 @@ func (d *Dispatcher) runCommand(w *world.World, s *world.Session, name string, a
 		return true
 	}
 	if dest, ok := teleportCmds[cmd]; ok {
-		if e := w.Entity(s.Conn); e != nil {
-			d.doTeleport(w, s, dest[0]+int16(w.Rand().Intn(3)), dest[1]+int16(w.Rand().Intn(3)))
-		}
+		d.paidTeleport(w, s, dest[0]+int16(w.Rand().Intn(3)), dest[1]+int16(w.Rand().Intn(3)))
 		return true
 	}
 	if cmd == "rei" || cmd == "king" {
@@ -427,6 +429,12 @@ func (d *Dispatcher) runCommand(w *world.World, s *world.Session, name string, a
 	}
 	if cmd == "criar" || cmd == "create" { // /criar (pedido do usuário); /create do legado continua
 		d.createGuild(w, s, args)
+		return true
+	}
+	// The legacy's OnlyTrade restriction on the machine's other accounts is
+	// commented out (ProcessDBMessage.cpp:160), so only the reply remains.
+	if cmd == "contaprincipal" {
+		d.sendClientMessage(w, s, "Sua conta agora \xe9 a prim\xe1ria.")
 		return true
 	}
 	if cmd == "index" {
@@ -493,12 +501,16 @@ func (d *Dispatcher) teleportKing(w *world.World, s *world.Session) {
 	if e == nil {
 		return
 	}
+	var dest [2]int16
 	switch kingClanFromCape(0, e.Equip[reinoCapeSlot].Index) {
 	case clanHekalotia:
-		d.doTeleport(w, s, kingDestHekalotia[0], kingDestHekalotia[1])
+		dest = kingDestHekalotia
 	case clanAkelonia:
-		d.doTeleport(w, s, kingDestAkelonia[0], kingDestAkelonia[1])
+		dest = kingDestAkelonia
+	default:
+		return
 	}
+	d.paidTeleport(w, s, dest[0], dest[1])
 }
 
 // teleportKingdom routes /reino and /kingdom by the equipped cape. Kingdom
@@ -515,7 +527,28 @@ func (d *Dispatcher) teleportKingdom(w *world.World, s *world.Session) {
 	case clanAkelonia:
 		dest = kingdomDestAkelonia
 	}
-	d.doTeleport(w, s, dest[0], dest[1])
+	d.paidTeleport(w, s, dest[0], dest[1])
+}
+
+// teleportFee is the gold each destination command costs (pedido do usuário; the
+// legacy commands are free).
+const teleportFee = 100_000
+
+// paidTeleport charges teleportFee and jumps to (x,y), or refuses with the
+// not-enough-gold message. It reports whether the player moved.
+func (d *Dispatcher) paidTeleport(w *world.World, s *world.Session, x, y int16) bool {
+	e := w.Entity(s.Conn)
+	if e == nil {
+		return false
+	}
+	if e.Coin < teleportFee {
+		d.sendClientMessage(w, s, msgNotEnoughGold)
+		return false
+	}
+	e.Coin -= teleportFee
+	d.doTeleport(w, s, x, y)
+	d.sendEtc(w, s, e)
+	return true
 }
 
 // clearBuffs removes every active buff/debuff (the /buffs command), recomputes the score

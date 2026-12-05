@@ -183,6 +183,10 @@ func (f *fakeAPI) NextGuildMedal(context.Context, *dbv1.NextGuildMedalRequest, .
 	return &dbv1.NextGuildMedalResponse{Serial: 1}, nil
 }
 
+func (f *fakeAPI) SaveGuildFame(_ context.Context, _ *dbv1.SaveGuildFameRequest, _ ...grpc.CallOption) (*dbv1.SaveGuildFameResponse, error) {
+	return &dbv1.SaveGuildFameResponse{Ok: true}, nil
+}
+
 func (f *fakeAPI) SaveGuildCitizen(_ context.Context, _ *dbv1.SaveGuildCitizenRequest, _ ...grpc.CallOption) (*dbv1.SaveGuildCitizenResponse, error) {
 	return &dbv1.SaveGuildCitizenResponse{Ok: true}, nil
 }

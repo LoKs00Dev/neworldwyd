@@ -529,6 +529,18 @@ func (s *Store) SaveCastleQuestState(ctx context.Context, st domain.CastleQuestS
 	return nil
 }
 
+// SaveGuildFame records a guild's fame score.
+func (s *Store) SaveGuildFame(ctx context.Context, guildID uint16, fame int32) error {
+	tag, err := s.pool.Exec(ctx, `UPDATE guild SET fame = $2 WHERE id = $1`, guildID, fame)
+	if err != nil {
+		return fmt.Errorf("store: save guild %d fame: %w", guildID, err)
+	}
+	if tag.RowsAffected() == 0 {
+		return ErrNotFound
+	}
+	return nil
+}
+
 // SaveGuildCitizen records the channel (ServerIndex+1) a guild belongs to.
 func (s *Store) SaveGuildCitizen(ctx context.Context, guildID uint16, citizen uint8) error {
 	tag, err := s.pool.Exec(ctx, `UPDATE guild SET citizen = $2 WHERE id = $1`, guildID, citizen)

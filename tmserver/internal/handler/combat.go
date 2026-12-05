@@ -229,7 +229,7 @@ func (d *Dispatcher) attack(w *world.World, s *world.Session, h protocol.Header,
 		// attack without K. Do not use world.Village as a town safe-zone
 		// approximation here: the coarse city rectangles caused issue #67 by
 		// zeroing PvP damage near every spawn point.
-		if pvpHit && combatHit && !e.PKMode && !d.dueling(s.Conn, tid) && !d.towerPvP(e, target) {
+		if pvpHit && combatHit && !e.PKMode && !d.dueling(w, s.Conn, tid) && !d.towerPvP(e, target) {
 			writeDamage(payload, i, 0)
 			continue
 		}
@@ -248,7 +248,7 @@ func (d *Dispatcher) attack(w *world.World, s *world.Session, h protocol.Header,
 		// display value. Like the Guilty stamp below, it only runs outside cities
 		// and guild war areas (arena == 5 && village == 5, attacker's position;
 		// issue #421).
-		if pvpHit && combatHit && !d.dueling(s.Conn, tid) && !world.PvPZone(e.X, e.Y) && !d.castleWarMap(e.X, e.Y) && int(e.PKPoint) <= 10 && int(target.PKPoint) > 10 {
+		if pvpHit && combatHit && !d.dueling(w, s.Conn, tid) && !world.PvPZone(e.X, e.Y) && !d.castleWarMap(e.X, e.Y) && int(e.PKPoint) <= 10 && int(target.PKPoint) > 10 {
 			d.sendClientMessage(w, s, fmt.Sprintf(cantKillUser, int(e.PKPoint)))
 			writeDamage(payload, i, 0)
 			continue
@@ -345,7 +345,7 @@ func (d *Dispatcher) attack(w *world.World, s *world.Session, h protocol.Header,
 			// already red. A duel hit must never mark PK (issue #118 acceptance
 			// criteria), and neither does a hit landed from inside a city or a
 			// guild war area (attacker's position, issue #421).
-			if pvpHit && combatHit && !d.dueling(s.Conn, tid) && !world.PvPZone(e.X, e.Y) && int(target.PKPoint) > 10 {
+			if pvpHit && combatHit && !d.dueling(w, s.Conn, tid) && !world.PvPZone(e.X, e.Y) && int(target.PKPoint) > 10 {
 				d.markGuilty(w, s, e)
 				d.markGuilty(w, w.Session(tid), target)
 			}
@@ -930,7 +930,11 @@ func (d *Dispatcher) createVine(w *world.World, body *protocol.MsgAttackBody) bo
 		return false
 	}
 	mob.Mode = world.MobPeace
-	mob.WaitTicks = 40
+	// CreateMob type 3 (Server.cpp:3249): the route is already at its last leg, so
+	// the mob waits 40 s on its cell and is deleted. It never respawns, and a
+	// wall cast inside a city must still be breakable.
+	mob.SegListX[4], mob.SegListY[4], mob.SegProgress, mob.WaitTicks = x, y, 4, 40
+	mob.NoRespawn, mob.NonCombatNPC = true, false
 	payload := protocol.EncodeCreateMobBody(d.createMobFrom(mob, 2))
 	w.ForEachInView(id, func(vs *world.Session, _ *world.Entity) {
 		if w.MarkSeen(vs, id) {

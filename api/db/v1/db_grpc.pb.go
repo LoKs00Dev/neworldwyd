@@ -60,6 +60,7 @@ const (
 	AccountService_LoadGuildZones_FullMethodName          = "/db.v1.AccountService/LoadGuildZones"
 	AccountService_SaveGuildZone_FullMethodName           = "/db.v1.AccountService/SaveGuildZone"
 	AccountService_SaveGuildCitizen_FullMethodName        = "/db.v1.AccountService/SaveGuildCitizen"
+	AccountService_SaveGuildFame_FullMethodName           = "/db.v1.AccountService/SaveGuildFame"
 	AccountService_NextGuildMedal_FullMethodName          = "/db.v1.AccountService/NextGuildMedal"
 	AccountService_LoadGuildTowerState_FullMethodName     = "/db.v1.AccountService/LoadGuildTowerState"
 	AccountService_SaveGuildTowerState_FullMethodName     = "/db.v1.AccountService/SaveGuildTowerState"
@@ -152,6 +153,7 @@ type AccountServiceClient interface {
 	LoadGuildZones(ctx context.Context, in *LoadGuildZonesRequest, opts ...grpc.CallOption) (*LoadGuildZonesResponse, error)
 	SaveGuildZone(ctx context.Context, in *SaveGuildZoneRequest, opts ...grpc.CallOption) (*SaveGuildZoneResponse, error)
 	SaveGuildCitizen(ctx context.Context, in *SaveGuildCitizenRequest, opts ...grpc.CallOption) (*SaveGuildCitizenResponse, error)
+	SaveGuildFame(ctx context.Context, in *SaveGuildFameRequest, opts ...grpc.CallOption) (*SaveGuildFameResponse, error)
 	NextGuildMedal(ctx context.Context, in *NextGuildMedalRequest, opts ...grpc.CallOption) (*NextGuildMedalResponse, error)
 	LoadGuildTowerState(ctx context.Context, in *LoadGuildTowerStateRequest, opts ...grpc.CallOption) (*LoadGuildTowerStateResponse, error)
 	SaveGuildTowerState(ctx context.Context, in *SaveGuildTowerStateRequest, opts ...grpc.CallOption) (*SaveGuildTowerStateResponse, error)
@@ -499,6 +501,16 @@ func (c *accountServiceClient) SaveGuildCitizen(ctx context.Context, in *SaveGui
 	return out, nil
 }
 
+func (c *accountServiceClient) SaveGuildFame(ctx context.Context, in *SaveGuildFameRequest, opts ...grpc.CallOption) (*SaveGuildFameResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SaveGuildFameResponse)
+	err := c.cc.Invoke(ctx, AccountService_SaveGuildFame_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *accountServiceClient) NextGuildMedal(ctx context.Context, in *NextGuildMedalRequest, opts ...grpc.CallOption) (*NextGuildMedalResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(NextGuildMedalResponse)
@@ -652,6 +664,7 @@ type AccountServiceServer interface {
 	LoadGuildZones(context.Context, *LoadGuildZonesRequest) (*LoadGuildZonesResponse, error)
 	SaveGuildZone(context.Context, *SaveGuildZoneRequest) (*SaveGuildZoneResponse, error)
 	SaveGuildCitizen(context.Context, *SaveGuildCitizenRequest) (*SaveGuildCitizenResponse, error)
+	SaveGuildFame(context.Context, *SaveGuildFameRequest) (*SaveGuildFameResponse, error)
 	NextGuildMedal(context.Context, *NextGuildMedalRequest) (*NextGuildMedalResponse, error)
 	LoadGuildTowerState(context.Context, *LoadGuildTowerStateRequest) (*LoadGuildTowerStateResponse, error)
 	SaveGuildTowerState(context.Context, *SaveGuildTowerStateRequest) (*SaveGuildTowerStateResponse, error)
@@ -767,6 +780,9 @@ func (UnimplementedAccountServiceServer) SaveGuildZone(context.Context, *SaveGui
 }
 func (UnimplementedAccountServiceServer) SaveGuildCitizen(context.Context, *SaveGuildCitizenRequest) (*SaveGuildCitizenResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SaveGuildCitizen not implemented")
+}
+func (UnimplementedAccountServiceServer) SaveGuildFame(context.Context, *SaveGuildFameRequest) (*SaveGuildFameResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SaveGuildFame not implemented")
 }
 func (UnimplementedAccountServiceServer) NextGuildMedal(context.Context, *NextGuildMedalRequest) (*NextGuildMedalResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method NextGuildMedal not implemented")
@@ -1404,6 +1420,24 @@ func _AccountService_SaveGuildCitizen_Handler(srv interface{}, ctx context.Conte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _AccountService_SaveGuildFame_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SaveGuildFameRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountServiceServer).SaveGuildFame(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AccountService_SaveGuildFame_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountServiceServer).SaveGuildFame(ctx, req.(*SaveGuildFameRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _AccountService_NextGuildMedal_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(NextGuildMedalRequest)
 	if err := dec(in); err != nil {
@@ -1668,6 +1702,10 @@ var AccountService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SaveGuildCitizen",
 			Handler:    _AccountService_SaveGuildCitizen_Handler,
+		},
+		{
+			MethodName: "SaveGuildFame",
+			Handler:    _AccountService_SaveGuildFame_Handler,
 		},
 		{
 			MethodName: "NextGuildMedal",

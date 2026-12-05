@@ -19,6 +19,47 @@ import (
 // summonClan marks a summoned pet (pMob.MOB.Clan = 4, Server.cpp:3168).
 const summonClan = 4
 
+// summonHitExpCap and summonHitExpRange bound the per-hit pet EXP
+// (Server.cpp:9991, :10018).
+const (
+	summonHitExpCap   = 12000
+	summonHitExpRange = 46
+)
+
+// summonHitExp is the EXP one pet hit on a monster pays its owner: the
+// monster's EXP in proportion to the damage, level-scaled, only while the owner
+// is near and shares the pet's level (Server.cpp:9985-10029).
+func summonHitExp(owner, pet, mob *world.Entity, dmg int) int64 {
+	if pet.Summoner == 0 || pet.Clan != summonClan || mob.Clan == summonClan || world.IsPlayer(mob.ID) ||
+		owner.Level != pet.Level || mob.MaxHP <= 0 || dmg <= 0 ||
+		abs(int(pet.X)-int(owner.X)) >= summonHitExpRange || abs(int(pet.Y)-int(owner.Y)) >= summonHitExpRange {
+		return 0
+	}
+	share := mob.Exp * int64(min(int32(dmg), mob.HP)) / int64(mob.MaxHP)
+	return min(level.ExpApply(share, pet.Level, mob.Level), summonHitExpCap)
+}
+
+// grantSummonHitExp credits summonHitExp silently: the legacy only adds to
+// MOB.Exp here, and the client shows the total on its next kill or Etc.
+func (d *Dispatcher) grantSummonHitExp(w *world.World, pet, mob *world.Entity, dmg int) {
+	if pet.Summoner == 0 {
+		return
+	}
+	owner, s := w.Entity(pet.Summoner), w.Session(pet.Summoner)
+	if owner == nil || s == nil || s.Mode != world.UserPlay || archExpLocked(owner) {
+		return
+	}
+	gain := summonHitExp(owner, pet, mob, dmg)
+	if gain <= 0 {
+		return
+	}
+	if d.expRatePct > 0 {
+		gain = max(gain*int64(d.expRatePct)/100, 1)
+	}
+	owner.Exp = min(owner.Exp+gain, level.MaxExp)
+	d.applyLevelUps(w, s, owner)
+}
+
 // affectSummonLife is the summon lifespan affect (Type 24 on a MOB — on a
 // player the same type is Samaritano, affectSamaritano in combat.go; the legacy
 // overloads it and disambiguates by idx >= MAX_USER, Server.cpp:5843).

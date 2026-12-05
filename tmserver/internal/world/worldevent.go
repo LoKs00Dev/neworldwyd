@@ -13,6 +13,9 @@ type EventConfig struct {
 	EndIndex      int32
 	Indexed       bool
 	NoticeEnabled bool
+	// LocalSerial marks a serial range set in game (+set evstart): its
+	// progress is not persisted.
+	LocalSerial bool
 }
 
 // SetWorldEventConfig replaces the global event state. Loop-only.

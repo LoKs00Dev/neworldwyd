@@ -68,6 +68,8 @@ type Config struct {
 	// (content.LoadBaseSummons; GenerateSummon's mSummon.Mob). Slots may be nil
 	// (optional mount templates); when the slice is nil evocation casts fizzle.
 	SummonMobs [][]byte
+	// BossMobs are the TMsrv/run/boss templates of /gm +create, by lower-cased name.
+	BossMobs map[string][]byte
 
 	// VineMob is the STRUCT_MOB template used by Sephira skill 98 (Muro de
 	// Espinhos). The legacy calls CreateMob("Vinha", x, y, "Boss", 3); the shipped
@@ -100,6 +102,8 @@ type Config struct {
 	ItemUnique map[int]int
 	ItemGrades map[int]int
 	ItemExtra  map[int]int
+	// ItemGrids maps item index → EF_GRID, used to place cargo items.
+	ItemGrids map[int]int
 	// ItemNames maps index → STRUCT_ITEMLIST.Name, for NPC lines that quote an item.
 	ItemNames map[int]string
 	// DailyQuests is QuestDiaria.txt by quest index; empty disables the quest.
@@ -210,6 +214,7 @@ type Dispatcher struct {
 	expEvents       level.ExpEvents              // global EXP event flags
 	fieldExp        int64                        // training-grounds EXP multiplier (0 = off)
 	expRatePct      int                          // server-wide monster EXP rate (0 = 100)
+	fameSaving      map[uint16]bool              // guilds with a fame save in flight
 	kefra           kefraRuntime                 // loop-owned weekly event I/O tracking
 	medalSerial     uint16                       // reserved Medalha do Mestre serial (0 = none)
 	medalBusy       bool                         // a reservation is in flight
@@ -223,18 +228,28 @@ type Dispatcher struct {
 	guildZones      [5]world.GuildZone           // loop-owned city/guild-zone cache
 	guildWar        guildWar                     // loop-owned weekly guild war
 	coliseum        coliseumState                // loop-owned daily Coliseum
-	castleWar       castleWar                    // loop-owned Noatum castle war (CastleState)
-	taxChangedAt    [5]time.Time                 // day each zone's guildtax last changed (one change/day, lote2-chat.md)
-	guildWars       map[uint16]uint16            // directed guild -> current war target
-	guildAllies     map[uint16]uint16            // directed guild -> current ally target
-	towerState      world.GuildTowerState        // loop-owned GTorre ownership cache
-	castleState     world.CastleQuestState       // loop-owned Castle/Zakum state cache
-	castleQuests    []content.CastleQuest
-	levelItems      map[levelItemKey]world.Item
-	castleParty     [world.MaxParty + 1]int
-	guildStateLoad  bool // guild persistence boot snapshot has been applied
-	taxDirty        bool // a city-tax vault changed since the last zone save
-	guildStateBusy  bool // one guild-state load in flight
+	// Legacy gameconfig globals a GM changes at runtime (imple.cpp); loop-owned.
+	partyDif     int
+	statSapphire int
+	// eventDelete is +set evdelete: logins drop the event items.
+	eventDelete bool
+	// itemGrids maps item index → EF_GRID, its inventory shape.
+	itemGrids      map[int]int
+	treasure       [8]treasureRow // g_pTreasure
+	guildWarDay    time.Weekday
+	guildWarHour   int
+	castleWar      castleWar              // loop-owned Noatum castle war (CastleState)
+	taxChangedAt   [5]time.Time           // day each zone's guildtax last changed (one change/day, lote2-chat.md)
+	guildWars      map[uint16]uint16      // directed guild -> current war target
+	guildAllies    map[uint16]uint16      // directed guild -> current ally target
+	towerState     world.GuildTowerState  // loop-owned GTorre ownership cache
+	castleState    world.CastleQuestState // loop-owned Castle/Zakum state cache
+	castleQuests   []content.CastleQuest
+	levelItems     map[levelItemKey]world.Item
+	castleParty    [world.MaxParty + 1]int
+	guildStateLoad bool // guild persistence boot snapshot has been applied
+	taxDirty       bool // a city-tax vault changed since the last zone save
+	guildStateBusy bool // one guild-state load in flight
 
 	// NPC-config overlay (npc-editing-plan.md). All loop-only. baseItemPrices is the
 	// immutable content catalog; itemPrices is the effective map (base + global
@@ -259,7 +274,7 @@ type Dispatcher struct {
 	// (mob-AI dormancy gate, mobai.go). Loop-only, reused to avoid allocation.
 	playersX, playersY []int16
 
-	// duel is the server-wide active 1v1 duel (issue #118, duel.go). Legacy
+	// duel is the server-wide active duel or guild battle (duel.go). Legacy
 	// RankingProgress/Ranking1/Ranking2/RankingTime are process-wide globals, not
 	// per-pair — only one duel occupies the arena at a time.
 	duel duelArena
@@ -328,6 +343,10 @@ func New(cfg Config) *Dispatcher {
 	d := &Dispatcher{
 		cfg:              cfg,
 		coliseum:         coliseumState{state: coliseumIdle},
+		partyDif:         defaultPartyDif,
+		statSapphire:     defaultStatSapphire,
+		guildWarDay:      defaultGuildWarDay,
+		guildWarHour:     defaultGuildWarHour,
 		log:              cfg.Log,
 		routes:           make(map[protocol.Type]handlerFunc),
 		fails:            make(map[string]int),
@@ -347,12 +366,14 @@ func New(cfg Config) *Dispatcher {
 		itemUnique:       cfg.ItemUnique,
 		itemGrades:       cfg.ItemGrades,
 		itemExtra:        cfg.ItemExtra,
+		itemGrids:        cfg.ItemGrids,
 		itemNames:        cfg.ItemNames,
 		dailyQuests:      cfg.DailyQuests,
 		sancRate:         cfg.SancRate,
 		expEvents:        cfg.ExpEvents,
 		fieldExp:         cfg.TrainingFieldExp,
 		expRatePct:       cfg.ExpRatePct,
+		fameSaving:       map[uint16]bool{},
 		spells:           cfg.Spells,
 		heights:          cfg.Heights,
 		attrs:            cfg.Attrs,

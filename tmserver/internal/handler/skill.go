@@ -166,6 +166,27 @@ func (d *Dispatcher) applySpecialBonus(w *world.World, s *world.Session, e *worl
 	d.sendEtc(w, s, e)
 }
 
+// dropForgottenSkills empties the hotbar slots holding a class skill the character
+// no longer knows and pushes the new bar. The legacy leaves them there, and the
+// client's magic macro then stalls on the unlearned buff and casts nothing.
+func (d *Dispatcher) dropForgottenSkills(w *world.World, s *world.Session, e *world.Entity) {
+	changed := false
+	drop := func(bar []uint8) {
+		for i, v := range bar {
+			// Slots hold class-relative indices; 96+ (Sephira) and 255 (empty) stay.
+			if int(v) < content.MaxSkill && e.LearnedSkill&(1<<v) == 0 {
+				bar[i], changed = 255, true
+			}
+		}
+	}
+	drop(e.SkillBar[:])
+	drop(s.ShortSkill[:])
+	if changed {
+		w.SendTo(s, protocol.Header{Type: protocol.MsgSetShortSkill, ID: protocol.IDScene},
+			protocol.EncodeSetShortSkill(e.SkillBar, s.ShortSkill))
+	}
+}
+
 // setShortSkill handles _MSG_SetShortSkill (0x0378, 32-byte body): the client
 // pushes its hotbar layout — Skill1[4] → MOB.SkillBar (persisted with the
 // character), Skill2[16] → CUser.CharShortSkill (echoed back at login in the

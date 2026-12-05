@@ -160,6 +160,7 @@ type Session struct {
 	// shape as Entity.GuiltyUntil).
 	DuelTarget       int
 	DuelTargetExpiry int64
+	DuelType         int32 // CUser.RankingType of that invite: 0 1v1, 1/2/3 guild battle
 
 	seen map[int]struct{} // entity ids already create-mob'd to this client (view set)
 
@@ -296,6 +297,7 @@ type Entity struct {
 	// shared by reference — no copy). Retained so the mob can be re-spawned at its
 	// SpawnX/SpawnY after it dies (world/respawn.go). nil for players.
 	Template     []byte
+	NoRespawn    bool  // one-shot spawn (/gm +create)
 	Merchant     uint8 // bit-packed: spawn city in bits 6-7 (lote2-movimento.md ChangeCity)
 	NonCombatNPC bool  // true for town/service NPCs protected from player damage
 	Grade        uint8 // NPC sub-type for Merchant==100 quest NPCs (EF_GRADE0 of Equip[0])

@@ -275,7 +275,7 @@ func TestPartyLevelRule(t *testing.T) {
 		cm   uint8
 		want bool
 	}{{1, 2, false}, {162, 2, false}, {163, 2, true}, {562, 2, true}, {563, 2, false}, {1, 1, true}} {
-		if got := partyLevelOK(arch, &world.Entity{Level: tc.lvl, ClassMaster: tc.cm}); got != tc.want {
+		if got := partyLevelOK(arch, &world.Entity{Level: tc.lvl, ClassMaster: tc.cm}, defaultPartyDif); got != tc.want {
 			t.Errorf("arch 363 + lvl %d cm %d = %v, want %v", tc.lvl, tc.cm, got, tc.want)
 		}
 	}

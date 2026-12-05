@@ -2904,7 +2904,8 @@ func recallScrollDB(lastCity int16, hp, mp int32, carry ...world.Item) *fakeDB {
 	db := newDB()
 	st := world.CharacterState{
 		Slot: 0, Name: "Hero", X: 5, Y: 5, LastCity: lastCity,
-		HP: hp, MaxHP: 1000, MP: mp, MaxMP: 500,
+		Level: 40, // above FREEEXP: DoRecall sends newer Mortals to the training field
+		HP:    hp, MaxHP: 1000, MP: mp, MaxMP: 500,
 	}
 	for i, it := range carry {
 		if i >= len(st.Carry) {

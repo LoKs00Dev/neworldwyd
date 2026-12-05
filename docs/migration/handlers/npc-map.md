@@ -117,7 +117,7 @@ quests grade 11–16/24–30) **não**.
   cidadania e o buff compilado por `KIBITA_SOUL` ainda não foram portados.
 - **King Arch** (Merchant 111): cria personagem Arch a partir dos reis canônicos.
 - **Mestre Grifo** (`_MSG_MasterGriff` 0x0AD9): teleporta, após a animação de viagem do cliente, para
-  Defensor de Almas `(2372,2099)`, Jardim dos Deuses `(2220,1714)`, Calabouco `(2365,2279)` ou
+  Campo de Treino `(2112,2051)`, Defensor de Almas `(2372,2099)`, Jardim dos Deuses `(2220,1714)`, Calabouco `(2365,2279)` ou
   Submundo `(1826,1771)`.
 
 ## Gaps prioritários (sugestão)

@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/protocol"
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/refine"
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/world"
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/worldevents"
@@ -15,18 +16,7 @@ func (d *Dispatcher) deathSave(w *world.World, s *world.Session, e *world.Entity
 	if fairy := &e.Equip[fairyEquipSlot]; fairy.Index == item769 {
 		switch tower := d.events.tower.Phase(); {
 		case d.rvr.state == 0 && tower == worldevents.TowerIdle && d.castleWar.state == 0:
-			if level := refine.Level(*fairy); level > 0 {
-				// Legacy quirk: only a literal EF_SANC pair is rewritten, with
-				// the bare level (the pity counter is dropped).
-				for i := range fairy.Effects {
-					if fairy.Effects[i].Effect == efSanc {
-						fairy.Effects[i].Value = uint8(level - 1)
-						break
-					}
-				}
-			} else {
-				*fairy = world.Item{}
-			}
+			spendFairyLevel(fairy)
 			d.sendSlot(w, s, world.ItemPlaceEquip, fairyEquipSlot, *fairy)
 			d.sendRefineMotion(w, s, e.ID, 14, 2)
 			d.refreshEquip(w, s, e)
@@ -51,6 +41,59 @@ func (d *Dispatcher) deathSave(w *world.World, s *world.Session, e *world.Entity
 	return false
 }
 
+// wearAttackFairy charges a dying player's Imp or Griupan one refine level
+// (MobKilled.cpp:3483-3503).
+func (d *Dispatcher) wearAttackFairy(w *world.World, s *world.Session, e *world.Entity) {
+	fairy := &e.Equip[fairyEquipSlot]
+	if s == nil || fairy.Index != itemImp && fairy.Index != item1726 {
+		return
+	}
+	spendFairyLevel(fairy)
+	d.sendSlot(w, s, world.ItemPlaceEquip, fairyEquipSlot, *fairy)
+	d.refreshEquip(w, s, e)
+}
+
+// spendFairyLevel takes one refine level off a fairy; at +0 it breaks
+// (MobKilled.cpp:70-86, :3485-3500).
+func spendFairyLevel(fairy *world.Item) {
+	level := refine.Level(*fairy)
+	if level <= 0 {
+		*fairy = world.Item{}
+		return
+	}
+	// Legacy quirk: only a literal EF_SANC pair is rewritten, with the bare
+	// level (the pity counter is dropped).
+	for i := range fairy.Effects {
+		if fairy.Effects[i].Effect == efSanc {
+			fairy.Effects[i].Value = uint8(level - 1)
+			return
+		}
+	}
+}
+
+// mobDeathSave is the same Nyerdes branch for a monster (the Water bosses): it
+// stands up at full HP and the kill pays nothing (MobKilled.cpp:67-106).
+//
+// Divergence: during RvR/tower/castle war the legacy cancels the death and
+// leaves HP at 0, an unkillable corpse for a monster; here it just dies.
+func (d *Dispatcher) mobDeathSave(w *world.World, killer, mob *world.Entity) bool {
+	fairy := &mob.Equip[fairyEquipSlot]
+	if fairy.Index != item769 || w.Entity(mob.ID) != mob ||
+		d.rvr.state != 0 || d.events.tower.Phase() != worldevents.TowerIdle || d.castleWar.state != 0 {
+		return false
+	}
+	spendFairyLevel(fairy)
+	mob.HP = mob.MaxHP
+	body := protocol.EncodeCreateMobBody(d.createMobFrom(mob, 0))
+	w.ForEachInView(mob.ID, func(vs *world.Session, _ *world.Entity) {
+		w.SendTo(vs, protocol.Header{Type: protocol.MsgCreateMob, ID: protocol.IDScene}, body)
+	})
+	if ks := w.Session(killer.ID); ks != nil {
+		d.sendScore(w, ks, killer)
+	}
+	return true
+}
+
 // playerDowned resolves a player slain by another player, after the attack that
 // did it was broadcast (MobKilled, _MSG_Attack.cpp:1750-1760). s is the killer's.
 func (d *Dispatcher) playerDowned(w *world.World, s *world.Session, killer, victim *world.Entity) {
@@ -61,7 +104,7 @@ func (d *Dispatcher) playerDowned(w *world.World, s *world.Session, killer, vict
 	if d.castleAltarDeath(w, vs, victim) {
 		return
 	}
-	if d.dueling(s.Conn, victim.ID) {
+	if d.dueling(w, s.Conn, victim.ID) {
 		// The duel-arena sweep (duel.go) handles the elimination: no PKPoint or
 		// EXP, only the arena text (issue #427).
 		if vs != nil {
@@ -70,6 +113,7 @@ func (d *Dispatcher) playerDowned(w *world.World, s *world.Session, killer, vict
 		return
 	}
 	d.pvpKilled(w, killer, victim)
+	d.wearAttackFairy(w, vs, victim)
 }
 
 // revive refills HP and re-announces the player to itself and its viewers.

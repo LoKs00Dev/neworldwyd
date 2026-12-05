@@ -13,10 +13,8 @@ import (
 // (CombineTreasureMap, Server.cpp:9337), the g_pTreasure exchange, and the
 // seven-crystal weapon enchant.
 //
-// The g_pTreasure exchange (:1479-1543) is not ported: the table comes from the
-// "Treasure Settings" block of gameconfig.txt, whose eight rows ship all zero
-// (Source 0 is skipped), so in this content the loop never matches. It is only
-// fillable at runtime through the +trsource/+trtarget/+trrate admin commands.
+// The g_pTreasure exchange (:1479-1543, gm_treasure.go) only matches rows filled
+// at runtime: the shipped gameconfig.txt table is all zero.
 const (
 	goldDragonMerchant = 4
 
@@ -56,6 +54,9 @@ func isGoldDragonNPC(npc *world.Entity) bool {
 // goldDragon ports the GOLD_DRAGON case. The legacy never checks confirm.
 func (d *Dispatcher) goldDragon(w *world.World, s *world.Session, e, npc *world.Entity) {
 	if d.combineTreasureMap(w, s, e) {
+		return
+	}
+	if d.goldDragonTreasure(w, s, e, npc) {
 		return
 	}
 	d.goldDragonEnchant(w, s, e, npc)

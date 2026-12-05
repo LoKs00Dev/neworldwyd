@@ -1,6 +1,6 @@
 # Status do NeworldWYD
 
-Situação em **04/12/2026**. Mantido por **LoKs00Dev**.
+Situação em **05/12/2026**. Mantido por **LoKs00Dev**.
 
 Para ver o número atualizado a qualquer momento, rode `make port-status`.
 
@@ -9,11 +9,11 @@ Para ver o número atualizado a qualquer momento, rode `make port-status`.
 <!-- port-status:start -->
 | Módulo legado | Progresso | % | Linhas portadas |
 |---|---|---:|---:|
-| TMSrv | `[###############.....]` | 74.2% | 34813 / 46920 |
-| Raiz (Basedef, CPSock) | `[############........]` | 58.3% | 5238 / 8990 |
+| TMSrv | `[################....]` | 77.8% | 36523 / 46920 |
+| Raiz (Basedef, CPSock) | `[############........]` | 59.4% | 5344 / 8990 |
 | DBSrv | `[###.................]` | 13.8% | 878 / 6353 |
 | BISrv | `[###.................]` | 15.1% | 23 / 152 |
-| **TOTAL** | `[#############.......]` | **65.6%** | 40952 / 62415 |
+| **TOTAL** | `[##############......]` | **68.5%** | 42768 / 62415 |
 <!-- port-status:end -->
 
 DBSrv e BISrv ficam baixos por desenho: o banco em arquivos foi trocado por PostgreSQL e o billing
@@ -57,6 +57,7 @@ não é contado. Veja "Progresso do port" em [ARQUITETURA.md](ARQUITETURA.md).
 - Lojas de NPC (compra e venda), loja pessoal (autotrade) e troca entre jogadores.
 - Uso de itens: poções, elixires, pílulas, gemas, cartas, cupons, escrituras, selos e pedras.
 - Refino comum e especial, com mensagens de resultado.
+- Cristais de extração e baú com overflow (grade 9x14 do legado).
 - Composições: Odin, Lindy, Ehre, catálogo de combinações e variantes.
 - Itens temporários, itens por nível e itens de doação (entrega pela fila do portal).
 
@@ -65,7 +66,7 @@ não é contado. Veja "Progresso do port" em [ARQUITETURA.md](ARQUITETURA.md).
 - Party, guild (estado, chat, info, expulsão e aliança) e guerra de guild.
 - Reinos (Hekalotia e Akelonia), capas, Rei e guerra de reinos.
 - Imposto das cidades e coletor de impostos com a guild dona da zona.
-- Medalhas de guild, sub-nomes de guild e zonas de guild.
+- Medalhas, fama (salva no banco), sub-nomes e zonas de guild.
 - Contratos do reino (itens de contrato de Hekalotia e Akelonia), coroa e dragões do reino.
 - Portões de troca (`trade_gate`) e regras de troca por guild.
 
@@ -75,17 +76,20 @@ não é contado. Veja "Progresso do port" em [ARQUITETURA.md](ARQUITETURA.md).
 - Campo de Treino, com multiplicador de EXP e trava de nível.
 - Kefra: evento, Hall e persistência.
 - Coliseu diário de Azran.
+- Vinhas (somem após o tempo e morrem com ataques) e drops dos Nyerds.
 - Guerra de Castelos de Noatum (domingos 21:00), com altar e troca de dono.
 - Nightmare, Guerra de Torres, Castelo, Dragão Dourado, Guarda Real, Olho Crescente e Molar de Gárgula.
 - Sorteio horário (loteria).
 - Evoluções: Arch, Celestial, Sub Celestial, Circle e Soul do Mortal.
 
 ### Comandos
+- Teleportes por comando custam 100.000 de gold por uso.
+- `/summon` (Foema puxa membro da party) e `/online`.
 - Comandos de jogador: `/armia`, `/erion`, `/azran`, `/gelo`, `/noatun`, `/kefra`, `/torre`, `/arch`,
-  `/rei`, `/reino`, `/buffs`, `/sair`, `/destravar40`, `/destravar90` e `/arcana`. A lista completa está
+  `/rei`, `/reino`, `/selados`, `/amagos`, `/agua`, `/buffs`, `/sair`, `/destravar40`, `/destravar90` e `/arcana`. A lista completa está
   em [game.md](game.md).
 - Comandos de GM: `kick`, `notice`, `goto`, `summon`, `spawn`, `item`, `setlevel`, `setgold`, `ban`,
-  `unban`, `guildname`, `guildfame`, `sorteio` e `noatum`, além dos comandos legados.
+  `unban`, `guildname`, `guildfame`, `sorteio` e `noatum`, eventos de drop global (`+set ev*`), tabela do Dragão Dourado (`+trsource`, `+trtarget`, `+trrate`) e os demais comandos legados.
 
 ### Web-api (webServer)
 - Cadastro e login web, e lista dos meus personagens.

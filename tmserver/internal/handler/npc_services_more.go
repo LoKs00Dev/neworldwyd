@@ -143,10 +143,11 @@ func (d *Dispatcher) kingdomBroker(w *world.World, s *world.Session, e *world.En
 const (
 	mestreHabyMerchant = 31
 	mestreHabyTicket   = 3336 // replaces the sapphire price
-	statSapphire       = 30   // gameconfig.txt "statsapphire"
-	statResetPerAttr   = 100
-	mestreHabyAffect   = 44 // SetAffect(conn, 44, 20, 20)
-	mestreHabyAffectTL = 20
+	// defaultStatSapphire is gameconfig.txt "statsapphire"; /gm +statsapphire.
+	defaultStatSapphire = 30
+	statResetPerAttr    = 100
+	mestreHabyAffect    = 44 // SetAffect(conn, 44, 20, 20)
+	mestreHabyAffectTL  = 20
 )
 
 const (
@@ -165,7 +166,7 @@ func isMestreHabyNPC(npc *world.Entity) bool {
 // sapphires or one 3336, with Equip[1..7] empty.
 func (d *Dispatcher) mestreHaby(w *world.World, s *world.Session, e, npc *world.Entity, confirm int) {
 	if confirm == 0 {
-		d.sendNPCChatText(w, s, npc.ID, fmt.Sprintf(msgWantStatInit, statSapphire))
+		d.sendNPCChatText(w, s, npc.ID, fmt.Sprintf(msgWantStatInit, d.statSapphire))
 		return
 	}
 	for i := 1; i < 8; i++ {
@@ -182,15 +183,15 @@ func (d *Dispatcher) mestreHaby(w *world.World, s *world.Session, e, npc *world.
 			break
 		}
 	}
-	if ticket < 0 && sapphireValue(e) < statSapphire {
-		d.sendNPCChatText(w, s, npc.ID, fmt.Sprintf(msgNeedSapphires2, statSapphire))
+	if ticket < 0 && sapphireValue(e) < d.statSapphire {
+		d.sendNPCChatText(w, s, npc.ID, fmt.Sprintf(msgNeedSapphires2, d.statSapphire))
 		return
 	}
 	if ticket >= 0 {
 		e.Carry[ticket] = world.Item{}
 		d.sendSlot(w, s, world.ItemPlaceCarry, ticket, e.Carry[ticket])
 	} else {
-		for _, slot := range payStatSapphires(e, statSapphire) {
+		for _, slot := range payStatSapphires(e, d.statSapphire) {
 			d.sendSlot(w, s, world.ItemPlaceCarry, slot, e.Carry[slot])
 		}
 	}

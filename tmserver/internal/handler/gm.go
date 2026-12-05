@@ -344,6 +344,6 @@ func (d *Dispatcher) gmSetGuildFame(w *world.World, s *world.Session, rest strin
 	if err1 != nil || err2 != nil || id <= 0 || id > 0xFFFF {
 		return
 	}
-	w.SetGuildFame(uint16(id), int32(fame))
+	d.setGuildFame(w, uint16(id), int32(fame))
 	d.log.Info("gm guildfame", "account", s.AccountName, "guild", id, "fame", fame)
 }

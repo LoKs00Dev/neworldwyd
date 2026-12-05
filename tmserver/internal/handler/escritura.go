@@ -47,7 +47,7 @@ func (d *Dispatcher) useValeScroll(w *world.World, s *world.Session, e *world.En
 
 // useFamaGuild adds 100 fame to the leader's guild. The legacy refusal skips
 // SendItem; here the slot is resent so the client does not drop the scroll.
-// Fame lives in world.GuildInfo, in memory like the tower-war prize.
+// Fame lives in world.GuildInfo and is stored by setGuildFame.
 func (d *Dispatcher) useFamaGuild(w *world.World, s *world.Session, e *world.Entity, src int) {
 	if e.Guild == 0 || e.GuildLevel != guildLeaderLevel {
 		d.sendClientMessage(w, s, "Uso permitido somente ao l\xedder da Guild")
@@ -59,7 +59,7 @@ func (d *Dispatcher) useFamaGuild(w *world.World, s *world.Session, e *world.Ent
 	if info.Fame > famaGuildCap-famaGuildBonus {
 		fame = famaGuildCap
 	}
-	w.SetGuildFame(e.Guild, fame)
+	d.setGuildFame(w, e.Guild, fame)
 	consumeOneItem(&e.Carry[src])
 	d.sendSlot(w, s, world.ItemPlaceCarry, src, e.Carry[src])
 	d.sendClientMessage(w, s, fmt.Sprintf("Foi adicionado 100 de fama para sua Guild. ID [%d] Fama Atual [%d]", e.Guild, fame))

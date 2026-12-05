@@ -214,6 +214,12 @@ func (d *Dispatcher) executeSwap(w *world.World, a, b *world.Session) {
 	coinA := int64(ea.Coin) - int64(a.Trade.Money) + int64(b.Trade.Money)
 	coinB := int64(eb.Coin) - int64(b.Trade.Money) + int64(a.Trade.Money)
 	if coinA > maxTradeCoin || coinB > maxTradeCoin {
+		if coinA > maxTradeCoin { // _MSG_Trade.cpp:241-420: the refusal is announced
+			d.notify(w, a, NoticeCantGetMore2G)
+		}
+		if coinB > maxTradeCoin {
+			d.notify(w, b, NoticeCantGetMore2G)
+		}
 		d.removeTrade(w, a)
 		return
 	}

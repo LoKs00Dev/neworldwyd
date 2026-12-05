@@ -13,13 +13,13 @@ import (
 // DecideWinner :6664; Challange :2863; _MSG_Challange(Confirm).cpp; arena doors
 // SetArenaDoor :6563).
 const (
-	guildWarDay        = time.Sunday // GuildDay 0
-	guildWarHour       = 20          // GuildHour, server local time
-	guildWarMaxSummon  = 26          // NumGuildBattle
-	guildChallengeFame = 100
-	guildTaxBar        = 4011
-	guildTaxBarValue   = 1_000_000_000
-	guildNoatum        = 4 // owned by whoever holds the other four; never contested
+	defaultGuildWarDay  = time.Sunday // GuildDay 0; /gm +guildday
+	defaultGuildWarHour = 20          // GuildHour, server local time; /gm +guildhour
+	guildWarMaxSummon   = 26          // NumGuildBattle
+	guildChallengeFame  = 100
+	guildTaxBar         = 4011
+	guildTaxBarValue    = 1_000_000_000
+	guildNoatum         = 4 // owned by whoever holds the other four; never contested
 
 	msgGuildChampionNoSelf = "Dono da zona de guilda n\xe3o pode desafiar a si mesmo."
 	msgGuildOnlyMaster     = "Somente o mestre de guilda pode desafiar para uma guerra de guildas."
@@ -74,9 +74,9 @@ func (d *Dispatcher) guildWarState() *guildWar {
 		now := d.now()
 		g.started, g.mode = true, 4
 		switch {
-		case now.Weekday() == (guildWarDay+6)%7:
+		case now.Weekday() == (d.guildWarDay+6)%7:
 			g.mode = 5
-		case now.Weekday() == guildWarDay && now.Hour() < guildWarHour:
+		case now.Weekday() == d.guildWarDay && now.Hour() < d.guildWarHour:
 			g.mode = 0
 		}
 	}
@@ -96,7 +96,7 @@ func (d *Dispatcher) tickGuildWar(w *world.World) {
 		if g.forced {
 			return g.force == next
 		}
-		return weekday == guildWarDay && now.Hour() >= guildWarHour && now.Minute() > afterMinute
+		return weekday == d.guildWarDay && now.Hour() >= d.guildWarHour && now.Minute() > afterMinute
 	}
 	var next uint8
 	switch {
@@ -108,9 +108,9 @@ func (d *Dispatcher) tickGuildWar(w *world.World) {
 		next = 3
 	case g.mode == 3 && due(4, 20):
 		next = 4
-	case g.mode == 4 && (g.forced && g.force == 5 || !g.forced && weekday == (guildWarDay+6)%7):
+	case g.mode == 4 && (g.forced && g.force == 5 || !g.forced && weekday == (d.guildWarDay+6)%7):
 		next = 5
-	case g.mode == 5 && (g.forced && g.force == 0 || !g.forced && weekday == guildWarDay):
+	case g.mode == 5 && (g.forced && g.force == 0 || !g.forced && weekday == d.guildWarDay):
 		next = 0
 	default:
 		return
@@ -382,7 +382,7 @@ func (d *Dispatcher) challangeConfirm(w *world.World, s *world.Session, _ protoc
 		return
 	}
 	bid := int64(info.Fame)
-	w.SetGuildFame(e.Guild, info.Fame-guildChallengeFame) // memory only, like the tower war
+	d.setGuildFame(w, e.Guild, info.Fame-guildChallengeFame)
 	d.sendClientMessage(w, s, msgGuildApplied)
 	if z.ChallengeMoney < bid {
 		z.ChallengeGuild, z.ChallengeMoney = e.Guild, bid

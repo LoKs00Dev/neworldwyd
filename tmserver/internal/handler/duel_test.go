@@ -257,15 +257,15 @@ func TestDuelingHelper(t *testing.T) {
 	d := New(Config{Log: slog.New(slog.NewTextHandler(io.Discard, nil))})
 
 	d.duel = duelArena{active: true, player1: 1, player2: 2}
-	if !d.dueling(1, 2) || !d.dueling(2, 1) {
+	if !d.dueling(nil, 1, 2) || !d.dueling(nil, 2, 1) {
 		t.Error("dueling should be true for both orderings of the active pair")
 	}
-	if d.dueling(1, 3) || d.dueling(3, 2) {
+	if d.dueling(nil, 1, 3) || d.dueling(nil, 3, 2) {
 		t.Error("dueling should be false for a non-participant")
 	}
 
 	d.duel = duelArena{}
-	if d.dueling(1, 2) {
+	if d.dueling(nil, 1, 2) {
 		t.Error("dueling should be false when no duel is active")
 	}
 }

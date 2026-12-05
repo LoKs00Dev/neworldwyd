@@ -438,6 +438,8 @@ type Persistence interface {
 	ListGuildRelations(ctx context.Context) ([]GuildRelation, error)
 	LoadGuildZones(ctx context.Context) ([]GuildZone, error)
 	SaveGuildZone(ctx context.Context, zone GuildZone) error
+	// SaveGuildFame records a guild's fame score.
+	SaveGuildFame(ctx context.Context, guildID uint16, fame int32) error
 	// SaveGuildCitizen records a guild's citizenship channel.
 	SaveGuildCitizen(ctx context.Context, guildID uint16, citizen uint8) error
 	LoadGuildTowerState(ctx context.Context) (GuildTowerState, error)
@@ -617,6 +619,11 @@ func (NopPersistence) ListGuildRelations(context.Context) ([]GuildRelation, erro
 
 // LoadGuildZones returns no persisted zones without a backend.
 func (NopPersistence) LoadGuildZones(context.Context) ([]GuildZone, error) { return nil, nil }
+
+// SaveGuildFame is unsupported without a backend.
+func (NopPersistence) SaveGuildFame(context.Context, uint16, int32) error {
+	return errNoPersistence
+}
 
 // SaveGuildCitizen is unsupported without a backend.
 func (NopPersistence) SaveGuildCitizen(context.Context, uint16, uint8) error {

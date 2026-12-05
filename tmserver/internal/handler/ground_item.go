@@ -35,6 +35,9 @@ var (
 	arenaDoors    = [...]int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12}
 )
 
+// itemQuestScroll is Pergaminho_de_Quest.
+const itemQuestScroll = 5700
+
 // createItemBody builds the MSG_CreateItem body for a world object (GetCreateItem,
 // GetFunc.cpp:1321), or nil for a city flag outside any city.
 func (d *Dispatcher) createItemBody(gi *world.GroundItem) []byte {
@@ -56,7 +59,8 @@ func (d *Dispatcher) createItemBody(gi *world.GroundItem) []byte {
 		data.Item.Eff[1] = [2]uint8{57, uint8(z.ChargeGuild)}
 		data.State = createItemStateClosed
 	}
-	if data.State == world.StateOpen {
+	// Pergaminho_de_Quest keeps the default height (GetFunc.cpp:1355).
+	if data.State == world.StateOpen && gi.Item.Index != itemQuestScroll {
 		data.Height = 0
 		if d.heights != nil {
 			// shortcut: the legacy sends the height left by the last gate-mask cell;

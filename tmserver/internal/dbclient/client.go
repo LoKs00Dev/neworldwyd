@@ -548,6 +548,18 @@ func (c *Client) NextGuildMedal(ctx context.Context) (uint16, error) {
 	return uint16(resp.GetSerial()), nil
 }
 
+// SaveGuildFame records a guild's fame score.
+func (c *Client) SaveGuildFame(ctx context.Context, guildID uint16, fame int32) error {
+	resp, err := c.api.SaveGuildFame(ctx, &dbv1.SaveGuildFameRequest{GuildId: uint32(guildID), Fame: fame})
+	if err != nil {
+		return fmt.Errorf("dbclient: save guild fame: %w", err)
+	}
+	if !resp.GetOk() {
+		return fmt.Errorf("dbclient: save guild fame: guild %d not found", guildID)
+	}
+	return nil
+}
+
 // SaveGuildCitizen records the channel a guild belongs to.
 func (c *Client) SaveGuildCitizen(ctx context.Context, guildID uint16, citizen uint8) error {
 	resp, err := c.api.SaveGuildCitizen(ctx, &dbv1.SaveGuildCitizenRequest{GuildId: uint32(guildID), Citizen: uint32(citizen)})

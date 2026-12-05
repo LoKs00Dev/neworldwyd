@@ -350,7 +350,13 @@ func effectiveDex(e *world.Entity) int16 { return e.Dex + e.AffDex }
 
 // effectiveMagic is the caster power the client/skill damage see: the flat Magic
 // plus the +20% Jóia do Poder buff (affect 8 bit 5, cached in AffMagic).
-func effectiveMagic(e *world.Entity) int32 { return int32(e.Magic) + e.AffMagic }
+func effectiveMagic(e *world.Entity) int32 {
+	m := int32(e.Magic) + e.AffMagic
+	if e.HasAffect(world.AffectDivine) {
+		m = applyBuffPct(m, 20) // Basedef.cpp:4574-4579
+	}
+	return m
+}
 
 // effectiveResist is the live resistance of element i (0 fire, 1 ice, 2 holy,
 // 3 thunder). The legacy clamps each resist to 0..100 at the END of

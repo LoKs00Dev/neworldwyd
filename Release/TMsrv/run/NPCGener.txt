@@ -545,8 +545,8 @@
 	MaxNumMob:	10
 	MinGroup:	9
 	MaxGroup:	9
-	Leader:		Hidra_Dourada_
-	Follower:	Hidra_Dourada_
+	Leader:		Hidra_Agua
+	Follower:	Hidra_Agua
 	RouteType:	2
 	Formation:	0
 	StartX:		1214
@@ -130147,7 +130147,7 @@
 // ********************************************
 #	[4765]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Javi

@@ -1,11 +1,8 @@
 package world
 
 // GuildInfo is the minimal guild metadata not modeled on Entity itself: the
-// name and fame score, keyed by guild id (issue #131). In-memory only — there
-// is no guild-creation flow yet to persist against (guildRelay, chat.go
-// leaveGuild); populated today only via the /gm guildname|guildfame admin
-// commands, mirroring the legacy GM-only "+guildfame set" tool
-// (Source/Comandos GM.txt).
+// name and fame score, keyed by guild id (issue #131). Loaded from the
+// dbServer at boot; fame changes are stored by handler.setGuildFame.
 type GuildInfo struct {
 	Name    string
 	Fame    int32

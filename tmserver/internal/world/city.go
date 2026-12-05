@@ -24,6 +24,13 @@ var cities = [5]city{
 	{1050, 1706, 1036, 1700, 1072, 1760, 4000, 4000, 4010, 4010}, // 4 Noatum
 }
 
+// guildSpawns is STRUCT_GUILDZONE.GuildSpawnX/Y per zone (Basedef.cpp:54).
+var guildSpawns = [5][2]int16{{2088, 2148}, {2531, 1700}, {2460, 1976}, {3614, 3124}, {1066, 1760}}
+
+// GuildSpawn is where members of the guild that owns zone land on recall and
+// login. zone must be 0..4.
+func GuildSpawn(zone int) (int16, int16) { return guildSpawns[zone][0], guildSpawns[zone][1] }
+
 // Arena returns the guild zone (0..4) whose WarArea contains (x,y), or -1
 // (BASE_GetArena, Basedef.cpp:4903).
 func Arena(x, y int16) int {

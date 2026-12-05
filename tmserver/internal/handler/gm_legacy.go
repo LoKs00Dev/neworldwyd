@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/level"
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/protocol"
@@ -68,7 +69,7 @@ func (d *Dispatcher) runLegacyGM(w *world.World, s *world.Session, line string) 
 	case "fame": // +fame <guild> <add>
 		if id := num(1); id > 0 && id < 65536 {
 			gi, _ := w.GuildInfo(uint16(id))
-			w.SetGuildFame(uint16(id), gi.Fame+int32(num(2)))
+			d.setGuildFame(w, uint16(id), gi.Fame+int32(num(2)))
 			d.sendClientMessage(w, s, "FAME")
 		}
 	case "teleport": // +teleport x y; values < 100 are 128-cell map blocks (imple.cpp:1795)
@@ -135,6 +136,73 @@ func (d *Dispatcher) runLegacyGM(w *world.World, s *world.Session, line string) 
 			d.mobKilled(w, e, m)
 		}
 		d.sendClientMessage(w, s, "KILLKEFRA")
+	case "createkefra": // imple.cpp +createkefra: the boss cycle is alive again
+		if st, loaded := w.KefraState(); loaded {
+			st.Defeated = false
+			st.Revision++
+			w.SetKefraState(st)
+			d.expEvents.KefraLive = false // legacy name: true means defeated
+			d.spawnKefraMobs(w)
+			d.saveKefra(w, d.now())
+			d.sendClientMessage(w, s, "CREATE KEFRA")
+		}
+	case "soul": // +soul <n>: pMob.extra.Soul of the GM
+		if n := num(1); len(f) > 1 && n >= 0 && n <= 255 {
+			e.Soul = uint8(n)
+			d.refreshScore(e)
+			d.sendScore(w, s, e)
+			d.sendClientMessage(w, s, "SOUL")
+		}
+	case "dropitem": // +dropitem 0|1: isDropItem
+		if len(f) > 1 {
+			d.cfg.DropItem = num(1) != 0
+			d.sendClientMessage(w, s, "DROP ITEM")
+		}
+	case "maxnightmare": // +maxnightmare <n>: counted admissions per map/cycle
+		if n := num(1); n > 0 {
+			d.cfg.MaxNightmare = n
+			d.sendClientMessage(w, s, "MAXNIGHTMARE")
+		}
+	case "partydif":
+		if n := num(1); n > 0 {
+			d.partyDif = n
+			d.sendClientMessage(w, s, "PARTY DIF")
+		}
+	case "statsapphire": // +statsapphire (0-64): Mestre Haby's price
+		if n := num(1); len(f) > 1 && n >= 0 && n <= 64 {
+			d.statSapphire = n
+			d.sendClientMessage(w, s, "CHANGE STAT SAPPHIRE")
+		}
+	case "guildday": // +guildday <0..6>, 0 = Sunday
+		if n := num(1); len(f) > 1 && n >= 0 && n <= 6 {
+			d.guildWarDay = time.Weekday(n)
+			d.sendClientMessage(w, s, "SET GUILD BATTLE DAY")
+		}
+	case "guildhour": // +guildhour <0..23>: also moves the Coliseum
+		if n := num(1); len(f) > 1 && n >= 0 && n <= 23 {
+			d.guildWarHour = n
+			d.sendClientMessage(w, s, "SET GUILD BATTLE HOUR")
+		}
+	case "generate": // +generate <NPCGener index>: spawn the block at the GM
+		n := num(1)
+		if w.GeneratorAt(n) == nil || n <= 0 {
+			d.sendClientMessage(w, s, "generation index wrong")
+			return true
+		}
+		d.revealSpawned(w, w.GenerateMobAt(n, e.X, e.Y))
+	case "create": // +create <boss file>
+		d.gmCreate(w, s, e, rest(1))
+	case "saveall":
+		d.gmSaveAll(w, s)
+	case "trsource", "trtarget", "trrate":
+		d.gmTreasure(w, s, strings.ToLower(f[0]), num)
+	case "gift": // +gift <name> <item> [ef1 v1 ef2 v2 ef3 v3], '_' stands for a space
+		d.gmGift(w, s, f, num)
+	case "gtorrehour": // +gtorrehour <0..23>: hour of the weekday tower war
+		if n := num(1); len(f) > 1 && n >= 0 && n <= 23 {
+			d.events.tower.Hour = n
+			d.sendClientMessage(w, s, "GTorre HOUR")
+		}
 	case "mute": // +mute <name> toggles CUser.MuteChat (imple.cpp:1517)
 		var t *world.Session
 		if len(f) > 1 {
@@ -288,6 +356,9 @@ func (d *Dispatcher) legacyGMSet(w *world.World, s *world.Session, e *world.Enti
 		d.log.Info("gm exp rate", "conn", s.Conn, "percent", v)
 		d.sendClientMessage(w, s, fmt.Sprintf("Taxa de EXP do servidor: %d%%", v))
 		return true
+	case "evstart", "evend", "evitem", "evrate", "evindex", "evnotice", "evon", "evdelete":
+		d.gmSetEvent(w, s, field, v)
+		return true
 	case "double": // +set double <n>: DOUBLEMODE = n, nonzero doubles PvE EXP (imple.cpp:1024)
 		// shortcut: lives until restart or the next world_event_config change; the
 		// web panel (double_exp_enabled) is the persistent switch.
@@ -358,6 +429,7 @@ func (d *Dispatcher) legacyGMSet(w *world.World, s *world.Session, e *world.Enti
 	case "clearskill":
 		e.LearnedSkill = 0
 		d.sendEtc(w, s, e)
+		d.dropForgottenSkills(w, s, e)
 	case "sanc": // +set sanc <n>: EF_SANC on Equip[0..7]; +10=250 … +15=255
 		for i := 0; i <= 7; i++ {
 			if !e.Equip[i].Empty() {
@@ -392,4 +464,52 @@ func (d *Dispatcher) legacyGMSet(w *world.World, s *world.Session, e *world.Enti
 	}
 	d.sendClientMessage(w, s, "set "+field)
 	return true
+}
+
+// gmGift is +gift: the item goes to the named player's bag, or, for an NPC, to
+// the first free slot of its three shop tabs (imple.cpp "gift").
+func (d *Dispatcher) gmGift(w *world.World, s *world.Session, f []string, num func(int) int) {
+	id := num(2)
+	if len(f) < 3 || id <= 0 || id >= world.MaxItem {
+		return
+	}
+	name := strings.ReplaceAll(f[1], "_", " ")
+	it := world.Item{Index: int16(id)}
+	for i := range it.Effects {
+		it.Effects[i] = world.Effect{Effect: uint8(num(3 + 2*i)), Value: uint8(num(4 + 2*i))}
+	}
+	if ts, te := w.SessionByName(name); ts != nil && te != nil {
+		slot := firstEmptyAccessibleCarry(te)
+		if slot < 0 {
+			d.notify(w, s, NoticeNoEmptySlot)
+			return
+		}
+		te.Carry[slot] = it
+		sendCarrySlot(w, ts, te, slot)
+	} else {
+		var npc *world.Entity
+		w.ForEachMob(func(_ int, m *world.Entity) {
+			if npc == nil && m.Name == name {
+				npc = m
+			}
+		})
+		if npc == nil {
+			d.sendClientMessage(w, s, "MOB not found")
+			return
+		}
+		slot := -1
+		for pos := range 27 {
+			if i := pos%9 + pos/9*27; npc.Carry[i].Empty() {
+				slot = i
+				break
+			}
+		}
+		if slot < 0 {
+			d.notify(w, s, NoticeNoEmptySlot)
+			return
+		}
+		npc.Carry[slot] = it
+	}
+	d.log.Info("gm gift", "account", s.AccountName, "to", name, "item", id)
+	d.sendClientMessage(w, s, "SET NPCGIFT")
 }

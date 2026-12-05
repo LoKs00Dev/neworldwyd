@@ -59,6 +59,7 @@ type Store interface {
 	LoadGuildZones(ctx context.Context) ([]domain.GuildZone, error)
 	SaveGuildZone(ctx context.Context, zone domain.GuildZone) error
 	SaveGuildCitizen(ctx context.Context, guildID uint16, citizen uint8) error
+	SaveGuildFame(ctx context.Context, guildID uint16, fame int32) error
 	NextGuildMedal(ctx context.Context) (uint16, error)
 	LoadGuildTowerState(ctx context.Context) (domain.GuildTowerState, error)
 	SaveGuildTowerState(ctx context.Context, state domain.GuildTowerState) error
@@ -484,6 +485,22 @@ func (s *Server) NextGuildMedal(ctx context.Context, _ *dbv1.NextGuildMedalReque
 		return nil, status.Errorf(codes.Internal, "next guild medal: %v", err)
 	}
 	return &dbv1.NextGuildMedalResponse{Serial: uint32(serial)}, nil
+}
+
+// SaveGuildFame persists a guild's fame score.
+func (s *Server) SaveGuildFame(ctx context.Context, req *dbv1.SaveGuildFameRequest) (*dbv1.SaveGuildFameResponse, error) {
+	guild := req.GetGuildId()
+	if guild == 0 || guild > math.MaxUint16 {
+		return nil, status.Errorf(codes.InvalidArgument, "save guild fame: guild %d out of range", guild)
+	}
+	err := s.store.SaveGuildFame(ctx, uint16(guild), req.GetFame())
+	if errors.Is(err, store.ErrNotFound) {
+		return &dbv1.SaveGuildFameResponse{Ok: false}, nil
+	}
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "save guild fame: %v", err)
+	}
+	return &dbv1.SaveGuildFameResponse{Ok: true}, nil
 }
 
 // SaveGuildCitizen persists a guild's citizenship channel.

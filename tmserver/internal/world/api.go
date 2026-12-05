@@ -178,9 +178,9 @@ func (w *World) SpawnMobAt(sp MobSpawn) int {
 		}
 	}
 	// Monster HP fairies (786/1936/1937 in Equip[13]) divide the HP a hit removes
-	// (Kefra wears 1937); only that slot is copied so other equips keep not
-	// feeding refreshScore.
-	if f := eq[13]; f.Index == 786 || f.Index == 1936 || f.Index == 1937 {
+	// (Kefra wears 1937) and Nyerdes (769) revives the Water bosses; only that
+	// slot is copied so other equips keep not feeding refreshScore.
+	if f := eq[13]; f.Index == 769 || f.Index == 786 || f.Index == 1936 || f.Index == 1937 {
 		e.Equip[13] = Item{Index: int16(f.Index), Effects: [3]Effect{
 			{Effect: f.Eff[0][0], Value: f.Eff[0][1]},
 			{Effect: f.Eff[1][0], Value: f.Eff[1][1]},
@@ -259,7 +259,7 @@ func (w *World) DespawnMob(id int, removeType int32) {
 	// givers) don't die, so only schedule monsters (Merchant==0) killed in
 	// combat (removeType 1). Summoned pets never respawn — they carry a
 	// Template too, but their lifecycle belongs to the summoner.
-	if removeType == 1 && e.NPCType() == 0 && !e.NonCombatNPC && e.Template != nil && e.Summoner == 0 &&
+	if removeType == 1 && e.NPCType() == 0 && !e.NonCombatNPC && e.Template != nil && e.Summoner == 0 && !e.NoRespawn &&
 		!IsKefraGenerator(int(e.GenIndex)) && !IsWaterGenerator(int(e.GenIndex)) && NightmareGenerator(int(e.GenIndex)) < 0 && !IsRuneQuestGenerator(int(e.GenIndex)) && !IsKingdomWarGenerator(int(e.GenIndex)) && !IsColiseumGenerator(int(e.GenIndex)) && !IsNoatumTowerGenerator(int(e.GenIndex)) &&
 		(gen == nil || gen.MinuteGenerate <= 0) {
 		w.respawnQueue = append(w.respawnQueue, respawnEntry{

@@ -29,7 +29,7 @@ var coliseumWaves = map[uint8][]int{4: {1}, 5: {0, 1}, 6: {1, 2}, 7: {1, 2}}
 func (d *Dispatcher) tickColiseum(w *world.World) {
 	now := d.now()
 	c := &d.coliseum
-	if now.Hour() != guildWarHour {
+	if now.Hour() != d.guildWarHour {
 		return
 	}
 	minute := now.Minute()
@@ -77,6 +77,46 @@ func (d *Dispatcher) deleteColiseum(w *world.World) {
 	for _, id := range ids {
 		w.RemoveGeneratorMob(id, 2)
 	}
+}
+
+// orcWarriorGen is ORC_GUERREIRO (Basedef.h:352): killing it sends the killer home.
+const orcWarriorGen = 3
+
+// generatorKill runs the block-numbered death rules of MobKilled.cpp:1787-1848:
+// the Orc_Guerreiro recall and the Coliseum waves' extra dust/stone roll.
+// The legacy also has a generator-3 drop branch, dead behind the recall one.
+func (d *Dispatcher) generatorKill(w *world.World, ks *world.Session, reward, mob *world.Entity) {
+	var item int16
+	switch mob.GenIndex {
+	case orcWarriorGen:
+		if ks != nil {
+			d.recall(w, ks, reward)
+		}
+		return
+	case 0, 1, 2:
+		switch w.Rand().Intn(14) {
+		case 0:
+			item = itemOriDust
+		case 1:
+			item = itemLacDust
+		}
+	case 5, 6, 7:
+		switch w.Rand().Intn(14) {
+		case 0:
+			item = int16(421 + w.Rand().Intn(7))
+		case 1:
+			item = itemOriDust
+		}
+	}
+	if item == 0 {
+		return
+	}
+	if d.heights != nil {
+		if h := int8(d.heights.At(int(mob.X), int(mob.Y))); h <= -40 || h >= 36 {
+			return
+		}
+	}
+	d.putMobDrop(w, reward, world.Item{Index: item})
 }
 
 // clearAreaLevel is ClearAreaLevel (Server.cpp:6311): players in box whose level

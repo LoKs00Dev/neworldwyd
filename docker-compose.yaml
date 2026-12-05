@@ -29,6 +29,7 @@ services:
         SVC: dbserver
     environment:
       NWYD_DB_DSN: postgres://postgres:${POSTGRES_PASSWORD:-dev}@db:5432/postgres
+      TZ: ${NWYD_TZ:-America/Sao_Paulo}
     command: ["serve", "-addr", ":7514"]
     restart: unless-stopped
     depends_on:
@@ -43,6 +44,8 @@ services:
       context: .
       args:
         SVC: binserver
+    environment:
+      TZ: ${NWYD_TZ:-America/Sao_Paulo}
     command: ["-addr", ":3000"]
     expose:
       - "3000"
@@ -56,6 +59,7 @@ services:
     environment:
       NWYD_DB_DSN: postgres://postgres:${POSTGRES_PASSWORD:-dev}@db:5432/postgres
       NWYD_CONTENT: /Release
+      TZ: ${NWYD_TZ:-America/Sao_Paulo}
       # One-time web client login codes (IssuePlayCode); empty keeps them off.
       # Same value as the portal's PLAY_CODE_SECRET, at least 32 characters.
       NWYD_PLAY_CODE_SECRET: ${NWYD_PLAY_CODE_SECRET:-}
@@ -86,6 +90,8 @@ services:
     environment:
       # Server-wide monster EXP in percent; "/gm +set rate" changes it until restart.
       NWYD_EXP_RATE: ${NWYD_EXP_RATE:-100}
+      # Local time of the weekly and daily events (Kefra, guild wars, Nightmare).
+      TZ: ${NWYD_TZ:-America/Sao_Paulo}
     command:
       - "-addr"
       - ":8281"

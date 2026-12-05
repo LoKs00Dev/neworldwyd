@@ -1,8 +1,10 @@
 package handler
 
 import (
+	"cmp"
 	"context"
 	"fmt"
+	"slices"
 	"time"
 
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/protocol"
@@ -28,6 +30,8 @@ const (
 // as well as inside the arena.
 var duelWatchBox = duelBox{2564, 1688, 2579, 1714}
 
+var duelArenaBox = duelBox{duelBoxX1, duelBoxY1, duelBoxX2, duelBoxY2}
+
 // duelInviteTimeout is how long a pending duel invite lives before it auto-
 // clears. The legacy _MSG_ReqRanking.cpp has no explicit decline opcode, so a
 // timeout is how "recusado" is modeled (same placeholder class as
@@ -51,15 +55,29 @@ const duelStepTicks = 2
 // next multiple of 5 steps (up to 10s later), not at once.
 const duelCheckEvery = 5
 
+// DuelParm values of an invite (_MSG_ReqRanking.cpp / DoRanking). 0 is 1v1.
+const (
+	duelGuild5      = 1
+	duelGuild10     = 2
+	duelGuild100    = 3
+	duelAccept      = 4
+	guildDuelTicks  = 301 // DoRanking's guild duelTime
+	guildDuelSummon = 100 // SummonGuild maxsummon of the 100v100
+	// guildDuelVillage is the village SummonGuild pulls the 100v100 from.
+	guildDuelVillage = 3
+)
+
 // duelArena is the server-wide active duel (legacy RankingProgress/Ranking1/
 // Ranking2/RankingTime, Server.cpp — process-wide globals, not per-pair: only
 // one duel occupies the arena at a time, matching there being exactly one
-// arena). MVP scope: 1v1 only; guild battles (DuelParm 1/2/3) are deferred.
+// arena). A guild battle sets guild1/guild2 and leaves player1/player2 zero.
 type duelArena struct {
-	active    bool
-	player1   int // requester conn (DoRanking's "enemy" arg, Server.cpp:9006-9007)
-	player2   int // accepter conn (DoRanking's "conn" arg)
-	ticksLeft int
+	active bool
+	// guild1 is the accepter's guild (legacy Ranking1), guild2 the requester's.
+	guild1, guild2 uint16
+	player1        int // requester conn (DoRanking's "enemy" arg, Server.cpp:9006-9007)
+	player2        int // accepter conn (DoRanking's "conn" arg)
+	ticksLeft      int
 	// subTicks counts 1s world ticks toward the next ProcessRanking step.
 	subTicks int
 	// name1/name2 are snapshotted at startDuel, not re-read from the entity at
@@ -72,21 +90,39 @@ type duelArena struct {
 	who1, who2 world.Duelist
 }
 
-// dueling reports whether a and b are the two live participants of the active
-// duel. Used by combat.go to bypass the PKMode gate and skip the chaotic
+// dueling reports whether a and b are opponents in the active duel: the two 1v1
+// participants, or members of the two battling guilds who are both inside the
+// arena. Used by combat.go to bypass the PKMode gate and skip the chaotic
 // PK-nick stamp for hits landed between them.
-func (d *Dispatcher) dueling(a, b int) bool {
+func (d *Dispatcher) dueling(w *world.World, a, b int) bool {
 	if !d.duel.active {
 		return false
 	}
+	if d.duel.guild1 != 0 {
+		ga, gb := d.arenaGuild(w, a), d.arenaGuild(w, b)
+		return ga != 0 && gb != 0 && ga != gb
+	}
 	return (d.duel.player1 == a && d.duel.player2 == b) || (d.duel.player1 == b && d.duel.player2 == a)
+}
+
+// arenaGuild is conn's guild when it is one of the two battling guilds and the
+// player stands inside the arena, else 0.
+func (d *Dispatcher) arenaGuild(w *world.World, conn int) uint16 {
+	if !world.IsPlayer(conn) {
+		return 0
+	}
+	e := w.Entity(conn)
+	if e == nil || e.Guild != d.duel.guild1 && e.Guild != d.duel.guild2 || !duelArenaBox.contains(e.X, e.Y) {
+		return 0
+	}
+	return e.Guild
 }
 
 // reqRanking handles _MSG_ReqRanking (0x039F): duel request/accept
 // (Exec_MSG_ReqRanking, Source/Code/TMSrv/_MSG_ReqRanking.cpp, full file). Parm1
 // is the target conn (request) or the original requester's conn (accept); Parm2
-// (DuelParm) is 0 for a 1v1 request, 4 for an accept. DuelParm 1/2/3 (5v5/10v10/
-// 100v100 guild battles via SummonGuild) are deferred — rejected here.
+// (DuelParm) is 0 for a 1v1 request, 1/2/3 for a 5v5/10v10/100v100 guild battle
+// and 4 for an accept.
 func (d *Dispatcher) reqRanking(w *world.World, s *world.Session, _ protocol.Header, payload []byte) {
 	if s.Mode != world.UserPlay {
 		return
@@ -107,7 +143,7 @@ func (d *Dispatcher) reqRanking(w *world.World, s *world.Session, _ protocol.Hea
 		return
 	}
 
-	if duelParm != 4 {
+	if duelParm != duelAccept {
 		d.reqRankingRequest(w, s, target, duelParm)
 		return
 	}
@@ -117,16 +153,21 @@ func (d *Dispatcher) reqRanking(w *world.World, s *world.Session, _ protocol.Hea
 // reqRankingRequest ports the DuelParm != 4 branch: register the pending
 // invite and forward it to the target.
 func (d *Dispatcher) reqRankingRequest(w *world.World, s *world.Session, target int, duelParm int32) {
-	if duelParm != 0 {
-		return // 5v5/10v10/100v100 guild battles: deferred, not supported yet
-	}
 	other := w.Session(target)
 	te := w.Entity(target)
 	if other == nil || other.Mode != world.UserPlay || te == nil || te.HP <= 0 {
 		return
 	}
+	// 5v5 and 10v10 invites need both sides ranked in a guild; the legacy drops
+	// the packet without a word (_MSG_ReqRanking.cpp:39).
+	if duelParm == duelGuild5 || duelParm == duelGuild10 {
+		if e := w.Entity(s.Conn); e == nil || e.GuildLevel == 0 || te.GuildLevel == 0 {
+			return
+		}
+	}
 	// No position check: the legacy request works anywhere, cities included
 	// (issue #424).
+	s.DuelType = duelParm
 	s.DuelTarget = target
 	s.DuelTargetExpiry = time.Now().Add(duelInviteTimeout).Unix()
 	// Forward the invite: Parm1 = the requester's own conn (so the target's
@@ -153,7 +194,112 @@ func (d *Dispatcher) reqRankingAccept(w *world.World, s *world.Session, requeste
 		return
 	}
 	reqSess.DuelTarget = 0
+	if reqSess.DuelType != 0 {
+		d.startGuildDuel(w, requester, s.Conn, reqSess.DuelType)
+		return
+	}
 	d.startDuel(w, requester, s.Conn)
+}
+
+// startGuildDuel ports DoRanking's guild branch (Server.cpp:9020-9100). Without
+// two distinct guilds nothing happens.
+func (d *Dispatcher) startGuildDuel(w *world.World, requester, accepter int, duelType int32) {
+	re, ae := w.Entity(requester), w.Entity(accepter)
+	if re == nil || ae == nil || re.Guild == 0 || ae.Guild == 0 || re.Guild == ae.Guild {
+		return
+	}
+	g1, _ := w.GuildInfo(ae.Guild)
+	g2, _ := w.GuildInfo(re.Guild)
+	d.duel = duelArena{
+		active: true, guild1: ae.Guild, guild2: re.Guild, ticksLeft: guildDuelTicks,
+		name1: g1.Name, name2: g2.Name,
+	}
+	if duelType == duelGuild100 {
+		// Legacy quirk: both guilds are summoned to the first spawn.
+		d.summonGuildDuel(w, d.duel.guild1)
+		d.summonGuildDuel(w, d.duel.guild2)
+		return
+	}
+	quota := 5
+	if duelType == duelGuild10 {
+		quota = 10
+	}
+	d.enlistGuildDuel(w, quota)
+}
+
+// summonGuildDuel is SummonGuild(guild, Ranking1X, Ranking1Y, 100, 3): members
+// standing in village 3 are pulled into the arena, the landing cell shifting
+// after the 30th and 45th.
+func (d *Dispatcher) summonGuildDuel(w *world.World, guild uint16) {
+	var members []*world.Session
+	w.ForEachPlaying(-1, func(s *world.Session, e *world.Entity) {
+		if e.Guild == guild && len(members) < guildDuelSummon && world.Village(e.X, e.Y) == guildDuelVillage {
+			members = append(members, s)
+		}
+	})
+	x, y := duelSpawn1X, duelSpawn1Y
+	for i, s := range members {
+		d.teleportNear(w, s, x, y)
+		switch i + 1 {
+		case 30:
+			x, y = x+1, y+1
+		case 45:
+			x, y = x-2, y-2
+		}
+	}
+}
+
+// enlistGuildDuel takes up to quota players of each guild waiting in the watch
+// box, scanned row by row like the legacy grid. Legacy quirk kept: once a side
+// is full, only the first player of each following row is still looked at.
+func (d *Dispatcher) enlistGuildDuel(w *world.World, quota int) {
+	type waiting struct {
+		s     *world.Session
+		x, y  int16
+		guild uint16
+	}
+	var list []waiting
+	w.ForEachPlaying(-1, func(s *world.Session, e *world.Entity) {
+		if duelWatchBox.contains(e.X, e.Y) {
+			list = append(list, waiting{s, e.X, e.Y, e.Guild})
+		}
+	})
+	slices.SortFunc(list, func(a, b waiting) int {
+		return cmp.Or(cmp.Compare(a.y, b.y), cmp.Compare(a.x, b.x))
+	})
+	left1, left2, skipRow := quota, quota, int16(-1)
+	// The legacy sends _NN_Battle_Started here without filling its two %s.
+	started := fmt.Sprintf(battleStarted, d.duel.name1, d.duel.name2)
+	parm := protocol.EncodeStandardParm(int32(duelStepTicks*guildDuelTicks - 2))
+	enter := func(s *world.Session, x, y int16) {
+		d.teleportNear(w, s, x, y)
+		d.sendClientMessage(w, s, started)
+		w.Send(s, protocol.MsgStartTime, parm)
+	}
+	for _, p := range list {
+		if p.y == skipRow {
+			continue
+		}
+		switch {
+		case p.guild == d.duel.guild1 && left1 > 0:
+			left1--
+			enter(p.s, duelSpawn1X, duelSpawn1Y)
+		case p.guild == d.duel.guild2 && left2 > 0:
+			left2--
+			enter(p.s, duelSpawn2X, duelSpawn2Y)
+		}
+		if left1 <= 0 || left2 <= 0 {
+			skipRow = p.y
+		}
+	}
+}
+
+// teleportNear moves s to (x,y) or the nearest free cell (DoTeleport's
+// GetEmptyMobGrid).
+func (d *Dispatcher) teleportNear(w *world.World, s *world.Session, x, y int16) {
+	if fx, fy, ok := d.freeCellAtOrNear(w, x, y); ok {
+		d.doTeleport(w, s, fx, fy)
+	}
 }
 
 // startDuel ports DoRanking's 1v1 branch (Server.cpp:8997-9019): teleport both
@@ -216,25 +362,67 @@ func (d *Dispatcher) sweepDuelArena(w *world.World) {
 	d.duel.subTicks = 0
 
 	d.duel.ticksLeft--
-	if d.duel.ticksLeft%duelCheckEvery == 0 &&
-		(!d.duelantAlive(w, d.duel.player1) || !d.duelantAlive(w, d.duel.player2)) {
-		d.duel.ticksLeft = 0
+	if d.duel.ticksLeft%duelCheckEvery == 0 {
+		if n1, n2 := d.duelSurvivors(w); n1 == 0 || n2 == 0 {
+			d.duel.ticksLeft = 0
+		}
 	}
 	d.applyDuelWall(w, d.duel.ticksLeft)
 	if d.duel.ticksLeft > 0 {
 		return // still fighting
 	}
 
-	alive1 := d.duelantAlive(w, d.duel.player1)
-	alive2 := d.duelantAlive(w, d.duel.player2)
+	// The side with more survivors wins; for a 1v1 each count is 0 or 1.
+	n1, n2 := d.duelSurvivors(w)
 	switch {
-	case alive1 && !alive2:
-		d.concludeDuelWin(w, d.duel.player1, d.duel.player2)
-	case alive2 && !alive1:
-		d.concludeDuelWin(w, d.duel.player2, d.duel.player1)
-	default:
+	case n1 == n2:
 		d.concludeDuelDraw(w) // timeout, or both gone at once
+	case d.duel.guild1 != 0:
+		d.concludeGuildDuelWin(w, n1 > n2)
+	case n1 > n2:
+		d.concludeDuelWin(w, d.duel.player1, d.duel.player2)
+	default:
+		d.concludeDuelWin(w, d.duel.player2, d.duel.player1)
 	}
+}
+
+// duelSurvivors counts the live fighters of each side inside the arena.
+func (d *Dispatcher) duelSurvivors(w *world.World) (n1, n2 int) {
+	if d.duel.guild1 == 0 {
+		if d.duelantAlive(w, d.duel.player1) {
+			n1 = 1
+		}
+		if d.duelantAlive(w, d.duel.player2) {
+			n2 = 1
+		}
+		return n1, n2
+	}
+	w.ForEachPlaying(-1, func(_ *world.Session, e *world.Entity) {
+		if e.HP <= 0 || !duelArenaBox.contains(e.X, e.Y) {
+			return
+		}
+		switch e.Guild {
+		case d.duel.guild1:
+			n1++
+		case d.duel.guild2:
+			n2++
+		}
+	})
+	return n1, n2
+}
+
+// concludeGuildDuelWin announces the winning guild and clears the arena. The
+// legacy only logs the guild result (the "RNK" record), so nothing is saved.
+func (d *Dispatcher) concludeGuildDuelWin(w *world.World, firstWon bool) {
+	done := d.duel
+	d.duel = duelArena{}
+	winner, loser := done.name1, done.name2
+	if !firstWon {
+		winner, loser = loser, winner
+	}
+	d.log.Info("guild duel result", "winner", winner, "loser", loser, "guild1", done.guild1, "guild2", done.guild2)
+	d.duelNoticeArea(w, fmt.Sprintf(duelWinBy, winner, loser))
+	d.duelClearArea(w)
 }
 
 // duelantAlive reports whether conn is still a live, in-bounds duel
@@ -293,9 +481,8 @@ func (d *Dispatcher) concludeDuelDraw(w *world.World) {
 // (SendFunc.cpp:247): the result goes to everyone in the spectator box and in
 // the arena — the duelists, while still inside, and any watcher.
 func (d *Dispatcher) duelNoticeArea(w *world.World, text string) {
-	arena := duelBox{duelBoxX1, duelBoxY1, duelBoxX2, duelBoxY2}
 	w.ForEachPlaying(-1, func(s *world.Session, e *world.Entity) {
-		if duelWatchBox.contains(e.X, e.Y) || arena.contains(e.X, e.Y) {
+		if duelWatchBox.contains(e.X, e.Y) || duelArenaBox.contains(e.X, e.Y) {
 			d.sendClientMessage(w, s, text)
 		}
 	})
@@ -306,9 +493,8 @@ func (d *Dispatcher) duelNoticeArea(w *world.World, text string) {
 // died there comes back with HP 1. A duelist who already left the box is not
 // moved, as in the legacy.
 func (d *Dispatcher) duelClearArea(w *world.World) {
-	arena := duelBox{duelBoxX1, duelBoxY1, duelBoxX2, duelBoxY2}
 	w.ForEachPlaying(-1, func(s *world.Session, e *world.Entity) {
-		if !arena.contains(e.X, e.Y) {
+		if !duelArenaBox.contains(e.X, e.Y) {
 			return
 		}
 		if e.HP <= 0 {
@@ -379,25 +565,19 @@ var duelWallEffectStages = [4][]duelBox{
 }
 
 // applyDuelWall ports SendDamage/SendEnvEffect for the current closing-wall
-// stage: anyone (of the two duelists — this server doesn't model bystanders
-// wandering into the arena) caught in a wall strip is floored down by 2000 HP
+// stage: any live player caught in a wall strip is floored down by 2000 HP
 // (or to 1), and the shrinking box outline is broadcast to in-view watchers.
 // Like the legacy, it runs once per ProcessRanking step (every duelStepTicks).
 func (d *Dispatcher) applyDuelWall(w *world.World, ticksLeft int) {
 	stage := duelStage(ticksLeft)
 	for _, box := range duelWallDamageStages[stage] {
-		for _, conn := range [2]int{d.duel.player1, d.duel.player2} {
-			s := w.Session(conn)
-			e := w.Entity(conn)
-			if s == nil || e == nil || e.HP <= 0 {
-				continue
-			}
-			if e.X < box.x1 || e.X > box.x2 || e.Y < box.y1 || e.Y > box.y2 {
-				continue
+		w.ForEachPlaying(-1, func(s *world.Session, e *world.Entity) {
+			if e.HP <= 0 || !box.contains(e.X, e.Y) {
+				return
 			}
 			duelWallDamage(s, e)
 			d.sendSetHpMp(w, s, e)
-		}
+		})
 	}
 	for _, box := range duelWallEffectStages[stage] {
 		body := protocol.EncodeEnvEffect(box.x1, box.y1, box.x2, box.y2, duelWallEffect, 0)

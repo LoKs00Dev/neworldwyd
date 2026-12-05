@@ -38,11 +38,11 @@ Percentual do servidor legado em C++ que já tem equivalente em Go:
 <!-- port-status:start -->
 | Módulo legado | Progresso | % | Linhas portadas |
 |---|---|---:|---:|
-| TMSrv | `[###############.....]` | 74.2% | 34813 / 46920 |
-| Raiz (Basedef, CPSock) | `[############........]` | 58.3% | 5238 / 8990 |
+| TMSrv | `[################....]` | 77.8% | 36523 / 46920 |
+| Raiz (Basedef, CPSock) | `[############........]` | 59.4% | 5344 / 8990 |
 | DBSrv | `[###.................]` | 13.8% | 878 / 6353 |
 | BISrv | `[###.................]` | 15.1% | 23 / 152 |
-| **TOTAL** | `[#############.......]` | **65.6%** | 40952 / 62415 |
+| **TOTAL** | `[##############......]` | **68.5%** | 42768 / 62415 |
 <!-- port-status:end -->
 
 > DBSrv e BISrv aparecem baixos por desenho: o banco em arquivos virou PostgreSQL e o billing virou
@@ -56,11 +56,11 @@ Percentual do servidor legado em C++ que já tem equivalente em Go:
 | **Conta e personagem** | Login, senha numérica, criação, seleção, relogin, classes, pontos, salvamento |
 | **Mundo** | Movimento, visão, teleportes, portões, spawn e IA de mobs, invocações, clima, montarias |
 | **Combate** | Físico e mágico, skills, crítico, buffs e debuffs, PK, duelo, EXP e perda de EXP |
-| **Itens** | Inventário, baú, loot, itens no chão, lojas, loja pessoal, troca, refino, composições (Odin, Lindy, Ehre) |
-| **Social** | Chat, party, guild (medalhas, sub-nomes, zonas, aliança), guerra de guild, reinos e contratos, imposto das cidades |
-| **Eventos** | Coliseu de Azran, Guerra de Castelos (Noatum), Guerra de Torres, Kefra, Nightmare, Pista de Runas, Campo de Treino, sorteio |
+| **Itens** | Inventário, baú (com overflow), loot, cristais de extração, itens no chão, lojas, loja pessoal, troca, refino, composições (Odin, Lindy, Ehre) |
+| **Social** | Chat, party, `/summon`, `/online`, guild (medalhas, fama, sub-nomes, zonas, aliança), guerra de guild, reinos e contratos, imposto das cidades |
+| **Eventos** | Coliseu de Azran, Guerra de Castelos (Noatum), Guerra de Torres, Kefra, Nightmare, Pista de Runas, Campo de Treino, sorteio, eventos de drop global, vinhas, Nyerds |
 | **Evoluções** | Arch, Celestial, Sub Celestial, Circle, Soul do Mortal, coroa e dragões do reino |
-| **Administração** | Comandos de GM (kick, ban, item, spawn, noatum…) e painéis web de NPCs, mobs, drops e eventos |
+| **Administração** | Comandos de GM (kick, ban, item, spawn, noatum, eventos, Dragão Dourado…) e painéis web de NPCs, mobs, drops e eventos |
 | **Web-api** | Cadastro, login web, rankings, recompensa diária, loja de doação e faturamento |
 
 A lista detalhada está em **[docs/STATUS.md](docs/STATUS.md)**.

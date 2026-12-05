@@ -1199,7 +1199,10 @@ type masterGriffDestination struct {
 	x, y int16
 }
 
+// masterGriffDestinations follows the rows of the client's travel dialog; the
+// WarpID it sends is the row index.
 var masterGriffDestinations = []masterGriffDestination{
+	{name: "Campo de Treino", x: 2112, y: 2051},
 	{name: "Defensor de Almas", x: 2372, y: 2099},
 	{name: "Jardim dos Deuses", x: 2220, y: 1714},
 	{name: "Calabouco", x: 2365, y: 2279},
@@ -1267,14 +1270,10 @@ func quest256StepForLevel(level int32) (quest256Step, bool) {
 }
 
 func masterGriffDestinationForWarpID(warpID int32) (masterGriffDestination, bool) {
-	switch {
-	case warpID == 0:
-		return masterGriffDestinations[0], true
-	case warpID >= 1 && int(warpID) <= len(masterGriffDestinations):
-		return masterGriffDestinations[warpID-1], true
-	default:
+	if warpID < 0 || int(warpID) >= len(masterGriffDestinations) {
 		return masterGriffDestination{}, false
 	}
+	return masterGriffDestinations[warpID], true
 }
 
 // perzenExchange implements the Perzen NPCs (_MSG_Quest.cpp PERZEN): if the player

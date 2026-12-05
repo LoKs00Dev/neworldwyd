@@ -147,8 +147,8 @@ type World struct {
 	savingAccounts map[int64]int
 
 	// guilds is the minimal guild registry (guild.go): name/fame keyed by guild
-	// id. In-memory only — there is no guild-creation flow yet to persist
-	// against. Loop-owned.
+	// id. Loaded from the dbServer at boot.
+	// Loop-owned.
 	guilds map[uint16]GuildInfo
 
 	// worldEvent is the portal-managed global drop event state. Loop-owned; the

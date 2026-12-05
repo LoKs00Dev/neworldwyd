@@ -164,7 +164,11 @@ func (w *World) SpawnGeneratorLeader(idx int) int {
 // still spawns leader+1 follower and sits at CurrentNumMob=2 until both die.
 // Not ported: the MinuteGenerate>=500 relocation hack, the Coliseum-rectangle
 // disable and event hooks (BrState/GTORRE) — event systems, out of scope.
-func (w *World) GenerateMob(idx int) []int {
+func (w *World) GenerateMob(idx int) []int { return w.GenerateMobAt(idx, 0, 0) }
+
+// GenerateMobAt is GenerateMob with the legacy PosX/PosY override: when both are
+// set they replace every waypoint (/gm +generate). Loop-only.
+func (w *World) GenerateMobAt(idx int, atX, atY int16) []int {
 	g := w.GeneratorAt(idx)
 	if g == nil || g.LeaderTmpl == nil {
 		return nil
@@ -201,6 +205,11 @@ func (w *World) GenerateMob(idx int) []int {
 		if r := int(g.SegRange[i]); r > 0 {
 			sp.SegX[i] = g.SegX[i] - int16(r) + int16(w.rng.Intn(r+1))
 			sp.SegY[i] = g.SegY[i] - int16(r) + int16(w.rng.Intn(r+1))
+		}
+	}
+	if atX != 0 && atY != 0 {
+		for i := range sp.SegX {
+			sp.SegX[i], sp.SegY[i] = atX, atY
 		}
 	}
 	baseX, baseY := sp.SegX[0], sp.SegY[0]

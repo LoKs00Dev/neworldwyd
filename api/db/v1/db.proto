@@ -91,6 +91,7 @@ service AccountService {
   rpc LoadGuildZones(LoadGuildZonesRequest) returns (LoadGuildZonesResponse);
   rpc SaveGuildZone(SaveGuildZoneRequest) returns (SaveGuildZoneResponse);
   rpc SaveGuildCitizen(SaveGuildCitizenRequest) returns (SaveGuildCitizenResponse);
+  rpc SaveGuildFame(SaveGuildFameRequest) returns (SaveGuildFameResponse);
   rpc NextGuildMedal(NextGuildMedalRequest) returns (NextGuildMedalResponse);
   rpc LoadGuildTowerState(LoadGuildTowerStateRequest) returns (LoadGuildTowerStateResponse);
   rpc SaveGuildTowerState(SaveGuildTowerStateRequest) returns (SaveGuildTowerStateResponse);
@@ -562,6 +563,13 @@ message SaveGuildCitizenRequest {
   uint32 citizen = 2;
 }
 message SaveGuildCitizenResponse { bool ok = 1; }
+
+// SaveGuildFame records a guild's fame score (GuildInfo.Fame).
+message SaveGuildFameRequest {
+  uint32 guild_id = 1;
+  int32 fame = 2;
+}
+message SaveGuildFameResponse { bool ok = 1; }
 
 // NextGuildMedal reserves one Medalha do Mestre (509) serial.
 message NextGuildMedalRequest {}

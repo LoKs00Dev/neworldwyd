@@ -5,6 +5,7 @@
 > cujo alvo é o nome do comando (`_MSG_MessageWhisper`).
 
 ✅ /torre: se teleportará para a guerra de torres <br/>
+💰 Os comandos de teleporte (/armia, /azran, /erion, /gelo, /torre, /arch, /selados, /amagos, /agua, /noatun, /kefra, /rei, /reino) custam 100.000 de gold por uso; sem gold aparece "Não possui gold suficiente." <br/>
 ✅ /armia: se teleportará para a cidade de Armia <br/>
 ✅ /erion: se teleportará para a cidade de Erion <br/>
 ✅ /azran: se teleportará para a cidade de Azran <br/>

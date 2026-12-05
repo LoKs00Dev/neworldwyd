@@ -721,6 +721,7 @@ func (d *Dispatcher) mobAttack(w *world.World, id int, e, target *world.Entity) 
 		}
 	}
 	if dmg > 0 {
+		d.grantSummonHitExp(w, e, target, dmg) // before the HP drop caps the share
 		var mountLoss int
 		dmg, mountLoss = mountAbsorb(target, dmg)
 		ts := w.Session(target.ID)
@@ -818,6 +819,7 @@ func (d *Dispatcher) mobHitPlayerAfter(w *world.World, id int, e, target *world.
 				d.sendChatText(w, victimSession, fmt.Sprintf("Voce perdeu %d pontos de experiencia", loss))
 			}
 		}
+		d.wearAttackFairy(w, victimSession, target)
 		dropCurrentTarget(e, target.ID)
 	}
 }

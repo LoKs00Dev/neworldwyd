@@ -37,7 +37,7 @@ func (d *Dispatcher) tickTowerWar(w *world.World) {
 				} else {
 					info.Fame += 100
 				}
-				w.SetGuildFame(owner, info.Fame)
+				d.setGuildFame(w, owner, info.Fame)
 			}
 			d.towerNotice(w, fmt.Sprintf("[Torre] %s venceu a guerra da torre.", name))
 		}

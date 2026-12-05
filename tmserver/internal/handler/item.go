@@ -509,6 +509,10 @@ func (d *Dispatcher) useItem(w *world.World, s *world.Session, _ protocol.Header
 		d.useFairyFlash(w, s, e, src)
 		return
 	}
+	if idx := e.Carry[src].Index; idx >= itemExtractionHelm && idx <= itemExtractionWeapon {
+		d.useExtractionCrystal(w, s, e, src)
+		return
+	}
 	if d.useQuest256Ticket(w, s, e, src) {
 		return
 	}
@@ -2552,16 +2556,19 @@ func (d *Dispatcher) refreshScore(e *world.Entity) {
 	}
 }
 
-// affectBuffPct returns the MaxHp/MaxMp percent added by the active buff:
-// Divine (+20%) or Vigor (+10%), 0 without one (captura §C).
-func affectBuffPct(e *world.Entity) int32 {
-	switch {
-	case e.HasAffect(world.AffectDivine):
-		return 20
-	case e.HasAffect(world.AffectVigor):
-		return 10
+// applyMaxBuffs folds the Divine (+20%) and Vigor (+10%) buffs into a MaxHp or
+// MaxMp. They stack, each over the previous result, in affect slot order
+// (Basedef.cpp:4551-4597).
+func applyMaxBuffs(e *world.Entity, m int32) int32 {
+	for _, a := range e.Affect {
+		switch a.Type {
+		case world.AffectDivine:
+			m = applyBuffPct(m, 20)
+		case world.AffectVigor:
+			m = applyBuffPct(m, 10)
+		}
 	}
-	return 0
+	return m
 }
 
 // applyBuffPct is the Divina/Vigor step (Basedef.cpp:4551-4590): the legacy
@@ -2588,13 +2595,13 @@ func mpAdded(e *world.Entity) int32 {
 // affect deltas, then the buff. Applied at read time (display/combat/regen),
 // never stored (captura §C,E).
 func effectiveMaxHP(e *world.Entity) int32 {
-	return applyBuffPct(hpAdded(e)+e.AffMaxHP, affectBuffPct(e))
+	return applyMaxBuffs(e, hpAdded(e)+e.AffMaxHP)
 }
 
 // effectiveMaxMP is the player's real max MP: flat MaxMP × EF_MPADD%, plus the
 // affect deltas, then the buff.
 func effectiveMaxMP(e *world.Entity) int32 {
-	return applyBuffPct(mpAdded(e)+e.AffMaxMP, affectBuffPct(e))
+	return applyMaxBuffs(e, mpAdded(e)+e.AffMaxMP)
 }
 
 // effectiveDamage is the attack power the client/combat see: the flat CurrentScore.Damage
@@ -2706,11 +2713,8 @@ func (d *Dispatcher) sendScore(w *world.World, s *world.Session, e *world.Entity
 	if sc.MaxHp > 1000000 {
 		d.log.Warn("huge max hp", "name", e.Name, "max_hp", sc.MaxHp, "flat", e.MaxHP, "base", e.BaseMaxHP,
 			"equip_attr", e.EquipmentAttributeHP, "hp_add_pct", e.HpAddPct, "aff_max_hp", e.AffMaxHP,
-			"buff_pct", affectBuffPct(e), "con", e.Con, "aff_con", e.AffCon, "soul", e.Soul, "affects", e.Affect)
+			"con", e.Con, "aff_con", e.AffCon, "soul", e.Soul, "affects", e.Affect)
 	}
-	// Temporary: compare with the client's HP bar ("4258 / 67113122" after the
-	// Shaman reset, 02/12). Remove once the cause is found.
-	d.log.Info("score push", "name", e.Name, "hp", sc.Hp, "max_hp", sc.MaxHp, "mp", sc.Mp, "max_mp", sc.MaxMp)
 	body := protocol.EncodeUpdateScore(sc)
 	w.SendTo(s, protocol.Header{Type: protocol.MsgUpdateScore, ID: uint16(s.Conn)}, body)
 	w.BroadcastInView(s.Conn, protocol.MsgUpdateScore, body) // excludes the source
@@ -2819,6 +2823,9 @@ func (d *Dispatcher) tradingItem(w *world.World, s *world.Session, _ protocol.He
 	w.Send(s, protocol.MsgSendItem, protocol.EncodeSendItemBody(srcPlace, srcSlot, itemToSel(*src)))
 	w.Send(s, protocol.MsgSendItem, protocol.EncodeSendItemBody(dstPlace, dstSlot, itemToSel(*dst)))
 	d.shiftWeaponToRightHand(w, s, e)
+	if srcPlace == world.ItemPlaceCargo || dstPlace == world.ItemPlaceCargo {
+		d.sendRescuedCargo(w, s)
+	}
 	// An equip/unequip changes the rendered gear: refresh the model everywhere.
 	if srcPlace == world.ItemPlaceEquip || dstPlace == world.ItemPlaceEquip {
 		d.refreshEquip(w, s, e)

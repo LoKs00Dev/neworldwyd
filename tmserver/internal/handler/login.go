@@ -87,6 +87,9 @@ func (d *Dispatcher) completeAccountLogin(w *world.World, s *world.Session, out 
 		// Install the account-shared cargo, loaded in the same backend round-trip.
 		// It lives for the whole account session and is released on disconnect.
 		cargo := out.Cargo
+		if d.eventDelete {
+			deleteEventItems(cargo.Items[:])
+		}
 		w.SetCargo(out.AccountID, &cargo)
 		// Drain any pending donate web-shop grants (fetched in the same login
 		// round-trip) into the freshly-loaded cargo (issue #34); items land in the

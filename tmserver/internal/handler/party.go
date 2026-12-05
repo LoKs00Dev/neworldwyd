@@ -6,9 +6,9 @@ import (
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/world"
 )
 
-// partyDif is PARTY_DIF, the gameconfig.txt "partydif" (200 in the shipped
-// config; _NN_Party_Level_Limit also says 200).
-const partyDif = 200
+// defaultPartyDif is PARTY_DIF, the gameconfig.txt "partydif" (200 in the shipped
+// config; _NN_Party_Level_Limit also says 200); /gm +partydif.
+const defaultPartyDif = 200
 
 // Party refusals (Language.txt 91/119/120/121/215), Windows-1252 bytes.
 const (
@@ -29,13 +29,13 @@ func partyTierLevel(e *world.Entity) int {
 }
 
 // partyLevelOK is the legacy party level rule shared by invite and accept:
-// same tier, a level-1000+ side, or the target in [leader-200, leader+200).
-func partyLevelOK(leader, target *world.Entity) bool {
+// same tier, a level-1000+ side, or the target in [leader-dif, leader+dif).
+func partyLevelOK(leader, target *world.Entity, dif int) bool {
 	if leader.Level >= 1000 || target.Level >= 1000 || leader.ClassMaster == target.ClassMaster {
 		return true
 	}
 	lvl, lead := partyTierLevel(target), partyTierLevel(leader)
-	return lvl >= lead-partyDif && lvl < lead+partyDif
+	return lvl >= lead-dif && lvl < lead+dif
 }
 
 // sendReqParty handles _MSG_SendReqParty (0x037F): invite a player to a party.
@@ -76,7 +76,7 @@ func (d *Dispatcher) sendReqParty(w *world.World, s *world.Session, _ protocol.H
 		d.sendClientMessage(w, s, msgHaveOwnPartyAlready)
 		return
 	}
-	if !partyLevelOK(e, te) {
+	if !partyLevelOK(e, te, d.partyDif) {
 		d.sendClientMessage(w, s, msgPartyLevelLimit)
 		return
 	}
@@ -112,7 +112,7 @@ func (d *Dispatcher) acceptParty(w *world.World, s *world.Session, _ protocol.He
 	if cstr(body.MobName[:]) != le.Name {
 		return
 	}
-	if isInParty(e) || le.Leader != 0 || !partyLevelOK(le, e) {
+	if isInParty(e) || le.Leader != 0 || !partyLevelOK(le, e, d.partyDif) {
 		return
 	}
 	slot, ok := addMember(le, s.Conn)

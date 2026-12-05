@@ -304,7 +304,7 @@ func (d *Dispatcher) handoverGuild(w *world.World, s *world.Session, args []byte
 			}
 			// The legacy zeroes the guild's fame on every handover
 			// (_MSG_MessageWhisper.cpp:493 GuildInfo.Fame = 0).
-			w.SetGuildFame(guildID, 0)
+			d.setGuildFame(w, guildID, 0)
 			if ls != nil {
 				if le := w.Entity(leaderConn); le != nil && le.Guild == guildID {
 					le.GuildLevel = 0

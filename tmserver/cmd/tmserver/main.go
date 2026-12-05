@@ -153,7 +153,7 @@ func run(logger *slog.Logger) error {
 	var itemPrices map[int]int32
 	var itemEffects map[int][]content.BaseEffect
 	var itemReqs map[int]content.ItemReq
-	var itemVolatiles, itemPos, itemUnique, itemGrades, itemExtra map[int]int
+	var itemVolatiles, itemPos, itemUnique, itemGrades, itemExtra, itemGrids map[int]int
 	var itemNames map[int]string
 	var itemRanges map[int]int16
 	var combineFamilies map[protocol.Type]handler.CombineFamily
@@ -174,6 +174,7 @@ func run(logger *slog.Logger) error {
 		itemVolatiles, itemPos, itemUnique = items.Volatiles(), items.Positions(), items.Uniques()
 		itemGrades = items.Grades()
 		itemExtra = items.Extras()
+		itemGrids = items.Grids()
 		itemNames = items.Names()
 		itemRanges = items.Ranges()
 		odinCatalog = handler.NewCombineCatalog(items, c.comp)
@@ -220,6 +221,7 @@ func run(logger *slog.Logger) error {
 	var statusFile string
 	var baseMobs map[int][]byte
 	var summonMobs [][]byte
+	var bossMobs map[string][]byte
 	var vineMob []byte
 	var castleGateMob []byte
 	var castleQuests []content.CastleQuest
@@ -247,6 +249,11 @@ func run(logger *slog.Logger) error {
 				logger.Warn("optional summon templates missing", "names", missing)
 			}
 			logger.Info("base summon templates loaded", "count", len(summonMobs)-len(missing))
+		}
+		if bm, err := content.LoadBossMobs(*contentDir); err != nil {
+			logger.Warn("boss templates not loaded (/gm +create disabled)", "err", err)
+		} else {
+			bossMobs = bm
 		}
 		// Muro de Espinhos is CreateMob("Vinha", ..., "Boss", 3) in the C++,
 		// but the shipped Linux content tree carries the wall template as npc/Vine.
@@ -332,8 +339,8 @@ func run(logger *slog.Logger) error {
 	dispatch := handler.New(handler.Config{
 		MaxNightmare:          *maxNightmare,
 		KefraEntriesPerScroll: *kefraEntriesPerScroll,
-		Log:                   logger, ClientVersion: int32(*clientVersion), BaseMobs: baseMobs, SummonMobs: summonMobs, VineMob: vineMob, CastleGateMob: castleGateMob, ItemPrices: itemPrices, ItemEffects: itemEffects, ItemReqs: itemReqs,
-		ItemVolatiles: itemVolatiles, ItemPos: itemPos, ItemUnique: itemUnique, ItemGrades: itemGrades, ItemExtra: itemExtra, ItemNames: itemNames, Spells: spells, Heights: heights, Attrs: attrs,
+		Log:                   logger, ClientVersion: int32(*clientVersion), BaseMobs: baseMobs, SummonMobs: summonMobs, BossMobs: bossMobs, VineMob: vineMob, CastleGateMob: castleGateMob, ItemPrices: itemPrices, ItemEffects: itemEffects, ItemReqs: itemReqs,
+		ItemVolatiles: itemVolatiles, ItemPos: itemPos, ItemUnique: itemUnique, ItemGrades: itemGrades, ItemExtra: itemExtra, ItemGrids: itemGrids, ItemNames: itemNames, Spells: spells, Heights: heights, Attrs: attrs,
 		SancRate:         sancRate,
 		ExpEvents:        level.ExpEvents{DoubleMode: *doubleExp, NewbieEvent: *newbieEvent, KefraLive: *kefraLive},
 		TrainingFieldExp: int64(*trainingFieldExp),

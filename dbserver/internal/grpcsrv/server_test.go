@@ -282,6 +282,7 @@ func (f *fakeStore) LoadGuildZones(context.Context) ([]domain.GuildZone, error) 
 
 func (f *fakeStore) SaveGuildZone(context.Context, domain.GuildZone) error { return nil }
 func (f *fakeStore) SaveGuildCitizen(context.Context, uint16, uint8) error { return nil }
+func (f *fakeStore) SaveGuildFame(context.Context, uint16, int32) error    { return nil }
 func (f *fakeStore) NextGuildMedal(context.Context) (uint16, error)        { return 1, nil }
 
 func (f *fakeStore) LoadGuildTowerState(context.Context) (domain.GuildTowerState, error) {

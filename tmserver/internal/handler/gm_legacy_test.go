@@ -2,7 +2,9 @@ package handler
 
 import (
 	"bytes"
+	"slices"
 	"testing"
+	"time"
 
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/protocol"
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/world"
@@ -68,6 +70,27 @@ func TestLegacyGMSetDouble(t *testing.T) {
 	}
 }
 
+// TestLegacyGMEventSetters covers +createkefra, +soul and +gtorrehour.
+func TestLegacyGMEventSetters(t *testing.T) {
+	d, w, s, e := startOnePlayer(t)
+	runInLoop(t, w, func() {
+		w.SetKefraState(world.KefraState{Defeated: true, Revision: 1, NextSpawnUnix: 1 << 40})
+		d.expEvents.KefraLive = true // legacy name: true means defeated
+		for _, line := range []string{"createkefra", "soul 3", "gtorrehour 5"} {
+			d.runLegacyGM(w, s, line)
+		}
+		if st, _ := w.KefraState(); st.Defeated || st.Revision < 2 || d.expEvents.KefraLive {
+			t.Errorf("createkefra: state %+v defeated flag %v", st, d.expEvents.KefraLive)
+		}
+		if e.Soul != 3 {
+			t.Errorf("soul = %d, want 3", e.Soul)
+		}
+		if d.events.tower.Hour != 5 {
+			t.Errorf("tower hour = %d, want 5", d.events.tower.Hour)
+		}
+	})
+}
+
 // TestGMMuteChat covers /gm +mute <name>: the victim's public chat is refused with
 // _NN_No_Speak, and a second +mute lifts it (imple.cpp:1517, _MSG_MessageChat.cpp:175).
 func TestGMMuteChat(t *testing.T) {
@@ -121,4 +144,38 @@ func TestGMChiefNotice(t *testing.T) {
 	if ty, _, ok := readMaybe(t, plain); ok && ty == protocol.MsgMessagePanel {
 		t.Fatal("a non-leader got the chief notice")
 	}
+}
+
+// TestLegacyGMSettings covers the runtime settings and spawn/gift commands of
+// imple.cpp (+generate, +gift, +dropitem, +maxnightmare, +partydif,
+// +statsapphire, +guildday, +guildhour).
+func TestLegacyGMSettings(t *testing.T) {
+	d, w, s, e := startOnePlayer(t)
+	runInLoop(t, w, func() {
+		w.RegisterGenerators([]*world.Generator{nil, {LeaderTmpl: npcTemplate(t, "Shaman"), MaxNumMob: 1, MinGroup: 1, MaxGroup: 1, SegX: [5]int16{900}, SegY: [5]int16{900}}})
+		for _, line := range []string{
+			"dropitem 1", "maxnightmare 7", "partydif 5", "statsapphire 10", "statsapphire 99",
+			"guildday 3", "guildhour 18", "guildhour 30", "generate 1", "gift " + e.Name + " 413 61 5",
+		} {
+			d.runLegacyGM(w, s, line)
+		}
+		if !d.cfg.DropItem || d.cfg.MaxNightmare != 7 || d.partyDif != 5 || d.statSapphire != 10 {
+			t.Errorf("settings: drop %v nightmare %d partydif %d sapphire %d", d.cfg.DropItem, d.cfg.MaxNightmare, d.partyDif, d.statSapphire)
+		}
+		if d.guildWarDay != time.Wednesday || d.guildWarHour != 18 {
+			t.Errorf("guild war = %v %dh, want Wednesday 18h", d.guildWarDay, d.guildWarHour)
+		}
+		var near bool
+		w.ForEachMob(func(_ int, m *world.Entity) {
+			near = near || m.GenIndex == 1 && mobDistance(m.X, m.Y, e.X, e.Y) <= 3
+		})
+		if !near {
+			t.Error("generate: no mob of generator 1 next to the GM")
+		}
+		want := world.Item{Index: 413}
+		want.Effects[0] = world.Effect{Effect: 61, Value: 5}
+		if !slices.Contains(e.Carry[:], want) {
+			t.Errorf("gift: %+v not in carry", want)
+		}
+	})
 }

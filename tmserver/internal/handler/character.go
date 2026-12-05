@@ -197,6 +197,9 @@ func (d *Dispatcher) completeCharacterLogin(w *world.World, s *world.Session, st
 	now := time.Now().Unix()
 	dropExpired(st.Equip[:], now)
 	dropExpired(st.Carry[:], now)
+	if d.eventDelete {
+		deleteEventItems(st.Carry[:len(st.Carry)-1])
+	}
 	// Seed the starter gear for characters that have none yet (newly created, or
 	// created before seeding existed). This restores the class look (the body item
 	// in equip slot 0 is what gives a TK/FM/BM/HT its appearance), hands out the
@@ -234,7 +237,7 @@ func (d *Dispatcher) completeCharacterLogin(w *world.World, s *world.Session, st
 	saveX, saveY := st.SaveX, st.SaveY
 	loginX, loginY := st.X, st.Y
 	if (loginX == 0 && loginY == 0) || world.NightmareMap(loginX, loginY) >= 0 {
-		loginX, loginY = world.CitySpawn(int(st.LastCity))
+		loginX, loginY = d.homeSpawn(st.GuildID, int(st.LastCity))
 		if fresh {
 			// A brand-new character starts on the Campo de Treino (by the
 			// Chefe_de_Treino, NPCGener.txt), not in Armia as the BaseMob SPX
@@ -793,12 +796,9 @@ func (d *Dispatcher) returnPersistedCharacterToSelection(w *world.World, s *worl
 
 // restart handles _MSG_Restart (0x0289): the death-respawn / town-recall button
 // (TMSrv/_MSG_Restart.cpp). It revives the character at 2 HP (NOT a full heal —
-// recalling always costs you down to 2 HP, even alive) and recalls it to its
-// last-city spawn. This is how a player gets up after a mob kills it (mobai.go).
-//
-// UNVERIFIED / deferred: the original's per-clan capital-region destinations
-// (clan 7/8 coordinate boxes) and the exact DoRecall save-point logic are not
-// reproduced — we recall to the last-city default spawn. The dedicated
+// recalling always costs you down to 2 HP, even alive) and recalls it (DoRecall).
+// This is how a player gets up after a mob kills it (mobai.go). Inside the RvR
+// map the red and blue kingdoms rise at their own base instead. The dedicated
 // _MSG_SetHpMp (0x0181) carries the HP/MP request targets; send it after the
 // score refresh so the client bars snap to the post-restart state.
 func (d *Dispatcher) restart(w *world.World, s *world.Session, _ protocol.Header, _ []byte) {
@@ -816,14 +816,48 @@ func (d *Dispatcher) restart(w *world.World, s *world.Session, _ protocol.Header
 	setReqMp(s, e)
 	d.sendSetHpMp(w, s, e)
 
-	d.recall(w, s, e)
+	switch inRvR := restartRvRBox.contains(e.X, e.Y); {
+	case inRvR && e.Clan == clanRed:
+		d.teleportNear(w, s, 1061+int16(w.Rand().Intn(3)), 2129+int16(w.Rand().Intn(3)))
+	case inRvR && e.Clan == clanBlue:
+		d.teleportNear(w, s, 1237+int16(w.Rand().Intn(3)), 1966+int16(w.Rand().Intn(3)))
+	default:
+		d.recall(w, s, e)
+	}
 	d.sendEtc(w, s, e) // SendEtc (gold + ScoreBonus)
 }
 
+// restartRvRBox and the two kingdom clans are _MSG_Restart.cpp's RvR branch.
+var restartRvRBox = duelBox{1017, 1911, 1290, 2183}
+
+const (
+	clanRed  = 7
+	clanBlue = 8
+)
+
+// homeSpawn is the city spawn of lastCity, replaced by the guild spawn when
+// guild owns a zone (DoRecall and the login of ProcessDBMessage.cpp:886-918).
+func (d *Dispatcher) homeSpawn(guild uint16, lastCity int) (int16, int16) {
+	if guild != 0 {
+		for i := range d.guildZones {
+			if d.guildZones[i].ChargeGuild == guild {
+				return world.GuildSpawn(i)
+			}
+		}
+	}
+	return world.CitySpawn(lastCity)
+}
+
+// recall is DoRecall (Server.cpp:8499-8530): the home spawn, or the training
+// field for a Mortal below FREEEXP.
 func (d *Dispatcher) recall(w *world.World, s *world.Session, e *world.Entity) {
 	e.QuestFlag = 0
-	rx, ry := world.CitySpawn(int(e.LastCity))
-	d.doTeleport(w, s, rx, ry)
+	rx, ry := d.homeSpawn(e.Guild, int(e.LastCity))
+	if e.ClassMaster == classMasterMortal && e.Level < freeExpLevel {
+		rx = 2112 + int16(w.Rand().Intn(5)) - 3
+		ry = 2042 + int16(w.Rand().Intn(5)) - 3
+	}
+	d.teleportNear(w, s, rx, ry)
 }
 
 // mountEquipSlot is the mount equip slot (Equip[14]). Mounts are acquired in-game

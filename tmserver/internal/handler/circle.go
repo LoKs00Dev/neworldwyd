@@ -231,6 +231,7 @@ func (d *Dispatcher) shama(w *world.World, s *world.Session, e, npc *world.Entit
 
 	d.sendSlot(w, s, world.ItemPlaceEquip, circleEquipSlot, e.Equip[circleEquipSlot])
 	d.sendEtc(w, s, e)
+	d.dropForgottenSkills(w, s, e)
 	d.sendNPCChatText(w, s, npc.ID, msgInitializeSkill)
 	d.circleAffect(w, s, e)
 	d.sendClientMessage(w, s, msgQuest06Complete)

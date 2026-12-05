@@ -144,8 +144,8 @@ func worldEventDropActive(cfg world.EventConfig) bool {
 }
 
 func (d *Dispatcher) persistWorldEventProgress(w *world.World, cfg world.EventConfig) {
-	if d.worldEventSource == nil {
-		return
+	if d.worldEventSource == nil || cfg.LocalSerial {
+		return // a GM-set serial must not overwrite the panel's progress
 	}
 	src := d.worldEventSource
 	version := cfg.Version
