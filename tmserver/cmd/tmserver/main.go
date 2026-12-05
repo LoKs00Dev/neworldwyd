@@ -592,7 +592,7 @@ func spawnNPCs(w *world.World, dir string, attrs *content.Grid, skipMerchants bo
 
 	total := 0
 	for i := range wgens {
-		if wgens[i] != nil && !dbOwned[i] && !world.IsWaterGenerator(i) && !world.IsKefraGenerator(i) && world.NightmareGenerator(i) < 0 && !world.IsRuneQuestGenerator(i) && !world.IsKingdomWarGenerator(i) && !world.IsColiseumGenerator(i) && !world.IsNoatumTowerGenerator(i) {
+		if wgens[i] != nil && !dbOwned[i] && !world.IsWaterGenerator(i) && !world.IsKefraGenerator(i) && world.NightmareGenerator(i) < 0 && !world.IsRuneQuestGenerator(i) && !world.IsKingdomWarGenerator(i) && !world.IsColiseumGenerator(i) && !world.IsNoatumTowerGenerator(i) && !world.IsEventArenaGenerator(i) {
 			total += len(w.GenerateMob(i))
 		}
 	}

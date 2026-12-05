@@ -260,7 +260,7 @@ func (w *World) DespawnMob(id int, removeType int32) {
 	// combat (removeType 1). Summoned pets never respawn — they carry a
 	// Template too, but their lifecycle belongs to the summoner.
 	if removeType == 1 && e.NPCType() == 0 && !e.NonCombatNPC && e.Template != nil && e.Summoner == 0 && !e.NoRespawn &&
-		!IsKefraGenerator(int(e.GenIndex)) && !IsWaterGenerator(int(e.GenIndex)) && NightmareGenerator(int(e.GenIndex)) < 0 && !IsRuneQuestGenerator(int(e.GenIndex)) && !IsKingdomWarGenerator(int(e.GenIndex)) && !IsColiseumGenerator(int(e.GenIndex)) && !IsNoatumTowerGenerator(int(e.GenIndex)) &&
+		!IsKefraGenerator(int(e.GenIndex)) && !IsWaterGenerator(int(e.GenIndex)) && NightmareGenerator(int(e.GenIndex)) < 0 && !IsRuneQuestGenerator(int(e.GenIndex)) && !IsKingdomWarGenerator(int(e.GenIndex)) && !IsColiseumGenerator(int(e.GenIndex)) && !IsNoatumTowerGenerator(int(e.GenIndex)) && !IsEventArenaGenerator(int(e.GenIndex)) &&
 		(gen == nil || gen.MinuteGenerate <= 0) {
 		w.respawnQueue = append(w.respawnQueue, respawnEntry{
 			spawn: MobSpawn{
