@@ -288,7 +288,7 @@ func (c *Client) CapsuleInfo(ctx context.Context, capsuleID int32) (world.Capsul
 		SubClass:    ch.GetClass(),
 		LevelSub:    ch.GetLevel(),
 		Str:         ch.GetBaseStr(), Int: ch.GetBaseInt(), Dex: ch.GetBaseDex(), Con: ch.GetBaseCon(),
-		ScoreBonus: int32(ch.GetScoreBonus()),
+		ScoreBonus: ch.GetScoreBonus(),
 		// shortcut: SkillPoint (MOB.SkillBonus) is re-derived at login and not
 		// carried by the proto, so it shows 0; add the field if the tooltip needs it.
 		ArchQuest:      ch.GetArchCrystalStage(),

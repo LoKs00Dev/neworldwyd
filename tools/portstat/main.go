@@ -230,7 +230,7 @@ func parseUnits(text string) []*unit {
 			i--
 			continue
 		case c == '/' && i+1 < n && text[i+1] == '*':
-			for i += 2; i+1 < n && !(text[i] == '*' && text[i+1] == '/'); i++ {
+			for i += 2; i+1 < n && (text[i] != '*' || text[i+1] != '/'); i++ {
 				if text[i] == '\n' {
 					line++
 				}

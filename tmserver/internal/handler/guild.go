@@ -599,7 +599,7 @@ func (d *Dispatcher) deprivate(w *world.World, s *world.Session, _ protocol.Head
 		return
 	}
 	sub := e.GuildLevel
-	if !(sub >= 6 && sub <= 8 && te.GuildLevel < 6 || sub == guildLeaderLevel) {
+	if (sub < 6 || sub > 8 || te.GuildLevel >= 6) && sub != guildLeaderLevel {
 		d.sendClientMessage(w, s, "Usu\xe1rios n\xe3o possuem Medalha de Guilda.") // _NN_Deprivate (148)
 		return
 	}

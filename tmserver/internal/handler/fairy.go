@@ -43,7 +43,7 @@ func (d *Dispatcher) fairyCanTarget(w *world.World, e *world.Entity, tid int) bo
 	}
 	player := world.IsPlayer(tid)
 	pvpTile := d.pvpArenaTile(e.X, e.Y)
-	if !(pvpTile || !player && t.Clan != 4) || !(e.PKMode || !player) {
+	if (!pvpTile && (player || t.Clan == 4)) || (!e.PKMode && player) {
 		return false
 	}
 	leader, tleader := e.Leader, t.Leader

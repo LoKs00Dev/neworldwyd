@@ -26,7 +26,7 @@ func TestApplyGuardedContainsPanic(t *testing.T) {
 }
 
 // Work that panics off the loop must not crash the process.
-func TestGoDetachedContainsPanic(t *testing.T) {
+func TestGoDetachedContainsPanic(_ *testing.T) {
 	w := New(Config{GridDim: 16}, slog.New(slog.DiscardHandler), nil, nil)
 	done := make(chan struct{})
 	w.GoDetached(func() func(*World) {

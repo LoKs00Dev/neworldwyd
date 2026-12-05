@@ -284,10 +284,10 @@ func (d *Dispatcher) sell(w *world.World, s *world.Session, _ protocol.Header, p
 	w.SendTo(s, protocol.Header{Type: protocol.MsgSell, ID: protocol.IDScene}, payload)
 	// Clear the sold slot on the client (sIndex 0) + refresh gold.
 	w.Send(s, protocol.MsgSendItem, protocol.EncodeSendItemBody(myType, myPos, protocol.SelItem{}))
-	switch {
-	case myType == protocol.ItemPlaceEquip:
+	switch myType {
+	case protocol.ItemPlaceEquip:
 		d.refreshEquip(w, s, e) // SendEquip + the lost gear's stats (_MSG_Sell.cpp:231)
-	case myType == protocol.ItemPlaceCargo:
+	case protocol.ItemPlaceCargo:
 		w.SaveCargoThen(s, func(*world.World, *world.Session) {})
 	}
 	d.sendEtc(w, s, e)

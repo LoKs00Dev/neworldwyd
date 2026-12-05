@@ -27,6 +27,10 @@ linters:
         # Portuguese client text copied from Language.txt (_NN_Cant_with_armor,
         # "No momento você não pode equipar arma e armadura.").
         - momento
+        # Portuguese client text: "Mate os monstros:" (daily quest panel) and
+        # _NN_Disqualify "...o requerimento do adversario.".
+        - monstros
+        - requerimento
   exclusions:
     generated: lax
     presets:
