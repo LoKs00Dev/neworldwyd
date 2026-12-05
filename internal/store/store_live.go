@@ -570,7 +570,37 @@ func (s *Store) SaveCargo(ctx context.Context, accountID int64, coin int32, item
 		return fmt.Errorf("store: begin save cargo: %w", err)
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
+	if err := saveCargoTx(ctx, tx, accountID, coin, items); err != nil {
+		return err
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return fmt.Errorf("store: commit save cargo a=%d: %w", accountID, err)
+	}
+	return nil
+}
 
+// SaveCharacterAndCargo commits a character and its account cargo in one
+// transaction, so items moved between them are never stored twice or lost.
+func (s *Store) SaveCharacterAndCargo(ctx context.Context, accountID int64, ch domain.Character, coin int32, items []domain.Item) error {
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return fmt.Errorf("store: begin autosave: %w", err)
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	if err := saveCharacterTx(ctx, tx, accountID, ch); err != nil {
+		return err
+	}
+	if err := saveCargoTx(ctx, tx, accountID, coin, items); err != nil {
+		return err
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return fmt.Errorf("store: commit autosave a=%d: %w", accountID, err)
+	}
+	return nil
+}
+
+// saveCargoTx is SaveCargo's body inside a caller-owned transaction.
+func saveCargoTx(ctx context.Context, tx pgx.Tx, accountID int64, coin int32, items []domain.Item) error {
 	tag, err := tx.Exec(ctx, `UPDATE account SET cargo_coin = $2 WHERE id = $1`, accountID, coin)
 	if err != nil {
 		return fmt.Errorf("store: update cargo coin a=%d: %w", accountID, err)
@@ -586,9 +616,6 @@ func (s *Store) SaveCargo(ctx context.Context, accountID int64, coin int32, item
 		if err := insertItem(ctx, tx, "account_cargo", &accountID, nil, it); err != nil {
 			return err
 		}
-	}
-	if err := tx.Commit(ctx); err != nil {
-		return fmt.Errorf("store: commit save cargo a=%d: %w", accountID, err)
 	}
 	return nil
 }

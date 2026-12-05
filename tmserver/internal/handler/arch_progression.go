@@ -79,8 +79,10 @@ func (d *Dispatcher) saveArchQuest(w *world.World, s *world.Session, e *world.En
 	save := w.CharacterSaveFor(s, &staged)
 	p := w.Persistence()
 	s.Mode = world.UserWaitDB
+	turn := w.SaveTurn(s.AccountID)
 	w.Go(s, func() func(*world.World, *world.Session) {
-		err := p.SaveOnShutdown(context.Background(), save)
+		var err error
+		turn(func() { err = p.SaveOnShutdown(context.Background(), save) })
 		return func(w *world.World, s *world.Session) {
 			s.Mode = world.UserPlay
 			if err != nil {

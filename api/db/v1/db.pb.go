@@ -1586,6 +1586,7 @@ type SaveCharacterRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	AccountId     int64                  `protobuf:"varint,1,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
 	Character     *Character             `protobuf:"bytes,2,opt,name=character,proto3" json:"character,omitempty"`
+	Cargo         *SaveCargoRequest      `protobuf:"bytes,3,opt,name=cargo,proto3" json:"cargo,omitempty"` // optional: committed with the character (autosave)
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1630,6 +1631,13 @@ func (x *SaveCharacterRequest) GetAccountId() int64 {
 func (x *SaveCharacterRequest) GetCharacter() *Character {
 	if x != nil {
 		return x.Character
+	}
+	return nil
+}
+
+func (x *SaveCharacterRequest) GetCargo() *SaveCargoRequest {
+	if x != nil {
+		return x.Cargo
 	}
 	return nil
 }
@@ -7475,11 +7483,12 @@ const file_api_db_v1_db_proto_rawDesc = "" +
 	"\x05level\x18\x03 \x01(\x05R\x05level\x12\x12\n" +
 	"\x04time\x18\x04 \x01(\rR\x04time\"G\n" +
 	"\x15LoadCharacterResponse\x12.\n" +
-	"\tcharacter\x18\x01 \x01(\v2\x10.db.v1.CharacterR\tcharacter\"e\n" +
+	"\tcharacter\x18\x01 \x01(\v2\x10.db.v1.CharacterR\tcharacter\"\x94\x01\n" +
 	"\x14SaveCharacterRequest\x12\x1d\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\x03R\taccountId\x12.\n" +
-	"\tcharacter\x18\x02 \x01(\v2\x10.db.v1.CharacterR\tcharacter\"'\n" +
+	"\tcharacter\x18\x02 \x01(\v2\x10.db.v1.CharacterR\tcharacter\x12-\n" +
+	"\x05cargo\x18\x03 \x01(\v2\x17.db.v1.SaveCargoRequestR\x05cargo\"'\n" +
 	"\x15SaveCharacterResponse\x12\x0e\n" +
 	"\x02ok\x18\x01 \x01(\bR\x02ok\"\x19\n" +
 	"\x17QuoteKingdomCapeRequest\"\x82\x01\n" +
@@ -8121,137 +8130,138 @@ var file_api_db_v1_db_proto_depIdxs = []int32{
 	11,  // 6: db.v1.Character.daily_quest:type_name -> db.v1.DailyQuest
 	10,  // 7: db.v1.LoadCharacterResponse.character:type_name -> db.v1.Character
 	10,  // 8: db.v1.SaveCharacterRequest.character:type_name -> db.v1.Character
-	10,  // 9: db.v1.PurchaseKingdomCapeRequest.character:type_name -> db.v1.Character
-	10,  // 10: db.v1.RedeemDonateItemRequest.character:type_name -> db.v1.Character
-	10,  // 11: db.v1.PutInCapsuleRequest.character:type_name -> db.v1.Character
-	10,  // 12: db.v1.OutCapsuleRequest.character:type_name -> db.v1.Character
-	1,   // 13: db.v1.OutCapsuleResponse.result:type_name -> db.v1.OutCapsuleResult
-	10,  // 14: db.v1.CapsuleInfoResponse.character:type_name -> db.v1.Character
-	18,  // 15: db.v1.PurchaseKingdomCapeResponse.quote:type_name -> db.v1.QuoteKingdomCapeResponse
-	2,   // 16: db.v1.VerifyPinResponse.result:type_name -> db.v1.PinResult
-	12,  // 17: db.v1.LoadCargoResponse.items:type_name -> db.v1.Item
-	12,  // 18: db.v1.SaveCargoRequest.items:type_name -> db.v1.Item
-	12,  // 19: db.v1.Delivery.item:type_name -> db.v1.Item
-	45,  // 20: db.v1.ListPendingDeliveriesResponse.deliveries:type_name -> db.v1.Delivery
-	12,  // 21: db.v1.SaveCargoWithDeliveriesRequest.items:type_name -> db.v1.Item
-	3,   // 22: db.v1.GuildRelation.kind:type_name -> db.v1.GuildRelationKind
-	53,  // 23: db.v1.CreateGuildResponse.guild:type_name -> db.v1.Guild
-	3,   // 24: db.v1.SetGuildRelationRequest.kind:type_name -> db.v1.GuildRelationKind
-	53,  // 25: db.v1.ListGuildsResponse.guilds:type_name -> db.v1.Guild
-	54,  // 26: db.v1.ListGuildRelationsResponse.relations:type_name -> db.v1.GuildRelation
-	69,  // 27: db.v1.LoadGuildZonesResponse.zones:type_name -> db.v1.GuildZone
-	69,  // 28: db.v1.SaveGuildZoneRequest.zone:type_name -> db.v1.GuildZone
-	80,  // 29: db.v1.LoadGuildTowerStateResponse.state:type_name -> db.v1.GuildTowerState
-	80,  // 30: db.v1.SaveGuildTowerStateRequest.state:type_name -> db.v1.GuildTowerState
-	85,  // 31: db.v1.LoadCastleQuestStateResponse.state:type_name -> db.v1.CastleQuestState
-	85,  // 32: db.v1.SaveCastleQuestStateRequest.state:type_name -> db.v1.CastleQuestState
-	95,  // 33: db.v1.ListNpcDefinitionsResponse.definitions:type_name -> db.v1.NpcDefinition
-	96,  // 34: db.v1.ListNpcDefinitionsResponse.price_overrides:type_name -> db.v1.ItemPrice
-	94,  // 35: db.v1.NpcDefinition.shop:type_name -> db.v1.NpcShopItem
-	103, // 36: db.v1.GetWorldEventConfigResponse.config:type_name -> db.v1.WorldEventConfig
-	107, // 37: db.v1.ListMobTemplateStatsResponse.overrides:type_name -> db.v1.MobTemplateStat
-	106, // 38: db.v1.MobTemplateStat.equip:type_name -> db.v1.MobTemplateEquipItem
-	108, // 39: db.v1.LoadKefraStateResponse.state:type_name -> db.v1.KefraState
-	108, // 40: db.v1.SaveKefraStateRequest.state:type_name -> db.v1.KefraState
-	4,   // 41: db.v1.AccountService.AccountLogin:input_type -> db.v1.AccountLoginRequest
-	6,   // 42: db.v1.AccountService.ListCharacters:input_type -> db.v1.ListCharactersRequest
-	9,   // 43: db.v1.AccountService.LoadCharacter:input_type -> db.v1.LoadCharacterRequest
-	15,  // 44: db.v1.AccountService.SaveCharacter:input_type -> db.v1.SaveCharacterRequest
-	17,  // 45: db.v1.AccountService.QuoteKingdomCape:input_type -> db.v1.QuoteKingdomCapeRequest
-	19,  // 46: db.v1.AccountService.PurchaseKingdomCape:input_type -> db.v1.PurchaseKingdomCapeRequest
-	20,  // 47: db.v1.AccountService.RedeemDonateItem:input_type -> db.v1.RedeemDonateItemRequest
-	22,  // 48: db.v1.AccountService.DonateBalance:input_type -> db.v1.DonateBalanceRequest
-	24,  // 49: db.v1.AccountService.PutInCapsule:input_type -> db.v1.PutInCapsuleRequest
-	26,  // 50: db.v1.AccountService.OutCapsule:input_type -> db.v1.OutCapsuleRequest
-	28,  // 51: db.v1.AccountService.CapsuleInfo:input_type -> db.v1.CapsuleInfoRequest
-	31,  // 52: db.v1.AccountService.CreateCharacter:input_type -> db.v1.CreateCharacterRequest
-	33,  // 53: db.v1.AccountService.CreateArchCharacter:input_type -> db.v1.CreateArchCharacterRequest
-	35,  // 54: db.v1.AccountService.DeleteCharacter:input_type -> db.v1.DeleteCharacterRequest
-	37,  // 55: db.v1.AccountService.SetPin:input_type -> db.v1.SetPinRequest
-	39,  // 56: db.v1.AccountService.VerifyPin:input_type -> db.v1.VerifyPinRequest
-	41,  // 57: db.v1.AccountService.LoadCargo:input_type -> db.v1.LoadCargoRequest
-	43,  // 58: db.v1.AccountService.SaveCargo:input_type -> db.v1.SaveCargoRequest
-	46,  // 59: db.v1.AccountService.ListPendingDeliveries:input_type -> db.v1.ListPendingDeliveriesRequest
-	48,  // 60: db.v1.AccountService.SaveCargoWithDeliveries:input_type -> db.v1.SaveCargoWithDeliveriesRequest
-	49,  // 61: db.v1.AccountService.SetAccountBlocked:input_type -> db.v1.SetAccountBlockedRequest
-	51,  // 62: db.v1.AccountService.RecordDuelResult:input_type -> db.v1.RecordDuelResultRequest
-	55,  // 63: db.v1.AccountService.CreateGuild:input_type -> db.v1.CreateGuildRequest
-	57,  // 64: db.v1.AccountService.SetGuildMember:input_type -> db.v1.SetGuildMemberRequest
-	59,  // 65: db.v1.AccountService.LeaveGuild:input_type -> db.v1.LeaveGuildRequest
-	60,  // 66: db.v1.AccountService.PromoteGuildMember:input_type -> db.v1.PromoteGuildMemberRequest
-	62,  // 67: db.v1.AccountService.TransferGuildLeader:input_type -> db.v1.TransferGuildLeaderRequest
-	63,  // 68: db.v1.AccountService.SetGuildRelation:input_type -> db.v1.SetGuildRelationRequest
-	65,  // 69: db.v1.AccountService.ListGuilds:input_type -> db.v1.ListGuildsRequest
-	67,  // 70: db.v1.AccountService.ListGuildRelations:input_type -> db.v1.ListGuildRelationsRequest
-	70,  // 71: db.v1.AccountService.LoadGuildZones:input_type -> db.v1.LoadGuildZonesRequest
-	72,  // 72: db.v1.AccountService.SaveGuildZone:input_type -> db.v1.SaveGuildZoneRequest
-	74,  // 73: db.v1.AccountService.SaveGuildCitizen:input_type -> db.v1.SaveGuildCitizenRequest
-	76,  // 74: db.v1.AccountService.SaveGuildFame:input_type -> db.v1.SaveGuildFameRequest
-	78,  // 75: db.v1.AccountService.NextGuildMedal:input_type -> db.v1.NextGuildMedalRequest
-	81,  // 76: db.v1.AccountService.LoadGuildTowerState:input_type -> db.v1.LoadGuildTowerStateRequest
-	83,  // 77: db.v1.AccountService.SaveGuildTowerState:input_type -> db.v1.SaveGuildTowerStateRequest
-	86,  // 78: db.v1.AccountService.LoadCastleQuestState:input_type -> db.v1.LoadCastleQuestStateRequest
-	88,  // 79: db.v1.AccountService.SaveCastleQuestState:input_type -> db.v1.SaveCastleQuestStateRequest
-	109, // 80: db.v1.AccountService.LoadKefraState:input_type -> db.v1.LoadKefraStateRequest
-	111, // 81: db.v1.AccountService.SaveKefraState:input_type -> db.v1.SaveKefraStateRequest
-	90,  // 82: db.v1.NpcConfigService.NpcConfigVersion:input_type -> db.v1.NpcConfigVersionRequest
-	92,  // 83: db.v1.NpcConfigService.ListNpcDefinitions:input_type -> db.v1.ListNpcDefinitionsRequest
-	104, // 84: db.v1.NpcConfigService.ListMobTemplateStats:input_type -> db.v1.ListMobTemplateStatsRequest
-	97,  // 85: db.v1.WorldEventConfigService.WorldEventConfigVersion:input_type -> db.v1.WorldEventConfigVersionRequest
-	99,  // 86: db.v1.WorldEventConfigService.GetWorldEventConfig:input_type -> db.v1.GetWorldEventConfigRequest
-	101, // 87: db.v1.WorldEventConfigService.UpdateWorldEventProgress:input_type -> db.v1.UpdateWorldEventProgressRequest
-	5,   // 88: db.v1.AccountService.AccountLogin:output_type -> db.v1.AccountLoginResponse
-	8,   // 89: db.v1.AccountService.ListCharacters:output_type -> db.v1.ListCharactersResponse
-	14,  // 90: db.v1.AccountService.LoadCharacter:output_type -> db.v1.LoadCharacterResponse
-	16,  // 91: db.v1.AccountService.SaveCharacter:output_type -> db.v1.SaveCharacterResponse
-	18,  // 92: db.v1.AccountService.QuoteKingdomCape:output_type -> db.v1.QuoteKingdomCapeResponse
-	30,  // 93: db.v1.AccountService.PurchaseKingdomCape:output_type -> db.v1.PurchaseKingdomCapeResponse
-	21,  // 94: db.v1.AccountService.RedeemDonateItem:output_type -> db.v1.RedeemDonateItemResponse
-	23,  // 95: db.v1.AccountService.DonateBalance:output_type -> db.v1.DonateBalanceResponse
-	25,  // 96: db.v1.AccountService.PutInCapsule:output_type -> db.v1.PutInCapsuleResponse
-	27,  // 97: db.v1.AccountService.OutCapsule:output_type -> db.v1.OutCapsuleResponse
-	29,  // 98: db.v1.AccountService.CapsuleInfo:output_type -> db.v1.CapsuleInfoResponse
-	32,  // 99: db.v1.AccountService.CreateCharacter:output_type -> db.v1.CreateCharacterResponse
-	34,  // 100: db.v1.AccountService.CreateArchCharacter:output_type -> db.v1.CreateArchCharacterResponse
-	36,  // 101: db.v1.AccountService.DeleteCharacter:output_type -> db.v1.DeleteCharacterResponse
-	38,  // 102: db.v1.AccountService.SetPin:output_type -> db.v1.SetPinResponse
-	40,  // 103: db.v1.AccountService.VerifyPin:output_type -> db.v1.VerifyPinResponse
-	42,  // 104: db.v1.AccountService.LoadCargo:output_type -> db.v1.LoadCargoResponse
-	44,  // 105: db.v1.AccountService.SaveCargo:output_type -> db.v1.SaveCargoResponse
-	47,  // 106: db.v1.AccountService.ListPendingDeliveries:output_type -> db.v1.ListPendingDeliveriesResponse
-	44,  // 107: db.v1.AccountService.SaveCargoWithDeliveries:output_type -> db.v1.SaveCargoResponse
-	50,  // 108: db.v1.AccountService.SetAccountBlocked:output_type -> db.v1.SetAccountBlockedResponse
-	52,  // 109: db.v1.AccountService.RecordDuelResult:output_type -> db.v1.RecordDuelResultResponse
-	56,  // 110: db.v1.AccountService.CreateGuild:output_type -> db.v1.CreateGuildResponse
-	58,  // 111: db.v1.AccountService.SetGuildMember:output_type -> db.v1.SetGuildMemberResponse
-	58,  // 112: db.v1.AccountService.LeaveGuild:output_type -> db.v1.SetGuildMemberResponse
-	61,  // 113: db.v1.AccountService.PromoteGuildMember:output_type -> db.v1.PromoteGuildMemberResponse
-	58,  // 114: db.v1.AccountService.TransferGuildLeader:output_type -> db.v1.SetGuildMemberResponse
-	64,  // 115: db.v1.AccountService.SetGuildRelation:output_type -> db.v1.SetGuildRelationResponse
-	66,  // 116: db.v1.AccountService.ListGuilds:output_type -> db.v1.ListGuildsResponse
-	68,  // 117: db.v1.AccountService.ListGuildRelations:output_type -> db.v1.ListGuildRelationsResponse
-	71,  // 118: db.v1.AccountService.LoadGuildZones:output_type -> db.v1.LoadGuildZonesResponse
-	73,  // 119: db.v1.AccountService.SaveGuildZone:output_type -> db.v1.SaveGuildZoneResponse
-	75,  // 120: db.v1.AccountService.SaveGuildCitizen:output_type -> db.v1.SaveGuildCitizenResponse
-	77,  // 121: db.v1.AccountService.SaveGuildFame:output_type -> db.v1.SaveGuildFameResponse
-	79,  // 122: db.v1.AccountService.NextGuildMedal:output_type -> db.v1.NextGuildMedalResponse
-	82,  // 123: db.v1.AccountService.LoadGuildTowerState:output_type -> db.v1.LoadGuildTowerStateResponse
-	84,  // 124: db.v1.AccountService.SaveGuildTowerState:output_type -> db.v1.SaveGuildTowerStateResponse
-	87,  // 125: db.v1.AccountService.LoadCastleQuestState:output_type -> db.v1.LoadCastleQuestStateResponse
-	89,  // 126: db.v1.AccountService.SaveCastleQuestState:output_type -> db.v1.SaveCastleQuestStateResponse
-	110, // 127: db.v1.AccountService.LoadKefraState:output_type -> db.v1.LoadKefraStateResponse
-	112, // 128: db.v1.AccountService.SaveKefraState:output_type -> db.v1.SaveKefraStateResponse
-	91,  // 129: db.v1.NpcConfigService.NpcConfigVersion:output_type -> db.v1.NpcConfigVersionResponse
-	93,  // 130: db.v1.NpcConfigService.ListNpcDefinitions:output_type -> db.v1.ListNpcDefinitionsResponse
-	105, // 131: db.v1.NpcConfigService.ListMobTemplateStats:output_type -> db.v1.ListMobTemplateStatsResponse
-	98,  // 132: db.v1.WorldEventConfigService.WorldEventConfigVersion:output_type -> db.v1.WorldEventConfigVersionResponse
-	100, // 133: db.v1.WorldEventConfigService.GetWorldEventConfig:output_type -> db.v1.GetWorldEventConfigResponse
-	102, // 134: db.v1.WorldEventConfigService.UpdateWorldEventProgress:output_type -> db.v1.UpdateWorldEventProgressResponse
-	88,  // [88:135] is the sub-list for method output_type
-	41,  // [41:88] is the sub-list for method input_type
-	41,  // [41:41] is the sub-list for extension type_name
-	41,  // [41:41] is the sub-list for extension extendee
-	0,   // [0:41] is the sub-list for field type_name
+	43,  // 9: db.v1.SaveCharacterRequest.cargo:type_name -> db.v1.SaveCargoRequest
+	10,  // 10: db.v1.PurchaseKingdomCapeRequest.character:type_name -> db.v1.Character
+	10,  // 11: db.v1.RedeemDonateItemRequest.character:type_name -> db.v1.Character
+	10,  // 12: db.v1.PutInCapsuleRequest.character:type_name -> db.v1.Character
+	10,  // 13: db.v1.OutCapsuleRequest.character:type_name -> db.v1.Character
+	1,   // 14: db.v1.OutCapsuleResponse.result:type_name -> db.v1.OutCapsuleResult
+	10,  // 15: db.v1.CapsuleInfoResponse.character:type_name -> db.v1.Character
+	18,  // 16: db.v1.PurchaseKingdomCapeResponse.quote:type_name -> db.v1.QuoteKingdomCapeResponse
+	2,   // 17: db.v1.VerifyPinResponse.result:type_name -> db.v1.PinResult
+	12,  // 18: db.v1.LoadCargoResponse.items:type_name -> db.v1.Item
+	12,  // 19: db.v1.SaveCargoRequest.items:type_name -> db.v1.Item
+	12,  // 20: db.v1.Delivery.item:type_name -> db.v1.Item
+	45,  // 21: db.v1.ListPendingDeliveriesResponse.deliveries:type_name -> db.v1.Delivery
+	12,  // 22: db.v1.SaveCargoWithDeliveriesRequest.items:type_name -> db.v1.Item
+	3,   // 23: db.v1.GuildRelation.kind:type_name -> db.v1.GuildRelationKind
+	53,  // 24: db.v1.CreateGuildResponse.guild:type_name -> db.v1.Guild
+	3,   // 25: db.v1.SetGuildRelationRequest.kind:type_name -> db.v1.GuildRelationKind
+	53,  // 26: db.v1.ListGuildsResponse.guilds:type_name -> db.v1.Guild
+	54,  // 27: db.v1.ListGuildRelationsResponse.relations:type_name -> db.v1.GuildRelation
+	69,  // 28: db.v1.LoadGuildZonesResponse.zones:type_name -> db.v1.GuildZone
+	69,  // 29: db.v1.SaveGuildZoneRequest.zone:type_name -> db.v1.GuildZone
+	80,  // 30: db.v1.LoadGuildTowerStateResponse.state:type_name -> db.v1.GuildTowerState
+	80,  // 31: db.v1.SaveGuildTowerStateRequest.state:type_name -> db.v1.GuildTowerState
+	85,  // 32: db.v1.LoadCastleQuestStateResponse.state:type_name -> db.v1.CastleQuestState
+	85,  // 33: db.v1.SaveCastleQuestStateRequest.state:type_name -> db.v1.CastleQuestState
+	95,  // 34: db.v1.ListNpcDefinitionsResponse.definitions:type_name -> db.v1.NpcDefinition
+	96,  // 35: db.v1.ListNpcDefinitionsResponse.price_overrides:type_name -> db.v1.ItemPrice
+	94,  // 36: db.v1.NpcDefinition.shop:type_name -> db.v1.NpcShopItem
+	103, // 37: db.v1.GetWorldEventConfigResponse.config:type_name -> db.v1.WorldEventConfig
+	107, // 38: db.v1.ListMobTemplateStatsResponse.overrides:type_name -> db.v1.MobTemplateStat
+	106, // 39: db.v1.MobTemplateStat.equip:type_name -> db.v1.MobTemplateEquipItem
+	108, // 40: db.v1.LoadKefraStateResponse.state:type_name -> db.v1.KefraState
+	108, // 41: db.v1.SaveKefraStateRequest.state:type_name -> db.v1.KefraState
+	4,   // 42: db.v1.AccountService.AccountLogin:input_type -> db.v1.AccountLoginRequest
+	6,   // 43: db.v1.AccountService.ListCharacters:input_type -> db.v1.ListCharactersRequest
+	9,   // 44: db.v1.AccountService.LoadCharacter:input_type -> db.v1.LoadCharacterRequest
+	15,  // 45: db.v1.AccountService.SaveCharacter:input_type -> db.v1.SaveCharacterRequest
+	17,  // 46: db.v1.AccountService.QuoteKingdomCape:input_type -> db.v1.QuoteKingdomCapeRequest
+	19,  // 47: db.v1.AccountService.PurchaseKingdomCape:input_type -> db.v1.PurchaseKingdomCapeRequest
+	20,  // 48: db.v1.AccountService.RedeemDonateItem:input_type -> db.v1.RedeemDonateItemRequest
+	22,  // 49: db.v1.AccountService.DonateBalance:input_type -> db.v1.DonateBalanceRequest
+	24,  // 50: db.v1.AccountService.PutInCapsule:input_type -> db.v1.PutInCapsuleRequest
+	26,  // 51: db.v1.AccountService.OutCapsule:input_type -> db.v1.OutCapsuleRequest
+	28,  // 52: db.v1.AccountService.CapsuleInfo:input_type -> db.v1.CapsuleInfoRequest
+	31,  // 53: db.v1.AccountService.CreateCharacter:input_type -> db.v1.CreateCharacterRequest
+	33,  // 54: db.v1.AccountService.CreateArchCharacter:input_type -> db.v1.CreateArchCharacterRequest
+	35,  // 55: db.v1.AccountService.DeleteCharacter:input_type -> db.v1.DeleteCharacterRequest
+	37,  // 56: db.v1.AccountService.SetPin:input_type -> db.v1.SetPinRequest
+	39,  // 57: db.v1.AccountService.VerifyPin:input_type -> db.v1.VerifyPinRequest
+	41,  // 58: db.v1.AccountService.LoadCargo:input_type -> db.v1.LoadCargoRequest
+	43,  // 59: db.v1.AccountService.SaveCargo:input_type -> db.v1.SaveCargoRequest
+	46,  // 60: db.v1.AccountService.ListPendingDeliveries:input_type -> db.v1.ListPendingDeliveriesRequest
+	48,  // 61: db.v1.AccountService.SaveCargoWithDeliveries:input_type -> db.v1.SaveCargoWithDeliveriesRequest
+	49,  // 62: db.v1.AccountService.SetAccountBlocked:input_type -> db.v1.SetAccountBlockedRequest
+	51,  // 63: db.v1.AccountService.RecordDuelResult:input_type -> db.v1.RecordDuelResultRequest
+	55,  // 64: db.v1.AccountService.CreateGuild:input_type -> db.v1.CreateGuildRequest
+	57,  // 65: db.v1.AccountService.SetGuildMember:input_type -> db.v1.SetGuildMemberRequest
+	59,  // 66: db.v1.AccountService.LeaveGuild:input_type -> db.v1.LeaveGuildRequest
+	60,  // 67: db.v1.AccountService.PromoteGuildMember:input_type -> db.v1.PromoteGuildMemberRequest
+	62,  // 68: db.v1.AccountService.TransferGuildLeader:input_type -> db.v1.TransferGuildLeaderRequest
+	63,  // 69: db.v1.AccountService.SetGuildRelation:input_type -> db.v1.SetGuildRelationRequest
+	65,  // 70: db.v1.AccountService.ListGuilds:input_type -> db.v1.ListGuildsRequest
+	67,  // 71: db.v1.AccountService.ListGuildRelations:input_type -> db.v1.ListGuildRelationsRequest
+	70,  // 72: db.v1.AccountService.LoadGuildZones:input_type -> db.v1.LoadGuildZonesRequest
+	72,  // 73: db.v1.AccountService.SaveGuildZone:input_type -> db.v1.SaveGuildZoneRequest
+	74,  // 74: db.v1.AccountService.SaveGuildCitizen:input_type -> db.v1.SaveGuildCitizenRequest
+	76,  // 75: db.v1.AccountService.SaveGuildFame:input_type -> db.v1.SaveGuildFameRequest
+	78,  // 76: db.v1.AccountService.NextGuildMedal:input_type -> db.v1.NextGuildMedalRequest
+	81,  // 77: db.v1.AccountService.LoadGuildTowerState:input_type -> db.v1.LoadGuildTowerStateRequest
+	83,  // 78: db.v1.AccountService.SaveGuildTowerState:input_type -> db.v1.SaveGuildTowerStateRequest
+	86,  // 79: db.v1.AccountService.LoadCastleQuestState:input_type -> db.v1.LoadCastleQuestStateRequest
+	88,  // 80: db.v1.AccountService.SaveCastleQuestState:input_type -> db.v1.SaveCastleQuestStateRequest
+	109, // 81: db.v1.AccountService.LoadKefraState:input_type -> db.v1.LoadKefraStateRequest
+	111, // 82: db.v1.AccountService.SaveKefraState:input_type -> db.v1.SaveKefraStateRequest
+	90,  // 83: db.v1.NpcConfigService.NpcConfigVersion:input_type -> db.v1.NpcConfigVersionRequest
+	92,  // 84: db.v1.NpcConfigService.ListNpcDefinitions:input_type -> db.v1.ListNpcDefinitionsRequest
+	104, // 85: db.v1.NpcConfigService.ListMobTemplateStats:input_type -> db.v1.ListMobTemplateStatsRequest
+	97,  // 86: db.v1.WorldEventConfigService.WorldEventConfigVersion:input_type -> db.v1.WorldEventConfigVersionRequest
+	99,  // 87: db.v1.WorldEventConfigService.GetWorldEventConfig:input_type -> db.v1.GetWorldEventConfigRequest
+	101, // 88: db.v1.WorldEventConfigService.UpdateWorldEventProgress:input_type -> db.v1.UpdateWorldEventProgressRequest
+	5,   // 89: db.v1.AccountService.AccountLogin:output_type -> db.v1.AccountLoginResponse
+	8,   // 90: db.v1.AccountService.ListCharacters:output_type -> db.v1.ListCharactersResponse
+	14,  // 91: db.v1.AccountService.LoadCharacter:output_type -> db.v1.LoadCharacterResponse
+	16,  // 92: db.v1.AccountService.SaveCharacter:output_type -> db.v1.SaveCharacterResponse
+	18,  // 93: db.v1.AccountService.QuoteKingdomCape:output_type -> db.v1.QuoteKingdomCapeResponse
+	30,  // 94: db.v1.AccountService.PurchaseKingdomCape:output_type -> db.v1.PurchaseKingdomCapeResponse
+	21,  // 95: db.v1.AccountService.RedeemDonateItem:output_type -> db.v1.RedeemDonateItemResponse
+	23,  // 96: db.v1.AccountService.DonateBalance:output_type -> db.v1.DonateBalanceResponse
+	25,  // 97: db.v1.AccountService.PutInCapsule:output_type -> db.v1.PutInCapsuleResponse
+	27,  // 98: db.v1.AccountService.OutCapsule:output_type -> db.v1.OutCapsuleResponse
+	29,  // 99: db.v1.AccountService.CapsuleInfo:output_type -> db.v1.CapsuleInfoResponse
+	32,  // 100: db.v1.AccountService.CreateCharacter:output_type -> db.v1.CreateCharacterResponse
+	34,  // 101: db.v1.AccountService.CreateArchCharacter:output_type -> db.v1.CreateArchCharacterResponse
+	36,  // 102: db.v1.AccountService.DeleteCharacter:output_type -> db.v1.DeleteCharacterResponse
+	38,  // 103: db.v1.AccountService.SetPin:output_type -> db.v1.SetPinResponse
+	40,  // 104: db.v1.AccountService.VerifyPin:output_type -> db.v1.VerifyPinResponse
+	42,  // 105: db.v1.AccountService.LoadCargo:output_type -> db.v1.LoadCargoResponse
+	44,  // 106: db.v1.AccountService.SaveCargo:output_type -> db.v1.SaveCargoResponse
+	47,  // 107: db.v1.AccountService.ListPendingDeliveries:output_type -> db.v1.ListPendingDeliveriesResponse
+	44,  // 108: db.v1.AccountService.SaveCargoWithDeliveries:output_type -> db.v1.SaveCargoResponse
+	50,  // 109: db.v1.AccountService.SetAccountBlocked:output_type -> db.v1.SetAccountBlockedResponse
+	52,  // 110: db.v1.AccountService.RecordDuelResult:output_type -> db.v1.RecordDuelResultResponse
+	56,  // 111: db.v1.AccountService.CreateGuild:output_type -> db.v1.CreateGuildResponse
+	58,  // 112: db.v1.AccountService.SetGuildMember:output_type -> db.v1.SetGuildMemberResponse
+	58,  // 113: db.v1.AccountService.LeaveGuild:output_type -> db.v1.SetGuildMemberResponse
+	61,  // 114: db.v1.AccountService.PromoteGuildMember:output_type -> db.v1.PromoteGuildMemberResponse
+	58,  // 115: db.v1.AccountService.TransferGuildLeader:output_type -> db.v1.SetGuildMemberResponse
+	64,  // 116: db.v1.AccountService.SetGuildRelation:output_type -> db.v1.SetGuildRelationResponse
+	66,  // 117: db.v1.AccountService.ListGuilds:output_type -> db.v1.ListGuildsResponse
+	68,  // 118: db.v1.AccountService.ListGuildRelations:output_type -> db.v1.ListGuildRelationsResponse
+	71,  // 119: db.v1.AccountService.LoadGuildZones:output_type -> db.v1.LoadGuildZonesResponse
+	73,  // 120: db.v1.AccountService.SaveGuildZone:output_type -> db.v1.SaveGuildZoneResponse
+	75,  // 121: db.v1.AccountService.SaveGuildCitizen:output_type -> db.v1.SaveGuildCitizenResponse
+	77,  // 122: db.v1.AccountService.SaveGuildFame:output_type -> db.v1.SaveGuildFameResponse
+	79,  // 123: db.v1.AccountService.NextGuildMedal:output_type -> db.v1.NextGuildMedalResponse
+	82,  // 124: db.v1.AccountService.LoadGuildTowerState:output_type -> db.v1.LoadGuildTowerStateResponse
+	84,  // 125: db.v1.AccountService.SaveGuildTowerState:output_type -> db.v1.SaveGuildTowerStateResponse
+	87,  // 126: db.v1.AccountService.LoadCastleQuestState:output_type -> db.v1.LoadCastleQuestStateResponse
+	89,  // 127: db.v1.AccountService.SaveCastleQuestState:output_type -> db.v1.SaveCastleQuestStateResponse
+	110, // 128: db.v1.AccountService.LoadKefraState:output_type -> db.v1.LoadKefraStateResponse
+	112, // 129: db.v1.AccountService.SaveKefraState:output_type -> db.v1.SaveKefraStateResponse
+	91,  // 130: db.v1.NpcConfigService.NpcConfigVersion:output_type -> db.v1.NpcConfigVersionResponse
+	93,  // 131: db.v1.NpcConfigService.ListNpcDefinitions:output_type -> db.v1.ListNpcDefinitionsResponse
+	105, // 132: db.v1.NpcConfigService.ListMobTemplateStats:output_type -> db.v1.ListMobTemplateStatsResponse
+	98,  // 133: db.v1.WorldEventConfigService.WorldEventConfigVersion:output_type -> db.v1.WorldEventConfigVersionResponse
+	100, // 134: db.v1.WorldEventConfigService.GetWorldEventConfig:output_type -> db.v1.GetWorldEventConfigResponse
+	102, // 135: db.v1.WorldEventConfigService.UpdateWorldEventProgress:output_type -> db.v1.UpdateWorldEventProgressResponse
+	89,  // [89:136] is the sub-list for method output_type
+	42,  // [42:89] is the sub-list for method input_type
+	42,  // [42:42] is the sub-list for extension type_name
+	42,  // [42:42] is the sub-list for extension extendee
+	0,   // [0:42] is the sub-list for field type_name
 }
 
 func init() { file_api_db_v1_db_proto_init() }

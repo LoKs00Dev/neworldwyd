@@ -196,10 +196,14 @@ func (c *Client) LoadCharacter(ctx context.Context, accountID int64, slot int) (
 
 // SaveOnShutdown persists the world's snapshot of a character.
 func (c *Client) SaveOnShutdown(ctx context.Context, save world.CharacterSave) error {
-	_, err := c.api.SaveCharacter(ctx, &dbv1.SaveCharacterRequest{
+	req := &dbv1.SaveCharacterRequest{
 		AccountId: save.AccountID,
 		Character: characterSaveToProto(save),
-	})
+	}
+	if c := save.Cargo; c != nil {
+		req.Cargo = &dbv1.SaveCargoRequest{AccountId: c.AccountID, CargoCoin: c.Coin, Items: savedItemsToProto(c.Items)}
+	}
+	_, err := c.api.SaveCharacter(ctx, req)
 	if err != nil {
 		return fmt.Errorf("dbclient: save character: %w", err)
 	}

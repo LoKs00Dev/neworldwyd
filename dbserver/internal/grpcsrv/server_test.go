@@ -164,6 +164,13 @@ func (f *fakeStore) SaveCharacter(_ context.Context, _ int64, ch domain.Characte
 	return f.saveResult
 }
 
+func (f *fakeStore) SaveCharacterAndCargo(ctx context.Context, accountID int64, ch domain.Character, coin int32, items []domain.Item) error {
+	if err := f.SaveCharacter(ctx, accountID, ch); err != nil {
+		return err
+	}
+	return f.SaveCargo(ctx, accountID, coin, items)
+}
+
 func (f *fakeStore) QuoteKingdomCape(context.Context) (domain.KingdomCapeQuote, error) {
 	return domain.KingdomCapeQuote{Revision: 1, HekalotiaCost: 8, AkeloniaCost: 8}, nil
 }

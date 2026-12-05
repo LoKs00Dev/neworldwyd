@@ -28,8 +28,12 @@ func (d *Dispatcher) buyDonateItem(w *world.World, s *world.Session, e *world.En
 	save := w.CharacterSaveFor(s, e)
 	p := w.Persistence()
 	s.Mode = world.UserWaitDB
+	turn := w.SaveTurn(s.AccountID)
 	w.Go(s, func() func(*world.World, *world.Session) {
-		balance, ok, err := p.RedeemDonateItem(context.Background(), -cost, save)
+		var balance int32
+		var ok bool
+		var err error
+		turn(func() { balance, ok, err = p.RedeemDonateItem(context.Background(), -cost, save) })
 		return func(w *world.World, s *world.Session) {
 			s.Mode = world.UserPlay
 			if err != nil || !ok {
@@ -73,9 +77,13 @@ func (d *Dispatcher) useDonateItem(w *world.World, s *world.Session, e *world.En
 	save := w.CharacterSaveFor(s, e)
 	p := w.Persistence()
 	s.Mode = world.UserWaitDB
+	turn := w.SaveTurn(s.AccountID)
 	d.sendSlot(w, s, world.ItemPlaceCarry, src, e.Carry[src])
 	w.Go(s, func() func(*world.World, *world.Session) {
-		balance, ok, err := p.RedeemDonateItem(context.Background(), int32(amount), save)
+		var balance int32
+		var ok bool
+		var err error
+		turn(func() { balance, ok, err = p.RedeemDonateItem(context.Background(), int32(amount), save) })
 		return func(w *world.World, s *world.Session) {
 			s.Mode = world.UserPlay
 			if err != nil || !ok {

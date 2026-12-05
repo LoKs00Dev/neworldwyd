@@ -52,8 +52,12 @@ func (d *Dispatcher) useSeloAlmas(w *world.World, s *world.Session, e *world.Ent
 	p := w.Persistence()
 	s.Mode = world.UserWaitDB
 	d.sendSlot(w, s, world.ItemPlaceCarry, src, e.Carry[src])
+	turn := w.SaveTurn(s.AccountID)
 	w.Go(s, func() func(*world.World, *world.Session) {
-		id, ok, err := p.PutInCapsule(context.Background(), save)
+		var id int32
+		var ok bool
+		var err error
+		turn(func() { id, ok, err = p.PutInCapsule(context.Background(), save) })
 		var chars []world.CharSummary
 		var lerr error
 		if err == nil && ok {
@@ -125,8 +129,11 @@ func (d *Dispatcher) putoutSeal(w *world.World, s *world.Session, _ protocol.Hea
 	p := w.Persistence()
 	s.Mode = world.UserWaitDB
 	d.sendSlot(w, s, world.ItemPlaceCarry, src, e.Carry[src])
+	turn := w.SaveTurn(s.AccountID)
 	w.Go(s, func() func(*world.World, *world.Session) {
-		res, err := p.OutCapsule(context.Background(), save, id, name)
+		var res world.OutCapsuleResult
+		var err error
+		turn(func() { res, err = p.OutCapsule(context.Background(), save, id, name) })
 		var chars []world.CharSummary
 		var lerr error
 		if err == nil && res == world.OutCapsuleOK {

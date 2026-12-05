@@ -511,9 +511,13 @@ func (d *Dispatcher) kingCapePurchase(w *world.World, s *world.Session, e *world
 	// Go score refresh does not model, so it is applied with the purchase.
 	staged.Clan = kingClanFromCape(staged.Clan, target.Index)
 	save := w.CharacterSaveFor(s, &staged)
-	p := w.Persistence()
+	p, turn := w.Persistence(), w.SaveTurn(s.AccountID)
 	w.Go(s, func() func(*world.World, *world.Session) {
-		_, committed, purchaseErr := p.PurchaseKingdomCape(context.Background(), revision, kingdom, save)
+		var committed bool
+		var purchaseErr error
+		turn(func() {
+			_, committed, purchaseErr = p.PurchaseKingdomCape(context.Background(), revision, kingdom, save)
+		})
 		return func(w *world.World, s *world.Session) {
 			if purchaseErr != nil || !committed {
 				d.notify(w, s, NoticeReqNotMet)

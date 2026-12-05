@@ -30,6 +30,10 @@ const (
 	roamRadius = 20
 )
 
+// autoSaveTicks: the legacy saves one player every 8 half-second ticks
+// (ProcessSecTimer, SecCounter%8).
+const autoSaveTicks = 4
+
 // Tick is the world's per-tick mob-AI hook (registered via World.SetTickHandler).
 // It runs inside the loop goroutine, so it mutates entities directly. Each live
 // monster acquires a nearby hostile player or mob as a target, then chases and
@@ -44,6 +48,9 @@ func (d *Dispatcher) Tick(w *world.World) {
 	// sweepAffects (per-player stagger) read this counter, and regenPlayers runs
 	// first, so it cannot live inside either sweep.
 	d.tickCount++
+	if d.tickCount%autoSaveTicks == 0 {
+		w.SaveNextPlayer()
+	}
 	d.tickKefra(w)
 	d.tickNightmare(w)
 	d.tickRuneQuest(w)

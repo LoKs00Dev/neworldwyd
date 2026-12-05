@@ -35,6 +35,7 @@ type Store interface {
 	PinHashByID(ctx context.Context, id int64) (string, error)
 	SetPinHash(ctx context.Context, id int64, hash string) error
 	SaveCharacter(ctx context.Context, accountID int64, ch domain.Character) error
+	SaveCharacterAndCargo(ctx context.Context, accountID int64, ch domain.Character, coin int32, items []domain.Item) error
 	QuoteKingdomCape(ctx context.Context) (domain.KingdomCapeQuote, error)
 	PurchaseKingdomCape(ctx context.Context, accountID, expectedRevision int64, kingdom uint8, ch domain.Character) (domain.KingdomCapeQuote, bool, error)
 	RedeemDonateItem(ctx context.Context, accountID int64, ch domain.Character, amount int32) (int32, error)
@@ -172,7 +173,12 @@ func (s *Server) SaveCharacter(ctx context.Context, req *dbv1.SaveCharacterReque
 		return nil, status.Error(codes.InvalidArgument, "arch crystal stage must be between 0 and 4")
 	}
 	ch := protoToCharacter(req.GetCharacter())
-	err := s.store.SaveCharacter(ctx, req.GetAccountId(), ch)
+	var err error
+	if c := req.GetCargo(); c != nil {
+		err = s.store.SaveCharacterAndCargo(ctx, req.GetAccountId(), ch, c.GetCargoCoin(), protoToItems(c.GetItems()))
+	} else {
+		err = s.store.SaveCharacter(ctx, req.GetAccountId(), ch)
+	}
 	if errors.Is(err, store.ErrNotFound) {
 		return &dbv1.SaveCharacterResponse{Ok: false}, nil
 	}

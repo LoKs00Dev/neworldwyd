@@ -146,6 +146,11 @@ type World struct {
 	// previous session held in memory. Created on first use. Loop-owned.
 	savingAccounts map[int64]int
 
+	// saveTail is, per account id, the done channel of the last reserved
+	// database write (SaveTurn); saveCursor is the autosave rotation. Loop-owned.
+	saveTail   map[int64]chan struct{}
+	saveCursor int
+
 	// guilds is the minimal guild registry (guild.go): name/fame keyed by guild
 	// id. Loaded from the dbServer at boot.
 	// Loop-owned.
@@ -329,20 +334,26 @@ func (w *World) shutdown() {
 			continue
 		}
 		if s.Mode == UserPlay && s.AccountID != 0 {
-			if err := w.persist.SaveOnShutdown(context.Background(), w.characterSave(s)); err != nil {
-				w.log.Warn("save on shutdown failed", "conn", s.Conn, "err", err)
-			} else {
-				saved++
-			}
+			cs := w.characterSave(s)
+			w.SaveTurn(s.AccountID)(func() {
+				if err := w.persist.SaveOnShutdown(context.Background(), cs); err != nil {
+					w.log.Warn("save on shutdown failed", "conn", s.Conn, "err", err)
+				} else {
+					saved++
+				}
+			})
 		}
 		s.close()
 	}
 	// Persist any account warehouses still loaded (account-scoped, so saved once
 	// per account, independent of the per-session character saves above).
 	for accountID := range w.cargo {
-		if err := w.persist.SaveCargo(context.Background(), w.cargoSave(accountID)); err != nil {
-			w.log.Warn("save cargo on shutdown failed", "account", accountID, "err", err)
-		}
+		cs := w.cargoSave(accountID)
+		w.SaveTurn(accountID)(func() {
+			if err := w.persist.SaveCargo(context.Background(), cs); err != nil {
+				w.log.Warn("save cargo on shutdown failed", "account", accountID, "err", err)
+			}
+		})
 	}
 	// Wait for in-flight disconnect/logout saves so a shutdown never loses one.
 	w.saveWG.Wait()
@@ -367,12 +378,15 @@ func (w *World) SaveCharacterAsync(s *Session) {
 		return
 	}
 	cs := w.characterSave(s)
+	turn := w.SaveTurn(s.AccountID)
 	w.saveWG.Add(1)
 	go func() {
 		defer w.saveWG.Done()
-		if err := w.persist.SaveOnShutdown(context.Background(), cs); err != nil {
-			w.log.Warn("save character failed", "account", cs.AccountID, "slot", cs.Slot, "err", err)
-		}
+		turn(func() {
+			if err := w.persist.SaveOnShutdown(context.Background(), cs); err != nil {
+				w.log.Warn("save character failed", "account", cs.AccountID, "slot", cs.Slot, "err", err)
+			}
+		})
 	}()
 }
 
@@ -387,9 +401,10 @@ func (w *World) SaveCharacterThen(s *Session, then func(*World, *Session)) {
 		return
 	}
 	cs := w.characterSave(s)
-	p := w.persist
+	p, turn := w.persist, w.SaveTurn(s.AccountID)
 	w.Go(s, func() func(*World, *Session) {
-		err := p.SaveOnShutdown(context.Background(), cs)
+		var err error
+		turn(func() { err = p.SaveOnShutdown(context.Background(), cs) })
 		return func(w *World, s *Session) {
 			if err != nil {
 				w.log.Warn("save character failed", "account", cs.AccountID, "slot", cs.Slot, "err", err)
@@ -540,9 +555,10 @@ func (w *World) ApplyDeliveries(s *Session, pending []Delivery) {
 	w.log.Info("drained donate deliveries", "account", accountID, "delivered", len(deliveredIDs), "lost", len(lostIDs))
 
 	cs := w.cargoSave(accountID)
-	p := w.persist
+	p, turn := w.persist, w.SaveTurn(accountID)
 	w.Go(s, func() func(*World, *Session) {
-		e := p.SaveCargoWithDeliveries(context.Background(), cs, deliveredIDs, lostIDs)
+		var e error
+		turn(func() { e = p.SaveCargoWithDeliveries(context.Background(), cs, deliveredIDs, lostIDs) })
 		return func(w *World, _ *Session) {
 			if e != nil {
 				w.log.Warn("save cargo with deliveries failed", "account", accountID, "err", e)
@@ -572,12 +588,15 @@ func (w *World) ReleaseCargo(accountID int64) {
 	}
 	cs := w.cargoSave(accountID)
 	delete(w.cargo, accountID)
+	turn := w.SaveTurn(accountID)
 	w.saveWG.Add(1)
 	go func() {
 		defer w.saveWG.Done()
-		if err := w.persist.SaveCargo(context.Background(), cs); err != nil {
-			w.log.Warn("save cargo failed", "account", cs.AccountID, "err", err)
-		}
+		turn(func() {
+			if err := w.persist.SaveCargo(context.Background(), cs); err != nil {
+				w.log.Warn("save cargo failed", "account", cs.AccountID, "err", err)
+			}
+		})
 	}()
 }
 
@@ -612,19 +631,22 @@ func (w *World) saveAccountOnClose(s *Session) {
 		w.savingAccounts = make(map[int64]int)
 	}
 	w.savingAccounts[accountID]++
+	turn := w.SaveTurn(accountID)
 	w.saveWG.Add(1)
 	go func() {
 		defer w.saveWG.Done()
-		if char != nil {
-			if err := w.persist.SaveOnShutdown(context.Background(), *char); err != nil {
-				w.log.Warn("save character failed", "account", char.AccountID, "slot", char.Slot, "err", err)
+		turn(func() {
+			if char != nil {
+				if err := w.persist.SaveOnShutdown(context.Background(), *char); err != nil {
+					w.log.Warn("save character failed", "account", char.AccountID, "slot", char.Slot, "err", err)
+				}
 			}
-		}
-		if cargo != nil {
-			if err := w.persist.SaveCargo(context.Background(), *cargo); err != nil {
-				w.log.Warn("save cargo failed", "account", cargo.AccountID, "err", err)
+			if cargo != nil {
+				if err := w.persist.SaveCargo(context.Background(), *cargo); err != nil {
+					w.log.Warn("save cargo failed", "account", cargo.AccountID, "err", err)
+				}
 			}
-		}
+		})
 		done := worldCallbackEvent{cb: func(w *World) {
 			if w.savingAccounts[accountID]--; w.savingAccounts[accountID] <= 0 {
 				delete(w.savingAccounts, accountID)
@@ -671,9 +693,10 @@ func (w *World) SaveCargoThen(s *Session, then func(*World, *Session)) {
 		return
 	}
 	cs := w.cargoSave(s.AccountID)
-	p := w.persist
+	p, turn := w.persist, w.SaveTurn(s.AccountID)
 	w.Go(s, func() func(*World, *Session) {
-		err := p.SaveCargo(context.Background(), cs)
+		var err error
+		turn(func() { err = p.SaveCargo(context.Background(), cs) })
 		return func(w *World, s *Session) {
 			if err != nil {
 				w.log.Warn("save cargo failed", "account", cs.AccountID, "err", err)

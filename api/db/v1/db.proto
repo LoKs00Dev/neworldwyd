@@ -278,6 +278,7 @@ message LoadCharacterResponse { Character character = 1; }
 message SaveCharacterRequest {
   int64 account_id = 1;
   Character character = 2;
+  SaveCargoRequest cargo = 3; // optional: committed with the character (autosave)
 }
 message SaveCharacterResponse { bool ok = 1; }
 
