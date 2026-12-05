@@ -2797,6 +2797,11 @@ func (d *Dispatcher) tradingItem(w *world.World, s *world.Session, _ protocol.He
 	if src.Empty() && dst.Empty() {
 		return // nothing to move
 	}
+	// The crown never moves in or out of the vault; the legacy ignores the move.
+	if (src.Index == itemCrown || dst.Index == itemCrown) &&
+		(srcPlace == world.ItemPlaceCargo || dstPlace == world.ItemPlaceCargo) {
+		return // _MSG_TradingItem.cpp:163
+	}
 	// Equip rules: the item that would land in an equip slot must fit that slot (nPos)
 	// AND meet the level/attribute requirement. On a swap the src item moves into the
 	// dst slot (and vice-versa).
