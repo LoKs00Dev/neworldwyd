@@ -5,8 +5,34 @@ import (
 	"testing"
 	"time"
 
+	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/content"
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/world"
 )
+
+// Only the blocks 5-7 drop checks the kill spot's height; waves 0-2 always put
+// the dust in the killer's bag (MobKilled.cpp, GenerateID 0-2 vs 5-7).
+func TestColiseumDropHeightLock(t *testing.T) {
+	addr, d, w, _ := startKefraServer(t, perzenDB(0))
+	c := enterWorld(t, addr)
+	defer c.Close()
+
+	runInLoop(t, w, func() {
+		s, e := w.SessionByName("Hero")
+		d.heights = &content.Grid{Dim: 1, Data: []byte{40}} // a wall at 0,0
+		for gen, want := range map[int16]bool{0: true, 5: false} {
+			dropped := false
+			for range 200 {
+				e.Carry[0] = world.Item{}
+				d.generatorKill(w, s, e, &world.Entity{GenIndex: gen})
+				dropped = dropped || e.Carry[0].Index != 0
+			}
+			if dropped != want {
+				t.Errorf("block %d on a wall: dropped = %v, want %v", gen, dropped, want)
+			}
+		}
+		d.heights = nil
+	})
+}
 
 // The daily Coliseum (GuildProcess, Server.cpp:6941-7060): from 20:03 the doors
 // lock and level 150-400 players are sent away, the waves spawn until 20:13, at

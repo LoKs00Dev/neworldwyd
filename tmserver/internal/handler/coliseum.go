@@ -114,7 +114,8 @@ func (d *Dispatcher) generatorKill(w *world.World, ks *world.Session, reward, mo
 	if item == 0 {
 		return
 	}
-	if d.heights != nil {
+	// Only blocks 5-7 check the height of the kill spot; waves 0-2 do not.
+	if mob.GenIndex >= 5 && d.heights != nil {
 		if h := int8(d.heights.At(int(mob.X), int(mob.Y))); h <= -40 || h >= 36 {
 			return
 		}
