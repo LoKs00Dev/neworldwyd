@@ -735,6 +735,7 @@ func (d *Dispatcher) mobAttack(w *world.World, id int, e, target *world.Entity) 
 		// Drop the victim's heal target by the damage, or regenPlayers heals it
 		// straight back next tick (ProcessSecMinTimer.cpp:2389-2397).
 		damageReqHp(ts, target, int32(dmg))
+		d.linkMountHP(w, target) // ProcessSecMinTimer.cpp:2381
 		if mountLoss > 0 {
 			d.processAdultMount(w, ts, target, mountLoss) // ProcessSecMinTimer.cpp:2385
 		}

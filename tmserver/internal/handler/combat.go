@@ -334,6 +334,7 @@ func (d *Dispatcher) attack(w *world.World, s *world.Session, h protocol.Header,
 					hpSyncTargets = append(hpSyncTargets, tid)
 				}
 			}
+			d.linkMountHP(w, target) // _MSG_Attack.cpp:1647
 			if mountLoss/2 > 0 {
 				d.processAdultMount(w, ts, target, mountLoss/2)
 			}

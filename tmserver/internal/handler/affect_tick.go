@@ -347,6 +347,7 @@ func (d *Dispatcher) sweepMobAffects(w *world.World) {
 				if hp != e.HP {
 					delta, e.HP = hp-e.HP, hp
 					changed = true
+					d.linkMountHP(w, e) // Server.cpp:5185
 				}
 			}
 			if af.Time < affectInfiniteTime && af.Time > 0 {
@@ -397,6 +398,7 @@ func (d *Dispatcher) auraHit(w *world.World, s *world.Session, e, target *world.
 	}
 	dmg = d.applyManaControl(w, e, target, target.ID, dmg)
 	target.HP = max(target.HP-int32(dmg), 0)
+	d.linkMountHP(w, target)
 	switch {
 	case player:
 		ts := w.Session(target.ID)
