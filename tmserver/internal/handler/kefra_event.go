@@ -144,7 +144,7 @@ func (d *Dispatcher) spawnKefraMobs(w *world.World) {
 	}
 }
 
-func (d *Dispatcher) kefraMobKilled(w *world.World, mob *world.Entity) {
+func (d *Dispatcher) kefraMobKilled(w *world.World, mob, killer *world.Entity) {
 	if !world.IsKefraGenerator(int(mob.GenIndex)) || mob.Summoner != 0 {
 		return
 	}
@@ -162,6 +162,7 @@ func (d *Dispatcher) kefraMobKilled(w *world.World, mob *world.Entity) {
 		w.SetKefraState(st)
 		d.expEvents.KefraLive = true
 		d.saveKefra(w, d.now())
+		d.announceKefraDefeat(w, killer)
 		return
 	}
 	// MobKilled.cpp:2989 immediately replenishes these generators while alive.

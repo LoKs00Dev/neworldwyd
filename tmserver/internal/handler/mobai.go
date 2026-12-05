@@ -781,7 +781,7 @@ func (d *Dispatcher) mobAttack(w *world.World, id int, e, target *world.Entity) 
 			} else {
 				sendDieAction(w, target)
 				w.DespawnMob(target.ID, 1)
-				d.kefraMobKilled(w, target)
+				d.kefraMobKilled(w, target, e)
 				d.nightmareMobKilled(w, target)
 			}
 			dropCurrentTarget(e, target.ID)

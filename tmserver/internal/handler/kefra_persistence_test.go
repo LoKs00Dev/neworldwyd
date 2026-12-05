@@ -119,7 +119,7 @@ func TestKefraPersistenceRetriesAndRestart(t *testing.T) {
 		if d.kefra.savedRevision != 0 {
 			t.Error("failed save acknowledged")
 		}
-		d.kefraMobKilled(w, &world.Entity{GenIndex: 396})
+		d.kefraMobKilled(w, &world.Entity{GenIndex: 396}, nil)
 		now = now.Add(kefraIOTimeout)
 		d.tickKefra(w)
 	})
@@ -155,7 +155,7 @@ func TestKefraSerialWritesAndShutdown(t *testing.T) {
 			case <-time.After(2 * time.Second):
 				t.Fatal("write not started")
 			}
-			runInLoop(t, w, func() { d.kefraMobKilled(w, &world.Entity{GenIndex: 396}); d.tickKefra(w) })
+			runInLoop(t, w, func() { d.kefraMobKilled(w, &world.Entity{GenIndex: 396}, nil); d.tickKefra(w) })
 			p.mu.Lock()
 			saves := p.saves
 			p.mu.Unlock()

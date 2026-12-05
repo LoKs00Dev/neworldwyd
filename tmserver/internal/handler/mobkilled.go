@@ -56,7 +56,7 @@ func (d *Dispatcher) mobKilled(w *world.World, killer, mob *world.Entity) {
 	}
 	// Record the event even if a summon owner disconnected before the kill.
 	// Refill auxiliaries after DespawnMob releases their population slot.
-	defer d.kefraMobKilled(w, mob)
+	defer d.kefraMobKilled(w, mob, killer)
 	d.kingdomKingKilled(w, mob)
 	d.castleGateKilled(w, mob)
 	// Observability for in-game EXP checks: every kill a player is credited for,
