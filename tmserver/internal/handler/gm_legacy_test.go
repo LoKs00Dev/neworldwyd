@@ -156,8 +156,12 @@ func TestLegacyGMSettings(t *testing.T) {
 		for _, line := range []string{
 			"dropitem 1", "maxnightmare 7", "partydif 5", "statsapphire 10", "statsapphire 99",
 			"guildday 3", "guildhour 18", "guildhour 30", "generate 1", "gift " + e.Name + " 413 61 5",
+			"set potiondelay 500", "set potiondelay -1",
 		} {
 			d.runLegacyGM(w, s, line)
+		}
+		if d.potionDelay != 500 {
+			t.Errorf("potiondelay = %d, want 500", d.potionDelay)
 		}
 		if !d.cfg.DropItem || d.cfg.MaxNightmare != 7 || d.partyDif != 5 || d.statSapphire != 10 {
 			t.Errorf("settings: drop %v nightmare %d partydif %d sapphire %d", d.cfg.DropItem, d.cfg.MaxNightmare, d.partyDif, d.statSapphire)

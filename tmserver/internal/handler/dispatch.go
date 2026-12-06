@@ -231,6 +231,8 @@ type Dispatcher struct {
 	// Legacy gameconfig globals a GM changes at runtime (imple.cpp); loop-owned.
 	partyDif     int
 	statSapphire int
+	// potionDelay is the minimum ms between potion uses; +set potiondelay.
+	potionDelay int64
 	// eventDelete is +set evdelete: logins drop the event items.
 	eventDelete bool
 	// itemGrids maps item index → EF_GRID, its inventory shape.
@@ -345,6 +347,7 @@ func New(cfg Config) *Dispatcher {
 		coliseum:         coliseumState{state: coliseumIdle},
 		partyDif:         defaultPartyDif,
 		statSapphire:     defaultStatSapphire,
+		potionDelay:      defaultPotionDelay,
 		guildWarDay:      defaultGuildWarDay,
 		guildWarHour:     defaultGuildWarHour,
 		log:              cfg.Log,

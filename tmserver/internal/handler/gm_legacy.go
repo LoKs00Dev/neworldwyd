@@ -366,6 +366,13 @@ func (d *Dispatcher) legacyGMSet(w *world.World, s *world.Session, e *world.Enti
 		d.log.Info("gm double exp", "conn", s.Conn, "on", v != 0)
 		d.sendClientMessage(w, s, "SET DOUBLEMODE")
 		return true
+	case "potiondelay": // +set potiondelay <ms> (imple.cpp:628)
+		if len(f) > 2 && v >= 0 {
+			d.potionDelay = int64(v)
+			d.log.Info("gm potion delay", "account", s.AccountName, "ms", v)
+			d.sendClientMessage(w, s, "SET POTIONDELAY")
+		}
+		return true
 	case "champ", "chall": // +set champ|chall <zone> <guild> (imple.cpp:1052-1081)
 		if v < 0 || v >= len(d.guildZones) {
 			return true

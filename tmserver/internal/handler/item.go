@@ -474,10 +474,9 @@ func fairyFlashTarget(index int16) (int16, bool) {
 	}
 }
 
-// potionDelay is the minimum ms between potion uses (_MSG_UseItem.cpp:105-115).
-// The original defaults to 100 and exposes it to the runtime config (Server.cpp:647,
-// :1463); we take the default — a config knob can follow if it's ever tuned.
-const potionDelay = 100
+// defaultPotionDelay is the minimum ms between potion uses (_MSG_UseItem.cpp:105-115,
+// Server.cpp:647). A GM changes it at runtime with +set potiondelay.
+const defaultPotionDelay = 100
 
 // useItem handles _MSG_UseItem (0x0373), handlers/_MSG_UseItem.md. The action is
 // classified by the source item's EF_VOLATILE value (BASE_GetItemAbility, captura §B):
@@ -1149,7 +1148,7 @@ func (d *Dispatcher) useHealPotion(w *world.World, s *world.Session, e *world.En
 	// SERVER clock — the original reads GetTickCount(), and a client-supplied tick
 	// would be spoofable. int64 math avoids uint32 underflow at tick 0.
 	now := w.Now()
-	if s.PotionTick != 0 && int64(now)-int64(s.PotionTick) < potionDelay {
+	if s.PotionTick != 0 && int64(now)-int64(s.PotionTick) < d.potionDelay {
 		w.Send(s, protocol.MsgSendItem, protocol.EncodeSendItemBody(protocol.ItemPlaceCarry, src, itemToSel(e.Carry[src])))
 		return
 	}
