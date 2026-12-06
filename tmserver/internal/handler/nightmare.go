@@ -9,6 +9,11 @@ import (
 )
 
 var nightmareGenerators = [3][2]int{{2368, 2375}, {2377, 2384}, {2385, 2394}}
+
+// nightmareGuards are the NPCGener blocks of the NPCs the party has to protect
+// (one per map, max 1 each): they live from the opening of a cycle to its end.
+// The boot-time map clear used to delete them for good.
+var nightmareGuards = [3][2]int{{270, 274}, {285, 291}, {302, 309}}
 var nightmareOrigins = [3][2]int16{{19, 15}, {16, 16}, {19, 13}}
 var nightmareDestinations = [3][2]int16{{1304, 335}, {1083, 308}, {1204, 152}}
 var nightmareArcaneParty = [world.MaxParty][2]int16{
@@ -44,6 +49,11 @@ func (d *Dispatcher) tickNightmare(w *world.World) {
 			// A restart cannot reconstruct a partially admitted round. Only the
 			// next opening crossed by this process becomes available.
 			*cycle = world.NightmareCycle{OpeningUnix: opening.Unix(), Available: st.Initialized || now.Equal(opening)}
+			if cycle.Available {
+				for idx := nightmareGuards[kind][0]; idx <= nightmareGuards[kind][1]; idx++ {
+					d.revealSpawned(w, w.GenerateMob(idx))
+				}
+			}
 		}
 		elapsed := now.Unix() - cycle.OpeningUnix
 		if elapsed >= 19*60 && !cycle.Finished {
@@ -77,6 +87,9 @@ func (d *Dispatcher) tickNightmare(w *world.World) {
 }
 
 func (d *Dispatcher) clearNightmare(w *world.World, kind int) {
+	for idx := nightmareGuards[kind][0]; idx <= nightmareGuards[kind][1]; idx++ {
+		w.ClearGenerator(idx)
+	}
 	for idx := nightmareGenerators[kind][0]; idx <= nightmareGenerators[kind][1]; idx++ {
 		w.ClearGenerator(idx)
 	}
