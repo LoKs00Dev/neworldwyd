@@ -936,6 +936,9 @@ func (d *Dispatcher) createVine(w *world.World, body *protocol.MsgAttackBody) bo
 	// wall cast inside a city must still be breakable.
 	mob.SegListX[4], mob.SegListY[4], mob.SegProgress, mob.WaitTicks = x, y, 4, 40
 	mob.NoRespawn, mob.NonCombatNPC = true, false
+	// Deliberate divergence (user request, 06/12): the legacy pays the template's
+	// EXP for a wall any player can cast, which is farmable.
+	mob.Exp = 0
 	payload := protocol.EncodeCreateMobBody(d.createMobFrom(mob, 2))
 	w.ForEachInView(id, func(vs *world.Session, _ *world.Entity) {
 		if w.MarkSeen(vs, id) {
