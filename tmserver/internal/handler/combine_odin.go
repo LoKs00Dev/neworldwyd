@@ -202,7 +202,7 @@ func (d *Dispatcher) combin12Notice(player, verb string, item, level int) string
 	if level >= 0 {
 		text += fmt.Sprintf(" +%d", level)
 	}
-	return text + strings.TrimLeft(msgCombin12Succ, "\xa0")
+	return text + strings.TrimPrefix(msgCombin12Succ, "\xa0")
 }
 
 // odinPlus12 is id 2, the "+11→+15" refine tier. Per the issue #138 plan

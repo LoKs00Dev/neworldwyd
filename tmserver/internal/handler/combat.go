@@ -202,7 +202,7 @@ func (d *Dispatcher) attack(w *world.World, s *world.Session, h protocol.Header,
 		// Nightmare NPCs to protect are fightable by mobs only: a player's hit or
 		// skill never hurts them, except that the Muro de Espinhos cast may name one
 		// as its target (it spawns the wall and deals 0).
-		if !world.IsPlayer(tid) && target.MobsOnly && !(cast.isSkill && skillnum == 98) {
+		if !world.IsPlayer(tid) && target.MobsOnly && (!cast.isSkill || skillnum != 98) {
 			writeDamage(payload, i, 0)
 			continue
 		}

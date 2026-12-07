@@ -2,10 +2,10 @@ package handler
 
 import (
 	"encoding/binary"
-	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/protocol"
 	"testing"
 	"time"
 
+	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/protocol"
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/world"
 )
 
