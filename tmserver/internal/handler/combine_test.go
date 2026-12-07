@@ -121,10 +121,11 @@ func TestCombineSuccess(t *testing.T) {
 		t.Errorf("parm = %d, want success(1)", parmOf(t, p))
 	}
 	// Both inputs are cleared before the roll, each with its own SendItem.
-	if len(preceding) != 2 {
-		t.Fatalf("got %d SendItem updates before CombineComplete, want 2", len(preceding))
+	// The "obteve sucesso na combinação" panel (_MSG_CombineItem.cpp:107) follows them.
+	if len(preceding) != 3 {
+		t.Fatalf("got %d frames before CombineComplete, want 2 SendItem + the success panel", len(preceding))
 	}
-	for i, body := range preceding {
+	for i, body := range preceding[:2] {
 		if idx := wantSendItem(t, body, i); idx != 0 {
 			t.Errorf("consumed slot %d still holds item %d, want empty", i, idx)
 		}
@@ -152,10 +153,11 @@ func TestCombineConsumesOnFail(t *testing.T) {
 		t.Errorf("parm = %d, want failed(2)", parmOf(t, p))
 	}
 	// The inputs were consumed before the roll ⇒ SendItem updates were sent.
-	if len(preceding) != 2 {
-		t.Errorf("got %d SendItem updates before failure, want the 2 consumed inputs", len(preceding))
+	// The failure panel text (_NN_CombineFailed) follows the 2 SendItems.
+	if len(preceding) != 3 {
+		t.Fatalf("got %d frames before failure, want 2 consumed inputs + the failure panel", len(preceding))
 	}
-	for i, body := range preceding {
+	for i, body := range preceding[:2] {
 		wantSendItem(t, body, i)
 	}
 }
@@ -168,9 +170,10 @@ func TestCombineInvalidRecipe(t *testing.T) {
 
 	combineFrame(t, c)
 	// Invalid recipe ⇒ CombineComplete(0) is the FIRST frame (inputs NOT consumed).
-	ty, p, ok := readMaybe(t, c)
-	if !ok || ty != protocol.MsgCombineComplete {
-		t.Fatalf("got %#x ok=%v, want CombineComplete with no prior SendItem", ty, ok)
+	// Only the _NN_Wrong_Combination panel may precede the signal.
+	p, preceding := readUntil(t, c, protocol.MsgCombineComplete)
+	if len(preceding) != 1 {
+		t.Fatalf("got %d frames before CombineComplete, want only the wrong-combination panel", len(preceding))
 	}
 	if parmOf(t, p) != combineInvalid {
 		t.Errorf("parm = %d, want invalid(0)", parmOf(t, p))

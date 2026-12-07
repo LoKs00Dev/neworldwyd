@@ -1,6 +1,9 @@
 package handler
 
 import (
+	"fmt"
+	"strings"
+
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/combine"
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/protocol"
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/refine"
@@ -166,6 +169,8 @@ func (d *Dispatcher) odinComposicao(w *world.World, s *world.Session, e *world.E
 	if roll > rate {
 		e.Carry[baseSlot] = base
 		sendCarrySlot(w, s, e, baseSlot)
+		// "Falha ao combinar.  rand/chance" (_MSG_CombineItemOdin.cpp:196, 255).
+		d.sendClientMessage(w, s, fmt.Sprintf("Falha ao combinar.  %d/%d", roll, rate))
 		sendCombineComplete(w, s, combineFailed)
 		return
 	}
@@ -175,8 +180,29 @@ func (d *Dispatcher) odinComposicao(w *world.World, s *world.Session, e *world.E
 	}
 	refine.Set(&result, 0, 0)
 	e.Carry[baseSlot] = result
-	sendCarrySlot(w, s, e, baseSlot)
+	// Legacy order (:148-157): notice, signal, then the item.
+	d.noticeAll(w, d.combin12Notice(e.Name, "obteve sucesso na composi\xe7\xe3o de", int(result.Index), -1))
 	sendCombineComplete(w, s, combineSuccess)
+	sendCarrySlot(w, s, e, baseSlot)
+	if id == combine.OdinItemCelestial { // combine 1 (armas) also panels the roll (:250)
+		d.sendClientMessage(w, s, fmt.Sprintf("Sucesso ao combinar.  %d/%d", roll, rate))
+	}
+}
+
+// msgCombin12Succ is _SS_Combin_12Succ (Language.txt 462): the table holds only
+// a no-break space and "!!!", and the legacy broadcasts it as is.
+const msgCombin12Succ = "\xa0!!!"
+
+// combin12Notice builds the global notice of an Odin success. The legacy string
+// (msgCombin12Succ) carries only "!!!", which tells the server nothing, so the
+// notice names the player and the item (and the new refine level when level >= 0)
+// and keeps the legacy "!!!" ending, by request.
+func (d *Dispatcher) combin12Notice(player, verb string, item, level int) string {
+	text := player + " " + verb + " " + d.itemNames[item]
+	if level >= 0 {
+		text += fmt.Sprintf(" +%d", level)
+	}
+	return text + strings.TrimLeft(msgCombin12Succ, "\xa0")
 }
 
 // odinPlus12 is id 2, the "+11→+15" refine tier. Per the issue #138 plan
@@ -195,8 +221,10 @@ func (d *Dispatcher) odinPlus12(w *world.World, s *world.Session, e *world.Entit
 	result := items[2]
 	refine.Set(&result, newLevel, refine.Gem(items[2]))
 	e.Carry[targetSlot] = result
-	sendCarrySlot(w, s, e, targetSlot)
+	// Legacy order (_MSG_CombineItemOdin.cpp:350-364): signal, item, then the notice.
 	sendCombineComplete(w, s, combineSuccess)
+	sendCarrySlot(w, s, e, targetSlot)
+	d.noticeAll(w, d.combin12Notice(e.Name, "refinou", int(result.Index), newLevel))
 	d.log.Info("odin +12+ refine", "conn", s.Conn, "from", level, "to", newLevel, "rate", rate, "protect", protect)
 }
 
@@ -208,11 +236,12 @@ func (d *Dispatcher) odinPlus12(w *world.World, s *world.Session, e *world.Entit
 // of these recipes restores anything (_MSG_CombineItemOdin.cpp:517-650).
 func (d *Dispatcher) odinFreshResult(w *world.World, s *world.Session, e *world.Entity, slot int, result int16, roll, id int) {
 	if roll > odinRate[id] {
-		sendCombineComplete(w, s, combineFailed)
+		d.combineFail(w, s, "") // _MSG_CombineItemOdin.cpp:519,548,580,612,644
 		return
 	}
 	e.Carry[slot] = world.Item{Index: result}
 	sendCarrySlot(w, s, e, slot)
+	d.sendClientMessage(w, s, msgProcessingComplete) // :504,534,565,597,629
 	sendCombineComplete(w, s, combineSuccess)
 }
 
@@ -222,7 +251,7 @@ func (d *Dispatcher) odinFreshResult(w *world.World, s *world.Session, e *world.
 // CelLv40==0 and ClassMaster==Celestial.
 func (d *Dispatcher) odinDestraveLv40(w *world.World, s *world.Session, e *world.Entity, roll int) {
 	if roll > odinRate[combine.OdinDestraveLv40] {
-		sendCombineComplete(w, s, combineFailed)
+		d.combineFail(w, s, "") // _MSG_CombineItemOdin.cpp:716 (general failure branch)
 		return
 	}
 	d.destravarCelestialFor(w, s, e, false) // sends its own MsgCombineComplete + persists
@@ -235,15 +264,18 @@ func (d *Dispatcher) odinDestraveLv40(w *world.World, s *world.Session, e *world
 // computed level, the cape's current refine level.
 func (d *Dispatcher) odinCapaCelestial(w *world.World, s *world.Session, e *world.Entity, roll, level int) {
 	if roll > odinRate[combine.OdinCapaCelestial] {
-		sendCombineComplete(w, s, combineFailed)
+		d.combineFail(w, s, "") // _MSG_CombineItemOdin.cpp:705
 		return
 	}
 	cape := &e.Equip[reinoCapeSlot]
 	if !refine.Bootstrap(cape) {
+		// _NN_Cant_Refine_More (:667); the legacy returns here without a signal.
+		d.sendClientMessage(w, s, "Este item n\xe3o pode ser mais refinado.")
 		sendCombineComplete(w, s, combineFailed)
 		return
 	}
 	refine.Set(cape, level+1, 0)
+	d.sendClientMessage(w, s, msgProcessingComplete) // :690
 	w.Send(s, protocol.MsgSendItem, protocol.EncodeSendItemBody(protocol.ItemPlaceEquip, reinoCapeSlot, itemToSel(*cape)))
 	sendCombineComplete(w, s, combineSuccess)
 }

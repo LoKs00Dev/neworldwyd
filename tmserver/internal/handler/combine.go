@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"fmt"
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/combine"
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/protocol"
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/refine"
@@ -119,8 +120,8 @@ func (d *Dispatcher) combineItem(w *world.World, s *world.Session, h protocol.He
 		rate = fam.Rate(items)
 	}
 	if rate == 0 {
-		// _NN_Wrong_Combination — inputs are NOT consumed.
-		sendCombineComplete(w, s, combineInvalid)
+		// _NN_Wrong_Combination — inputs are NOT consumed (_MSG_CombineItem.cpp:50).
+		d.combineWrong(w, s)
 		return
 	}
 
@@ -131,13 +132,24 @@ func (d *Dispatcher) combineItem(w *world.World, s *world.Session, h protocol.He
 		sendCarrySlot(w, s, e, sl)
 	}
 
-	if _, success := combine.Roll(w.Rand(), rate); !success {
-		sendCombineComplete(w, s, combineFailed)
+	roll, success := combine.Roll(w.Rand(), rate)
+	if !success {
+		d.combineFail(w, s, fmt.Sprintf("(%d/%d)", roll, rate)) // _MSG_CombineItem.cpp:136
 		return
 	}
 
 	ipos := slotByPos[active[0]]
 	e.Carry[ipos] = fam.Apply(items)
+	if h.Type == protocol.MsgCombineItem {
+		// _SS_CombineSucceed "%s obteve sucesso na combinação %s." + "(rand/combine)"
+		// (_MSG_CombineItem.cpp:104-107); the name is g_pItemList[extra], the result
+		// index minus the jewel offset.
+		extra := int(e.Carry[ipos].Index)
+		if joia := int(items[1].Index) - jewelBase; joia >= 0 && joia <= 3 {
+			extra -= joia
+		}
+		d.sendClientMessage(w, s, fmt.Sprintf("%s obteve sucesso na combina\xe7\xe3o %s.(%d/%d)", e.Name, d.itemNames[extra], roll, rate))
+	}
 	sendCombineComplete(w, s, combineSuccess)
 	sendCarrySlot(w, s, e, ipos)
 }

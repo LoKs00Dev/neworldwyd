@@ -1,6 +1,8 @@
 package handler
 
 import (
+	"fmt"
+
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/combine"
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/level"
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/protocol"
@@ -42,11 +44,13 @@ func (d *Dispatcher) combineItemAilyn(w *world.World, s *world.Session, _ protoc
 		return
 	}
 	if e.Coin < ailynCost {
+		d.sendClientMessage(w, s, fmt.Sprintf("Voc\xea precisa de %d Gold.", ailynCost)) // _MSG_CombineItemAilyn.cpp:48 (_DN_D_Cost)
 		sendCombineComplete(w, s, combineInvalid)
 		return
 	}
 	rate := combine.MatchAilyn(d.combineCatalog, it[:], d.compRate.ChanceBase("Ailyn"))
 	if rate == 0 {
+		d.sendClientMessage(w, s, "H\xe1 algo de errado na combina\xe7\xe3o.") // :59 (_NN_Wrong_Combination)
 		sendCombineComplete(w, s, combineInvalid)
 		return
 	}
@@ -54,6 +58,7 @@ func (d *Dispatcher) combineItemAilyn(w *world.World, s *world.Session, _ protoc
 	e.Coin -= ailynCost
 	d.sendEtc(w, s, e)
 	if _, success := combine.Roll(w.Rand(), rate); !success {
+		d.sendClientMessage(w, s, "Combina\xe7\xe3o de item falhou.") // :145 (_NN_CombineFailed)
 		sendCombineComplete(w, s, combineFailed)
 		return
 	}
@@ -66,6 +71,7 @@ func (d *Dispatcher) combineItemAilyn(w *world.World, s *world.Session, _ protoc
 	e.Carry[sl[0]] = result
 	e.Carry[sl[1]] = world.Item{}
 	sendCarrySlot(w, s, e, sl[1])
+	d.sendClientMessage(w, s, msgProcessingComplete) // :128
 	sendCombineComplete(w, s, combineSuccess)
 	sendCarrySlot(w, s, e, sl[0])
 }
@@ -76,19 +82,19 @@ func (d *Dispatcher) combineItemTiny(w *world.World, s *world.Session, _ protoco
 		return
 	}
 	if e.Coin < tinyCost {
-		sendCombineComplete(w, s, combineInvalid)
+		d.combineWrong(w, s) // _MSG_CombineItemTiny.cpp:57
 		return
 	}
 	rate := combine.MatchTiny(d.combineCatalog, it[:], d.compRate.ChanceBase("Tiny"))
 	if rate == 0 {
-		sendCombineComplete(w, s, combineInvalid)
+		d.combineWrong(w, s) // :48
 		return
 	}
 	consumePositions(w, s, e, sl, active, func(i int) bool { return i < 2 })
 	if _, success := combine.Roll(w.Rand(), rate); !success {
 		e.Carry[sl[0]] = world.Item{}
 		sendCarrySlot(w, s, e, sl[0])
-		sendCombineComplete(w, s, combineFailed)
+		d.combineFail(w, s, "") // :135
 		return
 	}
 	result := it[0]
@@ -99,6 +105,7 @@ func (d *Dispatcher) combineItemTiny(w *world.World, s *world.Session, _ protoco
 	e.Coin -= tinyCost
 	d.sendEtc(w, s, e)
 	sendCarrySlot(w, s, e, sl[1])
+	d.sendClientMessage(w, s, msgProcessingComplete) // :116
 	sendCombineComplete(w, s, combineSuccess)
 	sendCarrySlot(w, s, e, sl[0])
 }
@@ -110,12 +117,12 @@ func (d *Dispatcher) combineItemAgatha(w *world.World, s *world.Session, _ proto
 	}
 	rate := combine.MatchAgatha(d.combineCatalog, it[:], d.compRate.ChanceBase("Agatha"))
 	if rate == 0 {
-		sendCombineComplete(w, s, combineInvalid)
+		d.combineWrong(w, s) // _MSG_CombineItemAgatha.cpp:50
 		return
 	}
 	consumePositions(w, s, e, sl, active, func(i int) bool { return i == 1 })
 	if _, success := combine.Roll(w.Rand(), rate); !success {
-		sendCombineComplete(w, s, combineFailed)
+		d.combineFail(w, s, "") // :123
 		return
 	}
 	result := it[0]
@@ -124,6 +131,7 @@ func (d *Dispatcher) combineItemAgatha(w *world.World, s *world.Session, _ proto
 	e.Carry[sl[0]] = result
 	e.Carry[sl[1]] = world.Item{}
 	sendCarrySlot(w, s, e, sl[1])
+	d.sendClientMessage(w, s, msgProcessingComplete) // :105
 	sendCombineComplete(w, s, combineSuccess)
 	sendCarrySlot(w, s, e, sl[0])
 }
@@ -134,18 +142,19 @@ func (d *Dispatcher) combineItemShany(w *world.World, s *world.Session, _ protoc
 		return
 	}
 	if e.ClassMaster == classMasterMortal || (e.ClassMaster == classMasterArch && e.Level < 355) || !combine.MatchShany(it[:]) {
-		sendCombineComplete(w, s, combineInvalid)
+		d.combineWrong(w, s) // _MSG_CombineItemShany.cpp:48,56
 		return
 	}
 	consumePositions(w, s, e, sl, active, nil)
 	if _, success := combine.Roll(w.Rand(), d.compRate.ChanceBase("Shany")); !success {
-		sendCombineComplete(w, s, combineFailed)
+		d.combineFail(w, s, "") // :109
 		return
 	}
 	if !d.putMobDrop(w, e, world.Item{Index: 633}) {
-		sendCombineComplete(w, s, combineFailed)
+		d.combineFail(w, s, "")
 		return
 	}
+	d.sendClientMessage(w, s, msgProcessingComplete) // :99
 	sendCombineComplete(w, s, combineSuccess)
 }
 
@@ -166,11 +175,12 @@ func (d *Dispatcher) combineItemAlquimia(w *world.World, s *world.Session, _ pro
 	consumePositions(w, s, e, sl, active, nil)
 	rate := (effectiveSpecial(e, 2) + 1) / 6
 	if _, success := combine.Roll(w.Rand(), rate); !success {
-		sendCombineComplete(w, s, combineFailed)
+		d.combineFail(w, s, "") // _MSG_CombineItemAlquimia.cpp:109
 		return
 	}
 	e.Carry[sl[0]] = world.Item{Index: int16(3200 + id)}
 	sendCarrySlot(w, s, e, sl[0])
+	d.sendClientMessage(w, s, msgProcessingComplete) // :97
 	sendCombineComplete(w, s, combineSuccess)
 }
 
@@ -252,15 +262,15 @@ func (d *Dispatcher) combineItemEhre(w *world.World, s *world.Session, _ protoco
 	}
 	id := combine.MatchEhre(it[:])
 	if id == 0 {
-		sendCombineComplete(w, s, combineInvalid)
+		d.combineWrong(w, s) // _MSG_CombineItemEhre.cpp:50
 		return
 	}
 	if id == 5 && (e.Exp < 5_000_000 || e.ClassMaster == classMasterMortal || e.ClassMaster == classMasterArch || e.Level < 39) {
-		sendCombineComplete(w, s, combineInvalid)
+		d.combineWrong(w, s) // :57
 		return
 	}
 	if (id == 6 || id == 7) && e.Coin < 1_000_000 {
-		sendCombineComplete(w, s, combineInvalid)
+		d.combineWrong(w, s) // :64
 		return
 	}
 	if id == 3 || id == 4 {
@@ -268,7 +278,7 @@ func (d *Dispatcher) combineItemEhre(w *world.World, s *world.Session, _ protoco
 		mp := d.itemAbility(it[2], efMpAdd2)
 		crit := d.itemAbility(it[2], efCritical2)
 		if hp >= 20 || mp >= 20 || crit >= 100 || (hp >= 10 && mp >= 10) || (hp >= 10 && crit >= 50) || (mp >= 10 && crit >= 50) {
-			sendCombineComplete(w, s, combineInvalid)
+			d.combineWrong(w, s) // :78
 			return
 		}
 	}
@@ -304,12 +314,12 @@ func (d *Dispatcher) combineItemEhre(w *world.World, s *world.Session, _ protoco
 		d.sendEtc(w, s, e)
 		d.sendScore(w, s, e)
 	}
-	if _, success := combine.Roll(w.Rand(), rate); !success {
+	if roll, success := combine.Roll(w.Rand(), rate); !success {
 		if id == 5 {
 			e.Carry[sl[2]] = it[2]
 			sendCarrySlot(w, s, e, sl[2])
 		}
-		sendCombineComplete(w, s, combineFailed)
+		d.combineFail(w, s, fmt.Sprintf("(%d/%d)", roll, rate)) // :388
 		return
 	}
 	if id == 8 {
@@ -408,4 +418,22 @@ func ehreSoul(a, b, c int16) uint8 {
 		return 4
 	}
 	return 0
+}
+
+const (
+	msgWrongCombination = "H\xe1 algo de errado na combina\xe7\xe3o." // _NN_Wrong_Combination (271)
+	msgCombineFailed    = "Combina\xe7\xe3o de item falhou."          // _NN_CombineFailed (269)
+)
+
+// combineWrong mirrors the legacy refusal: the panel text, then the 0 signal.
+func (d *Dispatcher) combineWrong(w *world.World, s *world.Session) {
+	d.sendClientMessage(w, s, msgWrongCombination)
+	sendCombineComplete(w, s, combineInvalid)
+}
+
+// combineFail mirrors the legacy failure: the panel text (plus an optional
+// "(roll/rate)" suffix, _MSG_CombineItemEhre.cpp:388) and the 2 signal.
+func (d *Dispatcher) combineFail(w *world.World, s *world.Session, suffix string) {
+	d.sendClientMessage(w, s, msgCombineFailed+suffix)
+	sendCombineComplete(w, s, combineFailed)
 }
