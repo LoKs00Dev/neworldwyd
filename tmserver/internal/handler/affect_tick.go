@@ -313,7 +313,7 @@ func (d *Dispatcher) validThunderTarget(w *world.World, caster, target *world.En
 		!target.PKMode && !pkGuilty(target) || target.Merchant&1 != 0) {
 		return false
 	}
-	if target.NonCombatNPC || target.Rsv&world.RsvHide != 0 || target.Clan == 4 || target.Clan == 6 {
+	if target.NonCombatNPC || target.MobsOnly || target.Rsv&world.RsvHide != 0 || target.Clan == 4 || target.Clan == 6 {
 		return false
 	}
 	if sameKingdom(caster.Clan, target.Clan) {

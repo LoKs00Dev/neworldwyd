@@ -66,6 +66,13 @@ func (d *Dispatcher) Tick(w *world.World) {
 		d.playersY = append(d.playersY, e.Y)
 	})
 
+	d.guardIDs = d.guardIDs[:0]
+	w.ForEachMob(func(id int, e *world.Entity) {
+		if e.MobsOnly && e.HP > 0 {
+			d.guardIDs = append(d.guardIDs, id)
+		}
+	})
+
 	w.ForEachMob(func(id int, e *world.Entity) {
 		if !runsMobAI(e) || e.HP <= 0 {
 			return // town/service NPCs don't fight; dead mobs do nothing
@@ -91,10 +98,17 @@ func (d *Dispatcher) Tick(w *world.World) {
 			// the group drag (setGroupBattle).
 			if e.Leader == 0 && d.playerNear(e.X, e.Y, wakeRadius) &&
 				chebyshev(e.X, e.Y, e.SegmentX, e.SegmentY) <= leashRadius {
-				if p := w.FindEnemyFromView(e.X, e.Y, e.Clan); p != 0 &&
+				find := w.FindEnemyFromView
+				if e.MobsOnly {
+					find = w.FindMobEnemyFromView
+				}
+				if p := find(e.X, e.Y, e.Clan); p != 0 &&
 					(!world.IsPlayer(p) || !inSafeCity(w, p)) {
 					setGroupBattle(w, id, e, w.Entity(p))
 				}
+			}
+			if e.Target == 0 {
+				d.nightmareWaveHuntsGuard(w, id, e)
 			}
 			if e.Target == 0 {
 				d.mobRoam(w, id, e)
@@ -217,9 +231,43 @@ func runsMobAI(e *world.Entity) bool {
 	return !e.NonCombatNPC || e.Clan == 7 || e.Clan == 8
 }
 
+const (
+	nightmareHuntRadius  = 16 // tiles within which a wave monster goes for the NPCs
+	nightmareGuardHitMin = 50 // a wave monster's hit takes 50..500 HP from an NPC
+	nightmareGuardHitMax = 500
+)
+
+// nightmareWaveHuntsGuard sends a Nightmare wave monster that has no target after
+// the closest living NPC to protect, so the NPCs actually get worn down.
+func (d *Dispatcher) nightmareWaveHuntsGuard(w *world.World, id int, e *world.Entity) {
+	if world.NightmareGenerator(int(e.GenIndex)) < 0 {
+		return
+	}
+	best, bestDist := 0, nightmareHuntRadius+1
+	for _, gid := range d.guardIDs {
+		if g := w.Entity(gid); g != nil && g.HP > 0 {
+			if dist := chebyshev(e.X, e.Y, g.X, g.Y); dist < bestDist {
+				best, bestDist = gid, dist
+			}
+		}
+	}
+	if best != 0 {
+		setGroupBattle(w, id, e, w.Entity(best))
+	}
+}
+
+// isVine reports the Muro de Espinhos wall (createVine): a generator-less route-3
+// mob. It is a plain obstacle that enemies may hit but that never fights back.
+func isVine(e *world.Entity) bool {
+	return e.RouteType == 3 && e.GenIndex < 0 && e.Summoner == 0
+}
+
 func setBattle(w *world.World, id int, e, target *world.Entity) {
 	if e == nil || target == nil || id <= 0 || target.ID <= 0 || id >= world.MaxMob || target.ID >= world.MaxMob || id == target.ID {
 		return
+	}
+	if isVine(e) {
+		return // the wall never retaliates (user request, 06/12)
 	}
 	targetInWorld := w.Entity(target.ID) != nil
 	if e.Mode == world.MobEmpty || (targetInWorld && target.Mode == world.MobEmpty) {
@@ -667,10 +715,15 @@ func validTarget(w *world.World, e, target *world.Entity) bool {
 		if target.Summoner != 0 {
 			return true // regular mobs can retaliate against pets
 		}
+		if target.MobsOnly {
+			// Nightmare waves exist to wear the NPCs down (user request, 06/12); the
+			// clan matrix is bypassed and the leash is the distance to the NPC.
+			return world.NightmareGenerator(int(e.GenIndex)) >= 0 && chebyshev(e.X, e.Y, target.X, target.Y) <= nightmareHuntRadius
+		}
 		return world.ClanHostile(e.Clan, target.Clan)
 	}
-	if e.Summoner != 0 {
-		return false // pets never attack players (clan 4 is friendly, clan.go)
+	if e.Summoner != 0 || e.MobsOnly {
+		return false // pets and Nightmare guards never attack players (clan 4 is friendly, clan.go)
 	}
 	if sameKingdom(e.Clan, target.Clan) {
 		return false
@@ -714,6 +767,10 @@ func (d *Dispatcher) mobAttack(w *world.World, id int, e, target *world.Entity) 
 	dmg := combat.Damage(w.Rand(), int(e.Damage)+int(d.weaponDamage(e)), int(target.AC), 0)
 	if resist >= 0 && resist <= 3 {
 		dmg = (200 - int(effectiveResist(target, resist))) * dmg / 100 // GetFunc.cpp:1637
+	}
+	if target.MobsOnly && !e.MobsOnly {
+		// Wave monsters wear the NPCs down with a flat random hit (user request, 06/12).
+		dmg = nightmareGuardHitMin + w.Rand().Intn(nightmareGuardHitMax-nightmareGuardHitMin+1)
 	}
 	if world.IsPlayer(target.ID) {
 		if target.ReflectDamage > 0 {

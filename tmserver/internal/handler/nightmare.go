@@ -51,9 +51,24 @@ func (d *Dispatcher) tickNightmare(w *world.World) {
 			*cycle = world.NightmareCycle{OpeningUnix: opening.Unix(), Available: st.Initialized || now.Equal(opening)}
 			if cycle.Available {
 				for idx := nightmareGuards[kind][0]; idx <= nightmareGuards[kind][1]; idx++ {
-					d.revealSpawned(w, w.GenerateMob(idx))
+					ids := w.GenerateMob(idx)
+					d.nightmareGuardTotal[kind] += len(ids)
+					// Martin carries an NPC type, so it would be a town NPC: no AI
+					// and untargetable. The legacy loop has no such gate; it must
+					// walk and fight like the Kefra boss.
+					for _, id := range ids {
+						if m := w.Entity(id); m != nil {
+							m.NonCombatNPC, m.MobsOnly = false, true
+						}
+					}
+					d.revealSpawned(w, ids)
 				}
 			}
+		}
+		// The client hides the counter 6 s after the last refresh, so it is re-sent
+		// every 3 ticks (1 s each) while the round runs.
+		if cycle.Available && d.nightmareGuardTotal[kind] > 0 && d.tickCount%3 == 0 {
+			d.broadcastNightmareCount(w, kind)
 		}
 		elapsed := now.Unix() - cycle.OpeningUnix
 		if elapsed >= 19*60 && !cycle.Finished {
@@ -68,6 +83,7 @@ func (d *Dispatcher) tickNightmare(w *world.World) {
 				if world.NightmareMap(e.X, e.Y) == kind {
 					participants++
 					sendNightmareTime(w, s, int32(19*60-elapsed))
+					d.sendNightmareCount(w, s, kind)
 				}
 			})
 			if participants > 0 {
@@ -86,7 +102,43 @@ func (d *Dispatcher) tickNightmare(w *world.World) {
 	w.SetNightmareState(st)
 }
 
+// nightmareGuardCount returns the living guards of a map and how many opened the
+// round; the client shows it as "alive / total" and the EXP shrinks with it.
+func (d *Dispatcher) nightmareGuardCount(w *world.World, kind int) (alive, total int) {
+	w.ForEachMob(func(_ int, e *world.Entity) {
+		if e.HP > 0 && e.MobsOnly && int(e.GenIndex) >= nightmareGuards[kind][0] && int(e.GenIndex) <= nightmareGuards[kind][1] {
+			alive++
+		}
+	})
+	return alive, d.nightmareGuardTotal[kind]
+}
+
+func (d *Dispatcher) sendNightmareCount(w *world.World, s *world.Session, kind int) {
+	alive, total := d.nightmareGuardCount(w, kind)
+	if total > 0 {
+		// The client hides this text 6 s after the last MsgMobLeft (TMFieldScene
+		// FrameMove, m_dwRemainTime) and only that packet refreshes the clock, so it
+		// goes first; MsgRemainPair then replaces its text with "alive / total".
+		w.SendTo(s, protocol.Header{Type: protocol.MsgMobLeft, ID: protocol.IDScene}, protocol.EncodeStandardParm(int32(alive)))
+		w.SendTo(s, protocol.Header{Type: protocol.MsgRemainPair, ID: protocol.IDScene}, protocol.EncodeStandardParm2(int32(alive), int32(total)))
+	}
+}
+
+func (d *Dispatcher) broadcastNightmareCount(w *world.World, kind int) {
+	w.ForEachPlayer(func(s *world.Session, e *world.Entity) {
+		if world.NightmareMap(e.X, e.Y) == kind {
+			d.sendNightmareCount(w, s, kind)
+		}
+	})
+}
+
 func (d *Dispatcher) clearNightmare(w *world.World, kind int) {
+	d.nightmareGuardTotal[kind] = 0
+	w.ForEachPlayer(func(s *world.Session, e *world.Entity) {
+		if world.NightmareMap(e.X, e.Y) == kind {
+			w.SendTo(s, protocol.Header{Type: protocol.MsgRemainStart, ID: protocol.IDScene}, protocol.EncodeStandardParm(0)) // hide the counter
+		}
+	})
 	for idx := nightmareGuards[kind][0]; idx <= nightmareGuards[kind][1]; idx++ {
 		w.ClearGenerator(idx)
 	}
@@ -232,6 +284,7 @@ func (d *Dispatcher) enterNightmare(w *world.World, s *world.Session, e *world.E
 	}
 	d.doTeleport(w, s, x, y)
 	sendNightmareTime(w, s, seconds)
+	d.sendNightmareCount(w, s, kind)
 	return true
 }
 
@@ -248,6 +301,15 @@ func (d *Dispatcher) useNightmareDeed(w *world.World, s *world.Session, e *world
 }
 
 func (d *Dispatcher) nightmareMobKilled(w *world.World, mob *world.Entity) {
+	if mob.MobsOnly {
+		for kind, span := range nightmareGuards {
+			if int(mob.GenIndex) >= span[0] && int(mob.GenIndex) <= span[1] {
+				mob.HP = 0 // not counted as alive while the despawn is pending
+				d.broadcastNightmareCount(w, kind)
+			}
+		}
+		return
+	}
 	kind := world.NightmareGenerator(int(mob.GenIndex))
 	if kind < 0 || mob.Summoner != 0 {
 		return

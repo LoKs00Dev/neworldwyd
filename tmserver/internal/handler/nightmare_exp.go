@@ -32,6 +32,10 @@ func (d *Dispatcher) grantNightmareExp(w *world.World, killer, mob *world.Entity
 			continue
 		}
 		gain := level.NightmareExpReward(kind, mob.Exp, e.Level, mob.Level, e.ClassMaster, bonus, d.expEvents)
+		// Every dead NPC cuts the round's EXP (assumed linear: alive/total).
+		if alive, total := d.nightmareGuardCount(w, kind); total > 0 {
+			gain = gain * int64(alive) / int64(total)
+		}
 		d.applyMobExp(w, s, e, gain)
 	}
 	return true

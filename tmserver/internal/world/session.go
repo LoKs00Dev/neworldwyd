@@ -300,6 +300,7 @@ type Entity struct {
 	NoRespawn    bool  // one-shot spawn (/gm +create)
 	Merchant     uint8 // bit-packed: spawn city in bits 6-7 (lote2-movimento.md ChangeCity)
 	NonCombatNPC bool  // true for town/service NPCs protected from player damage
+	MobsOnly     bool  // fights only mobs, never players (Nightmare guards)
 	Grade        uint8 // NPC sub-type for Merchant==100 quest NPCs (EF_GRADE0 of Equip[0])
 
 	Class       uint8    // character class (0=TK 1=FM 2=BM 3=HT); drives the visual model

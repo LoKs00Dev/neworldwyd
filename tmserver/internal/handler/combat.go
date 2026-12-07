@@ -199,6 +199,13 @@ func (d *Dispatcher) attack(w *world.World, s *world.Session, h protocol.Header,
 			writeDamage(payload, i, 0)
 			continue
 		}
+		// Nightmare NPCs to protect are fightable by mobs only: a player's hit or
+		// skill never hurts them, except that the Muro de Espinhos cast may name one
+		// as its target (it spawns the wall and deals 0).
+		if !world.IsPlayer(tid) && target.MobsOnly && !(cast.isSkill && skillnum == 98) {
+			writeDamage(payload, i, 0)
+			continue
+		}
 		// The legacy isFrag branch treats equal kingdom clans (7/7 or 8/8) as
 		// allied and leaves this target entry before SetBattle can run. Apply the
 		// gate before hit/effect resolution so an aggressive skill cannot leave
@@ -370,7 +377,7 @@ func (d *Dispatcher) attack(w *world.World, s *world.Session, h protocol.Header,
 		if !world.IsPlayer(tid) {
 			if target.HP == 0 {
 				killed = append(killed, target)
-			} else {
+			} else if !target.MobsOnly {
 				setGroupBattle(w, tid, target, e)
 				s.CurrentTarget = tid
 				// The attacker's summons join their owner's fight (the legacy
@@ -604,7 +611,7 @@ func (d *Dispatcher) applyCastAffect(w *world.World, e, target *world.Entity, ti
 		return
 	}
 	if sp.Aggressive != 0 {
-		if !world.IsPlayer(tid) && target.NonCombatNPC {
+		if !world.IsPlayer(tid) && (target.NonCombatNPC || target.MobsOnly) {
 			return
 		}
 		leader := e.Leader
@@ -819,7 +826,7 @@ func (d *Dispatcher) applyDivineFury(w *world.World, caster, target *world.Entit
 	if target == nil {
 		return false
 	}
-	if !world.IsPlayer(tid) && target.NonCombatNPC {
+	if !world.IsPlayer(tid) && (target.NonCombatNPC || target.MobsOnly) {
 		return false
 	}
 	switch target.Equip[0].Index {
@@ -884,7 +891,7 @@ func (d *Dispatcher) applyExterminarMotion(w *world.World, caster, target *world
 	if target.Equip[0].Index == 219 || target.Equip[0].Index == 220 {
 		return false
 	}
-	if !world.IsPlayer(tid) && target.NonCombatNPC {
+	if !world.IsPlayer(tid) && (target.NonCombatNPC || target.MobsOnly) {
 		return false
 	}
 	x, y, ok := d.freeCellNear(w, target.X, target.Y)
@@ -932,9 +939,10 @@ func (d *Dispatcher) createVine(w *world.World, body *protocol.MsgAttackBody) bo
 	}
 	mob.Mode = world.MobPeace
 	// CreateMob type 3 (Server.cpp:3249): the route is already at its last leg, so
-	// the mob waits 40 s on its cell and is deleted. It never respawns, and a
-	// wall cast inside a city must still be breakable.
-	mob.SegListX[4], mob.SegListY[4], mob.SegProgress, mob.WaitTicks = x, y, 4, 40
+	// the mob waits on its cell and is deleted. Deliberate divergence (user request,
+	// 06/12): 30 s instead of the legacy 40 s. It never respawns, and a wall cast
+	// inside a city must still be breakable.
+	mob.SegListX[4], mob.SegListY[4], mob.SegProgress, mob.WaitTicks = x, y, 4, 30
 	mob.NoRespawn, mob.NonCombatNPC = true, false
 	// Deliberate divergence (user request, 06/12): the legacy pays the template's
 	// EXP for a wall any player can cast, which is farmable.

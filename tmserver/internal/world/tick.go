@@ -86,6 +86,16 @@ func (w *World) ForEachPlayer(fn func(s *Session, e *Entity)) {
 //
 // Loop-only.
 func (w *World) FindEnemyFromView(x, y int16, clan uint8) int {
+	return w.findEnemyFromView(x, y, clan, false)
+}
+
+// FindMobEnemyFromView is FindEnemyFromView for mobs that fight only other mobs
+// (Entity.MobsOnly): players are skipped. Loop-only.
+func (w *World) FindMobEnemyFromView(x, y int16, clan uint8) int {
+	return w.findEnemyFromView(x, y, clan, true)
+}
+
+func (w *World) findEnemyFromView(x, y int16, clan uint8, mobsOnly bool) int {
 	startX, startY, sizeX, sizeY := int(x)-4, int(y)-4, 9, 9
 	if clan == 7 || clan == 8 {
 		startX, startY, sizeX, sizeY = int(x)-6, int(y)-6, 16, 16
@@ -103,7 +113,7 @@ func (w *World) FindEnemyFromView(x, y int16, clan uint8) int {
 			if e == nil || e.Mode == MobEmpty || e.HP <= 0 {
 				continue
 			}
-			if int(id) < MaxUser && e.Mode != MobUser {
+			if int(id) < MaxUser && (mobsOnly || e.Mode != MobUser) {
 				continue
 			}
 			if int(id) >= MaxUser && e.NonCombatNPC {

@@ -193,6 +193,8 @@ const (
 	MsgSetHpMp            Type = 0x0181 // 385
 	MsgSendArchEffect     Type = 0x03B4 // 948  S↔C arch-created effect (MSG_STANDARDPARM)
 	MsgStartTime          Type = 0x03A1 // 929  S→C countdown signal (MSG_STANDARDPARM, Basedef.h:2526)
+	MsgRemainStart        Type = 0x03CF // 975  S→C shows the "0 / Parm" counter (0 hides it); required before MsgRemainPair is visible (client OnPacketRunQuest12Start)
+	MsgRemainPair         Type = 0x03D0 // 976  S→C "Parm1 / Parm2" text at the top right (client OnPacketRunQuest12Count); Nightmare NPCs alive
 	MsgEnvEffect          Type = 0x03A2 // 930  S→C area effect box (MSG_EnvEffect, Basedef.h:2529)
 	MsgSoundEffect        Type = 0x03A3 // 931  S↔C play a sound id (MSG_STANDARDPARM, Basedef.h:2542)
 	MsgGuildBoard         Type = 0x03A5 // 933  S↔C open guild board (MSG_STANDARDPARM2, Basedef.h:2544)

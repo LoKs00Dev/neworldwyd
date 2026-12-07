@@ -1,6 +1,8 @@
 package handler
 
 import (
+	"encoding/binary"
+	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/protocol"
 	"testing"
 	"time"
 
@@ -51,4 +53,45 @@ func TestNightmareGuardsLiveForTheCycle(t *testing.T) {
 			t.Error("guards missing in the next cycle")
 		}
 	})
+}
+
+// The client hides the NPC counter 6 s after the last MsgMobLeft, so each send is
+// MsgMobLeft (clock refresh) then MsgRemainPair ("alive / total").
+func TestNightmareGuardCounterWire(t *testing.T) {
+	addr, d, w, _ := startKefraServer(t, perzenDB(0))
+	c := enterWorld(t, addr)
+	defer c.Close()
+	runInLoop(t, w, func() {
+		installNightmareGenerators(w)
+		gens := make([]*world.Generator, 2395)
+		for idx := nightmareGuards[0][0]; idx <= nightmareGuards[0][1]; idx++ {
+			gens[idx] = &world.Generator{LeaderTmpl: kefraBossMob(0), MaxNumMob: 1, MinuteGenerate: -1,
+				SegX: [5]int16{nightmareDestinations[0][0] + int16(idx-nightmareGuards[0][0])}, SegY: [5]int16{nightmareDestinations[0][1]}}
+		}
+		for kind, span := range nightmareGenerators {
+			for idx := span[0]; idx <= span[1]; idx++ {
+				gens[idx] = w.GeneratorAt(idx)
+				_ = kind
+			}
+		}
+		w.RegisterGenerators(gens)
+		now := nightmareTestTime(0, 0)
+		d.now = func() time.Time { return now }
+		d.tickNightmare(w)
+		now = nightmareTestTime(3, 59)
+		d.tickNightmare(w)
+		s, _ := w.SessionByName("Hero")
+		e := w.Entity(s.Conn)
+		e.ClassMaster = 2
+		e.Carry[0] = world.Item{Index: 3390}
+		w.SetEntityPos(s.Conn, 2440, 1950)
+		d.useNightmareScroll(w, s, e, 0, 0)
+	})
+	expect(t, c, protocol.MsgStartTime)
+	if body := expect(t, c, protocol.MsgMobLeft); len(body) != 4 || binary.LittleEndian.Uint32(body) == 0 {
+		t.Errorf("mob left=%v", body)
+	}
+	if body := expect(t, c, protocol.MsgRemainPair); len(body) != 8 || binary.LittleEndian.Uint32(body) != binary.LittleEndian.Uint32(body[4:]) {
+		t.Errorf("pair=%v", body)
+	}
 }

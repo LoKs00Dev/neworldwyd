@@ -581,8 +581,8 @@ func TestCreateVineSpawnsWallMobAtTarget(t *testing.T) {
 		t.Fatalf("vine cell = (%d,%v), want mob", id, occupied)
 	}
 	vine := w.Entity(id)
-	if vine == nil || vine.RouteType != 3 || vine.Mode != world.MobPeace || vine.WaitTicks != 40 {
-		t.Fatalf("vine state = %+v, want route type 3, peace, wait 40", vine)
+	if vine == nil || vine.RouteType != 3 || vine.Mode != world.MobPeace || vine.WaitTicks != 30 {
+		t.Fatalf("vine state = %v, want route type 3, peace, wait 30", vine.WaitTicks)
 	}
 }
 

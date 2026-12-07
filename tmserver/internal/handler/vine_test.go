@@ -8,7 +8,8 @@ import (
 )
 
 // TestVineExpiresAndDiesForGood: a Muro de Espinhos mob (CreateMob type 3,
-// Server.cpp:3249) leaves after its 40 s wait and never respawns when killed.
+// Server.cpp:3249) leaves after its 30 s wait (legacy 40, user request) and never
+// respawns when killed. It also never fights back (setBattle skips it).
 func TestVineExpiresAndDiesForGood(t *testing.T) {
 	d, w, _, _ := startOnePlayer(t)
 	runInLoop(t, w, func() {
@@ -25,7 +26,13 @@ func TestVineExpiresAndDiesForGood(t *testing.T) {
 		if vine.NonCombatNPC {
 			t.Error("vine is protected from damage")
 		}
-		for range 41 {
+		attacker := w.Entity(w.SpawnMobAt(world.MobSpawn{Template: d.vineMob, X: 10, Y: 9, GenIndex: 5}))
+		setBattle(w, vine.ID, vine, attacker)
+		if vine.Target != 0 || hasEnemyList(vine) {
+			t.Error("vine fights back")
+		}
+		w.DespawnMob(attacker.ID, 0)
+		for range 31 {
 			d.mobRoam(w, vine.ID, vine)
 		}
 		if w.Entity(vine.ID) == vine {

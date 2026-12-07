@@ -184,50 +184,52 @@ type handlerFunc func(w *world.World, s *world.Session, h protocol.Header, paylo
 // wrong-password counters) is only touched from the loop goroutine, so it needs
 // no locks.
 type Dispatcher struct {
-	waterRooms      [3][9]waterRoom // loop-owned; central aliases share slot 8
-	carta           cartaState      // loop-owned; one secret-room run server-wide
-	cfg             Config
-	log             *slog.Logger
-	routes          map[protocol.Type]handlerFunc
-	fails           map[string]int // wrong-password count per account (CheckFailAccount)
-	combineFamilies map[protocol.Type]CombineFamily
-	odinCatalog     combine.Catalog
-	combineCatalog  combine.Catalog
-	compRate        *content.CompRate
-	questRates      *content.QuestRates
-	baseMobs        map[int][]byte               // per-class STRUCT_MOB templates
-	summonMobs      [][]byte                     // BM evocation templates (summon id → STRUCT_MOB)
-	vineMob         []byte                       // Sephira Muro de Espinhos template
-	itemPrices      map[int]int32                // item index → base price (NPC shop)
-	itemEffects     map[int][]content.BaseEffect // item index → static base effects (equip score)
-	itemReqs        map[int]content.ItemReq      // item index → equip requirement (level/attrs)
-	itemVolatiles   map[int]int                  // item index → EF_VOLATILE (consumable class)
-	itemPos         map[int]int                  // item index → nPos (refine threshold)
-	itemUnique      map[int]int                  // item index → nUnique (EF_DAMAGEADD gate)
-	itemGrades      map[int]int                  // item index → Grade (ExpBonus)
-	itemExtra       map[int]int                  // item index → Extra (Anct/Adamantita combine result)
-	itemNames       map[int]string               // item index → catalog name (NPC text)
-	dailyQuests     map[int]content.DailyQuest   // QuestDiaria.txt by index
-	sancRate        refine.RateTable             // dust-refine success table (g_pSancRate)
-	lottery         lotteryState                 // hourly draw, switched by /gm sorteio
-	rvr             kingdomWar                   // Guerra de Reinos state and score
-	expEvents       level.ExpEvents              // global EXP event flags
-	fieldExp        int64                        // training-grounds EXP multiplier (0 = off)
-	expRatePct      int                          // server-wide monster EXP rate (0 = 100)
-	fameSaving      map[uint16]bool              // guilds with a fame save in flight
-	kefra           kefraRuntime                 // loop-owned weekly event I/O tracking
-	medalSerial     uint16                       // reserved Medalha do Mestre serial (0 = none)
-	medalBusy       bool                         // a reservation is in flight
-	spells          *content.SkillData           // skill catalog (g_pSpell)
-	heights         *content.Grid                // baked walkability grid (mob pathfinding)
-	attrs           *content.Grid                // raw AttributeMap (training-grounds bit)
-	now             func() time.Time             // wall clock for calendar-gated guild ops
-	tickCount       int                          // loop-only tick counter (affect sweep phase)
-	affectDur       world.AffectDuration         // cast-affect duration tuning (issue #229)
-	serverIndex     int                          // legacy guild id high bits
-	guildZones      [5]world.GuildZone           // loop-owned city/guild-zone cache
-	guildWar        guildWar                     // loop-owned weekly guild war
-	coliseum        coliseumState                // loop-owned daily Coliseum
+	nightmareGuardTotal [3]int          // guards spawned at each Nightmare opening (loop-owned)
+	guardIDs            []int           // living Nightmare NPCs, rebuilt every mob tick (loop-owned)
+	waterRooms          [3][9]waterRoom // loop-owned; central aliases share slot 8
+	carta               cartaState      // loop-owned; one secret-room run server-wide
+	cfg                 Config
+	log                 *slog.Logger
+	routes              map[protocol.Type]handlerFunc
+	fails               map[string]int // wrong-password count per account (CheckFailAccount)
+	combineFamilies     map[protocol.Type]CombineFamily
+	odinCatalog         combine.Catalog
+	combineCatalog      combine.Catalog
+	compRate            *content.CompRate
+	questRates          *content.QuestRates
+	baseMobs            map[int][]byte               // per-class STRUCT_MOB templates
+	summonMobs          [][]byte                     // BM evocation templates (summon id → STRUCT_MOB)
+	vineMob             []byte                       // Sephira Muro de Espinhos template
+	itemPrices          map[int]int32                // item index → base price (NPC shop)
+	itemEffects         map[int][]content.BaseEffect // item index → static base effects (equip score)
+	itemReqs            map[int]content.ItemReq      // item index → equip requirement (level/attrs)
+	itemVolatiles       map[int]int                  // item index → EF_VOLATILE (consumable class)
+	itemPos             map[int]int                  // item index → nPos (refine threshold)
+	itemUnique          map[int]int                  // item index → nUnique (EF_DAMAGEADD gate)
+	itemGrades          map[int]int                  // item index → Grade (ExpBonus)
+	itemExtra           map[int]int                  // item index → Extra (Anct/Adamantita combine result)
+	itemNames           map[int]string               // item index → catalog name (NPC text)
+	dailyQuests         map[int]content.DailyQuest   // QuestDiaria.txt by index
+	sancRate            refine.RateTable             // dust-refine success table (g_pSancRate)
+	lottery             lotteryState                 // hourly draw, switched by /gm sorteio
+	rvr                 kingdomWar                   // Guerra de Reinos state and score
+	expEvents           level.ExpEvents              // global EXP event flags
+	fieldExp            int64                        // training-grounds EXP multiplier (0 = off)
+	expRatePct          int                          // server-wide monster EXP rate (0 = 100)
+	fameSaving          map[uint16]bool              // guilds with a fame save in flight
+	kefra               kefraRuntime                 // loop-owned weekly event I/O tracking
+	medalSerial         uint16                       // reserved Medalha do Mestre serial (0 = none)
+	medalBusy           bool                         // a reservation is in flight
+	spells              *content.SkillData           // skill catalog (g_pSpell)
+	heights             *content.Grid                // baked walkability grid (mob pathfinding)
+	attrs               *content.Grid                // raw AttributeMap (training-grounds bit)
+	now                 func() time.Time             // wall clock for calendar-gated guild ops
+	tickCount           int                          // loop-only tick counter (affect sweep phase)
+	affectDur           world.AffectDuration         // cast-affect duration tuning (issue #229)
+	serverIndex         int                          // legacy guild id high bits
+	guildZones          [5]world.GuildZone           // loop-owned city/guild-zone cache
+	guildWar            guildWar                     // loop-owned weekly guild war
+	coliseum            coliseumState                // loop-owned daily Coliseum
 	// Legacy gameconfig globals a GM changes at runtime (imple.cpp); loop-owned.
 	partyDif     int
 	statSapphire int
@@ -240,6 +242,7 @@ type Dispatcher struct {
 	treasure       [8]treasureRow // g_pTreasure
 	guildWarDay    time.Weekday
 	guildWarHour   int
+	newbieHour     int                    // NewbieHour (Server.cpp:660), the newbie Coliseum's hour; /gm +newbiehour
 	castleWar      castleWar              // loop-owned Noatum castle war (CastleState)
 	taxChangedAt   [5]time.Time           // day each zone's guildtax last changed (one change/day, lote2-chat.md)
 	guildWars      map[uint16]uint16      // directed guild -> current war target
@@ -350,6 +353,7 @@ func New(cfg Config) *Dispatcher {
 		potionDelay:      defaultPotionDelay,
 		guildWarDay:      defaultGuildWarDay,
 		guildWarHour:     defaultGuildWarHour,
+		newbieHour:       defaultGuildWarHour, // NewbieHour = 20 like GuildHour
 		log:              cfg.Log,
 		routes:           make(map[protocol.Type]handlerFunc),
 		fails:            make(map[string]int),
