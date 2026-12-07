@@ -21,6 +21,30 @@ func countItem(e *world.Entity, idx int16) int {
 	return n
 }
 
+func TestClearCrownAnyCity(t *testing.T) {
+	d, w, _ := startCityTax(t)
+	runInLoop(t, w, func() {
+		s, e := w.SessionByName("Hero")
+		e.Guild, e.GuildLevel, e.Clan = 7, guildLeaderLevel, 8
+		d.guildZones[guildNoatum].ChargeGuild = 0
+		d.guildZones[1].ChargeGuild = 7 // Erion: crown only
+		d.clearCrown(w, s, e)
+		if countItem(e, itemCrown) != 1 || countItem(e, itemDragonRed) != 0 {
+			t.Fatalf("Erion owner: crown %d red %d", countItem(e, itemCrown), countItem(e, itemDragonRed))
+		}
+		d.guildZones[0].ChargeGuild = 7 // Armia: crown + dragon
+		d.clearCrown(w, s, e)
+		if countItem(e, itemCrown) != 1 || countItem(e, itemDragonRed) != 1 {
+			t.Fatalf("Armia owner: crown %d red %d", countItem(e, itemCrown), countItem(e, itemDragonRed))
+		}
+		for _, it := range e.Carry {
+			if isCrownItem(it.Index) && d.itemAbility(it, efNoTrade) == 0 {
+				t.Fatalf("item %d is tradeable", it.Index)
+			}
+		}
+	})
+}
+
 func TestClearCrown(t *testing.T) {
 	d, w, _ := startCityTax(t)
 	runInLoop(t, w, func() {

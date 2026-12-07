@@ -134,6 +134,8 @@ func (d *Dispatcher) tickGuildWar(w *world.World) {
 		}
 	case 4:
 		d.decideGuildWar(w)
+		// New owners get the crown right at the victory, losers lose it.
+		w.ForEachPlaying(-1, func(ps *world.Session, pe *world.Entity) { d.clearCrown(w, ps, pe) })
 		d.clearGuildWarFields(w)
 		d.setDoors(w, arenaDoors[:], world.StateLocked)
 		for i := range d.guildZones {

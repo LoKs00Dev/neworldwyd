@@ -13,6 +13,9 @@ const (
 	efCrownGrade   = 43 // the crown carries effect 43 = 9
 )
 
+// noTradeEffect makes the crown/dragon untradeable (trade.go, autotrade.go).
+var noTradeEffect = world.Effect{Effect: efNoTrade, Value: 1}
+
 func isCrownItem(idx int16) bool {
 	return idx == itemCrown || idx == itemDragonRed || idx == itemDragonBlue
 }
@@ -26,8 +29,18 @@ func (d *Dispatcher) clearCrown(w *world.World, s *world.Session, e *world.Entit
 	if s == nil || e == nil || s.Mode != world.UserPlay {
 		return
 	}
-	owner := d.guildZones[guildNoatum].ChargeGuild
-	isCrownGuild := e.Guild != 0 && owner != 0 && owner == e.Guild && e.GuildLevel == guildLeaderLevel
+	owner := d.guildZones[guildNoatum].ChargeGuild // logged only
+	// Extension requested by the owner (not in the legacy): the leader of a guild
+	// that holds ANY city (Armia, Erion, Azran, Noatum) wears the crown, and only
+	// the holders of Armia (zone 0) or Noatum get the dragon. Both are no-trade.
+	isLeader := e.Guild != 0 && e.GuildLevel == guildLeaderLevel
+	crownGuild, dragonGuild := false, false
+	for zone := range d.guildZones {
+		if isLeader && d.guildZones[zone].ChargeGuild == e.Guild {
+			crownGuild = true
+			dragonGuild = dragonGuild || zone == 0 || zone == guildNoatum
+		}
+	}
 	cargo := w.Cargo(s.AccountID)
 	cargoDirty, carryDirty := false, false
 
@@ -56,20 +69,23 @@ func (d *Dispatcher) clearCrown(w *world.World, s *world.Session, e *world.Entit
 			continue
 		}
 		changed := false
-		if isCrownGuild {
-			if sl.it.Index == itemCrown {
-				haveCrown = true
-			} else {
-				haveDragon = true
-				switch {
-				case sl.it.Index == itemDragonRed && e.Clan == 7:
-					sl.it.Index, changed = itemDragonBlue, true
-				case sl.it.Index == itemDragonBlue && e.Clan == 8:
-					sl.it.Index, changed = itemDragonRed, true
-				}
+		switch {
+		case sl.it.Index == itemCrown && crownGuild:
+			haveCrown = true
+		case sl.it.Index != itemCrown && dragonGuild:
+			haveDragon = true
+			switch {
+			case sl.it.Index == itemDragonRed && e.Clan == 7:
+				sl.it.Index, changed = itemDragonBlue, true
+			case sl.it.Index == itemDragonBlue && e.Clan == 8:
+				sl.it.Index, changed = itemDragonRed, true
 			}
-		} else {
+		default:
 			*sl.it, changed = world.Item{}, true
+		}
+		if sl.it.Index != 0 && sl.it.Effects[1].Effect == 0 {
+			sl.it.Effects[1] = noTradeEffect
+			changed = true
 		}
 		if !changed {
 			continue
@@ -83,20 +99,18 @@ func (d *Dispatcher) clearCrown(w *world.World, s *world.Session, e *world.Entit
 		}
 	}
 
-	if isCrownGuild {
-		if !haveCrown {
-			d.newbiePutItem(w, s, e, world.Item{Index: itemCrown, Effects: [3]world.Effect{{Effect: efCrownGrade, Value: 9}}})
+	if crownGuild && !haveCrown {
+		d.newbiePutItem(w, s, e, world.Item{Index: itemCrown, Effects: [3]world.Effect{{Effect: efCrownGrade, Value: 9}, noTradeEffect}})
+		carryDirty = true
+	}
+	if dragonGuild && !haveDragon {
+		switch e.Clan {
+		case 8:
+			d.newbiePutItem(w, s, e, world.Item{Index: itemDragonRed, Effects: [3]world.Effect{noTradeEffect}})
 			carryDirty = true
-		}
-		if !haveDragon {
-			switch e.Clan {
-			case 8:
-				d.newbiePutItem(w, s, e, world.Item{Index: itemDragonRed})
-				carryDirty = true
-			case 7:
-				d.newbiePutItem(w, s, e, world.Item{Index: itemDragonBlue})
-				carryDirty = true
-			}
+		case 7:
+			d.newbiePutItem(w, s, e, world.Item{Index: itemDragonBlue, Effects: [3]world.Effect{noTradeEffect}})
+			carryDirty = true
 		}
 	}
 	if cargoDirty {

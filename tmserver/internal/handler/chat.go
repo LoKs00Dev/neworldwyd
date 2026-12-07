@@ -348,6 +348,12 @@ func (d *Dispatcher) runCommand(w *world.World, s *world.Session, name string, a
 		}
 		return true
 	}
+	// "/guildtax 10": the client sends a slash line as a whisper to "guildtax", while
+	// the legacy only reads the plain chat line (_MSG_MessageChat.cpp:63).
+	if cmd == "guildtax" {
+		d.guildTax(w, s, "guildtax "+strings.TrimSpace(cstr(args)))
+		return true
+	}
 	if cmd == "nig" {
 		w.SendTo(s, protocol.Header{Type: protocol.MsgMessagePanel}, protocol.EncodeMessagePanelBody(d.now().In(time.Local).Format("!!150405")))
 		return true

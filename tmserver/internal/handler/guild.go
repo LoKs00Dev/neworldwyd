@@ -432,23 +432,35 @@ func (d *Dispatcher) guildTax(w *world.World, s *world.Session, text string) boo
 	if len(fields) != 2 {
 		return true
 	}
-	tax, ok := parseSmallInt(fields[1])
-	if !ok || tax < 0 || tax > 30 {
-		return true
-	}
 	now := d.now()
 	for i := range d.guildZones {
 		z := &d.guildZones[i]
-		if z.ChargeGuild != e.Guild || sameDate(d.taxChangedAt[i], now) {
+		if z.ChargeGuild != e.Guild {
 			continue
+		}
+		// The panels below are the legacy replies (_MSG_MessageChat.cpp:78-98).
+		tax, ok := parseSmallInt(fields[1])
+		if !ok || tax < 0 || tax > 30 {
+			d.sendClientMessage(w, s, msgGuildTaxRange)
+			break
+		}
+		if sameDate(d.taxChangedAt[i], now) {
+			d.sendClientMessage(w, s, msgGuildTaxOnce)
+			break
 		}
 		z.CityTax = uint8(tax)
 		d.taxChangedAt[i] = now
 		d.persistGuildZone(w, s, *z)
+		d.sendClientMessage(w, s, fmt.Sprintf("A taxa foi ajustada para %d%%.", tax)) // _DD_Set_Guild_Tax (169)
 		break
 	}
 	return true
 }
+
+const (
+	msgGuildTaxRange = "Para ajustar a taxa de imposto, digite um valor entre 5 e 25." // _NN_Guild_Tax_0_to_30 (168)
+	msgGuildTaxOnce  = "S\xf3 \xe9 poss\xedvel uma vez ao dia."                        // _NN_Only_Once_Per_Day (174)
+)
 
 // sameDate reports whether a and b fall on the same calendar day, used to
 // gate guildtax to one change per day (lote2-chat.md: TaxChanged[i]).
@@ -599,7 +611,7 @@ func (d *Dispatcher) deprivate(w *world.World, s *world.Session, _ protocol.Head
 		return
 	}
 	sub := e.GuildLevel
-	if (sub < 6 || sub > 8 || te.GuildLevel >= 6) && sub != guildLeaderLevel {
+	if !(sub >= 6 && sub <= 8 && te.GuildLevel < 6 || sub == guildLeaderLevel) {
 		d.sendClientMessage(w, s, "Usu\xe1rios n\xe3o possuem Medalha de Guilda.") // _NN_Deprivate (148)
 		return
 	}
