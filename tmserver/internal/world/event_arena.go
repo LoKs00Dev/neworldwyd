@@ -12,8 +12,17 @@ const (
 // spot as a Mago_Negro). Like the arena, the legacy never generates it.
 const strayKrillGen = 395
 
+// Sombra_Negra, Verid, Canhao and Arvak (blocks 103-106, MinuteGenerate -1) are
+// placed inside the Coliseum rectangle (2604,1708-2648,1744). Nothing in the legacy
+// source generates them, so they were standing in the arena before the event began.
+const (
+	coliseumStrayFirst = 103
+	coliseumStrayLast  = 106
+)
+
 // IsEventArenaGenerator reports a block that must not spawn or respawn on its
-// own: the arena, plus the stray Krill.
+// own: the arena, the stray Krill and the four strays inside the Coliseum.
 func IsEventArenaGenerator(idx int) bool {
-	return idx == strayKrillGen || idx >= eventArenaFirst && idx <= eventArenaLast
+	return idx == strayKrillGen || idx >= eventArenaFirst && idx <= eventArenaLast ||
+		idx >= coliseumStrayFirst && idx <= coliseumStrayLast
 }

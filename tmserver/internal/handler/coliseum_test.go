@@ -44,10 +44,10 @@ func TestColiseumSchedule(t *testing.T) {
 
 	runInLoop(t, w, func() {
 		s, e := w.SessionByName("Hero")
-		for i := 1; i <= 18; i++ {
+		for i := 1; i <= 19; i++ {
 			w.SeedWorldItem(world.Item{Index: 471}, 2620, 1700, world.StateLocked)
 		}
-		w.GroundItem(12).State, w.GroundItem(13).State = world.StateOpen, world.StateOpen
+		w.GroundItem(13).State, w.GroundItem(14).State = world.StateOpen, world.StateOpen
 		template, err := os.ReadFile("../../../Release/TMsrv/run/npc/Sobrevivente")
 		if err != nil {
 			t.Fatal(err)
@@ -81,15 +81,15 @@ func TestColiseumSchedule(t *testing.T) {
 			}
 			switch step.minute {
 			case 3:
-				if w.GroundItem(12).State != world.StateLocked || !d.coliseum.levelCap {
-					t.Error("20:03: doors 12-13 not locked or level cap off")
+				if w.GroundItem(13).State != world.StateLocked || w.GroundItem(14).State != world.StateLocked || !d.coliseum.levelCap {
+					t.Error("20:03: doors 13-14 not locked or level cap off")
 				}
 				if e.X >= 2604 && e.X <= 2648 && e.Y >= 1708 && e.Y <= 1744 {
 					t.Errorf("level 200 player left in the arena at %d,%d", e.X, e.Y)
 				}
 			case 5:
-				if w.GroundItem(14).State != world.StateOpen || w.GroundItem(18).State != world.StateOpen {
-					t.Error("20:05: inner doors 14-18 not open")
+				if w.GroundItem(15).State != world.StateOpen || w.GroundItem(19).State != world.StateOpen {
+					t.Error("20:05: inner doors 15-19 not open")
 				}
 			}
 		}
@@ -108,7 +108,7 @@ func TestColiseumSchedule(t *testing.T) {
 		if d.coliseum.state != coliseumIdle || d.coliseum.levelCap {
 			t.Errorf("20:15: state %d cap %v", d.coliseum.state, d.coliseum.levelCap)
 		}
-		if w.GroundItem(12).State != world.StateOpen || w.GroundItem(14).State != world.StateLocked {
+		if w.GroundItem(13).State != world.StateOpen || w.GroundItem(15).State != world.StateLocked {
 			t.Error("20:15: doors not reset")
 		}
 		if w.Entity(mobID) != nil {

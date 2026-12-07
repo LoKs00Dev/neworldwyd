@@ -146,7 +146,7 @@ func TestGateStates(t *testing.T) {
 		d.InitGates(w)
 	})
 	runInLoop(t, w, func() {
-		for id, want := range map[int]int16{1: 3, 11: 3, 12: 1, 13: 1, 14: 3, 19: 3, 20: 1, 21: 1} {
+		for id, want := range map[int]int16{1: 3, 11: 3, 12: 3, 13: 1, 14: 1, 15: 3, 19: 3, 20: 1, 21: 1} {
 			if got := state(id); got != want {
 				t.Errorf("boot: gate %d state %d, want %d", id, got, want)
 			}
@@ -165,13 +165,13 @@ func TestGateStates(t *testing.T) {
 	if cr := got[protocol.MsgCreateItem]; len(cr) != 1 || le16(cr[0][4:6]) != world.GroundItemIDOffset+19 || cr[0][15] != 3 || cr[0][16] != createItemHeight {
 		t.Fatalf("second minute: CreateItem %x, want gate 19 locked", cr)
 	}
-	if state(12) != world.StateOpen || state(13) != world.StateOpen || state(20) != world.StateOpen {
+	if state(13) != world.StateOpen || state(14) != world.StateOpen || state(20) != world.StateOpen {
 		t.Error("relock touched a gate outside its range")
 	}
 
 	got = collect(func() { d.setDoors(w, arenaDoors[:], world.StateOpen) })
-	if n := len(got[protocol.MsgUpdateItem]); n != 11 || state(1) != 1 || state(11) != 1 || state(14) != 3 {
-		t.Errorf("arena open: %d UpdateItem, states 1=%d 11=%d 14=%d", n, state(1), state(11), state(14))
+	if n := len(got[protocol.MsgUpdateItem]); n != 12 || state(1) != 1 || state(11) != 1 || state(15) != 3 {
+		t.Errorf("arena open: %d UpdateItem, states 1=%d 11=%d 15=%d", n, state(1), state(11), state(15))
 	}
 	got = collect(func() { d.setDoors(w, arenaDoors[:], world.StateLocked) })
 	if n := len(got[protocol.MsgCreateItem]); n != 12 || state(12) != 3 || state(13) != 1 {

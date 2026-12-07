@@ -31,7 +31,10 @@ const (
 // coliseumDoors are opened at boot (SetColoseumDoor(1), Server.cpp:8001);
 // arenaDoors are the guild-war doors 3*zone+j+1, Noatum excluded (SetArenaDoor).
 var (
-	coliseumDoors = [...]int{12, 13}
+	// InitItem.csv lines 13-14 (ids 13 and 14, the two item-472 windows at x=2603).
+	// The legacy SetColoseumDoor addresses pItem[12] and pItem[13], which here is a
+	// guild-war door and only the upper window, so the lower one never reopened.
+	coliseumDoors = [...]int{13, 14}
 	arenaDoors    = [...]int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12}
 )
 

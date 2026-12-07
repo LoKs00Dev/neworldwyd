@@ -16,7 +16,7 @@ const (
 
 var (
 	coliseumArena      = areaBox{2604, 1708, 2648, 1744}
-	coliseumInnerDoors = [...]int{14, 15, 16, 17, 18} // SetColoseumDoor2
+	coliseumInnerDoors = [...]int{15, 16, 17, 18, 19} // SetColoseumDoor2: the five item-471 doors at x=2624
 )
 
 // coliseumState is ColoState plus Colo150Limit. Loop-only.
@@ -28,30 +28,43 @@ type coliseumState struct {
 // coliseumWaves are the GenerateColoseum blocks per state entered (4..7).
 var coliseumWaves = map[uint8][]int{4: {1}, 5: {0, 1}, 6: {1, 2}, 7: {1, 2}}
 
+// coliseumNewbieWaves are the same states at NewbieHour (Server.cpp:6958-7040).
+var coliseumNewbieWaves = map[uint8][]int{4: {6}, 5: {5, 6}, 6: {6, 7}, 7: {6, 7}}
+
 // tickColiseum advances at most one step per ProcessMinTimer pass.
 func (d *Dispatcher) tickColiseum(w *world.World) {
 	now := d.now()
 	c := &d.coliseum
-	if now.Hour() != d.guildWarHour {
+	// Server.cpp:6942: the daily event runs at GuildHour (blocks 0-2) and at
+	// NewbieHour (blocks 5-7, with the level cap).
+	guildHour, newbieHour := now.Hour() == d.guildWarHour, now.Hour() == d.newbieHour
+	if !guildHour && !newbieHour {
 		return
+	}
+	waves, first := coliseumWaves, 0
+	if !guildHour {
+		waves, first = coliseumNewbieWaves, 5
 	}
 	minute := now.Minute()
 	switch {
 	case c.state == coliseumIdle && minute < 3:
 		*c = coliseumState{}
 	case c.state == 0 && minute >= 3:
-		c.state, c.levelCap = 1, true
+		c.state = 1
 		d.setDoors(w, coliseumDoors[:], world.StateLocked)
-		d.clearAreaLevel(w, coliseumArena, coliseumMinLevel, coliseumKickLevel)
+		if newbieHour { // Server.cpp:7053: Colo150Limit only at NewbieHour
+			c.levelCap = true
+			d.clearAreaLevel(w, coliseumArena, coliseumMinLevel, coliseumKickLevel)
+		}
 	case c.state == 1 && minute >= 4:
 		c.state = 2
-		d.generateColiseum(w, 0)
+		d.generateColiseum(w, first)
 	case c.state == 2 && minute >= 5:
 		c.state = 3
 		d.setDoors(w, coliseumInnerDoors[:], world.StateOpen)
 	case c.state == 3 && minute >= 7, c.state == 4 && minute >= 9, c.state == 5 && minute >= 11, c.state == 6 && minute >= 13:
 		c.state++
-		for _, gen := range coliseumWaves[c.state] {
+		for _, gen := range waves[c.state] {
 			d.generateColiseum(w, gen)
 		}
 	case c.state == 7 && minute >= 15:

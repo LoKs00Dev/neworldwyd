@@ -183,6 +183,27 @@ func (d *Dispatcher) runLegacyGM(w *world.World, s *world.Session, line string) 
 			d.guildWarHour = n
 			d.sendClientMessage(w, s, "SET GUILD BATTLE HOUR")
 		}
+	case "newbiehour": // +newbiehour <0..23>: hour of the newbie Coliseum (imple.cpp:819)
+		if n := num(1); len(f) > 1 && n >= 0 && n <= 23 {
+			d.newbieHour = n
+			d.sendClientMessage(w, s, "SET NEWBIE BATTLE HOUR")
+		}
+	case "snoop": // +snoop: toggles MSV_SNOOP (bit 0 of Merchant) and refreshes the score (imple.cpp:1567)
+		if e.Merchant&msvSnoop != 0 {
+			e.Merchant &^= msvSnoop
+			d.sendClientMessage(w, s, "SNOOP OFF")
+		} else {
+			e.Merchant |= msvSnoop
+			d.sendClientMessage(w, s, "SNOOP ON")
+		}
+		d.refreshScore(e)
+		d.sendScore(w, s, e)
+	case "impost": // +impost: empties every city tax vault (imple.cpp:1169, GuildImpostoID[i] Exp = 0)
+		for i := range d.guildZones {
+			d.guildZones[i].TaxVault = 0
+		}
+		d.taxDirty = true
+		d.sendClientMessage(w, s, "IMPOST")
 	case "generate": // +generate <NPCGener index>: spawn the block at the GM
 		n := num(1)
 		if w.GeneratorAt(n) == nil || n <= 0 {
@@ -535,3 +556,6 @@ func (d *Dispatcher) gmGift(w *world.World, s *world.Session, f []string, num fu
 	d.log.Info("gm gift", "account", s.AccountName, "to", name, "item", id)
 	d.sendClientMessage(w, s, "SET NPCGIFT")
 }
+
+// msvSnoop is MSV_SNOOP (Basedef.h:254), bit 0 of Merchant.
+const msvSnoop = 0x01
