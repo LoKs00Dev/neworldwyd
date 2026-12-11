@@ -106,9 +106,10 @@ func TestGMItem(t *testing.T) {
 	defer c.Close()
 
 	gmFrame(t, c, "item 1234")
-	got := expect(t, c, protocol.MsgCNFGetItem)
-	if slot := le(got[0:4]); slot != 0 {
-		t.Errorf("granted slot = %d, want 0 (first free)", slot)
+	// PutItem answers with a SendItem of the slot (Server.cpp:1079).
+	got := expect(t, c, protocol.MsgSendItem)
+	if idx := wantSendItem(t, got, 0); idx != 1234 {
+		t.Errorf("slot 0 holds %d, want 1234 (first free)", idx)
 	}
 }
 

@@ -32,6 +32,7 @@ type Generator struct {
 	TrainingField bool
 	FightAction   [4]string
 	DieAction     [4]string
+	SegmentAction [4]string // said when a walker leaves that route segment
 }
 
 // generateWorldCap stops the generator timer from filling every entity slot:
@@ -171,6 +172,14 @@ func (w *World) GenerateMob(idx int) []int { return w.GenerateMobAt(idx, 0, 0) }
 func (w *World) GenerateMobAt(idx int, atX, atY int16) []int {
 	g := w.GeneratorAt(idx)
 	if g == nil || g.LeaderTmpl == nil {
+		return nil
+	}
+	// A MinuteGenerate>=500 block is a relocation pointer whose Segment1 X/Y
+	// hold an index range; with X-Y <= 0 the legacy logs "end index < start
+	// index" and spawns nothing (Server.cpp:3457-3468) — NPCGener 993/994.
+	// shortcut: a valid range (relocate to rand()%X+Y) is not ported; no
+	// shipped block has one. Port it if a block with X > Y appears.
+	if g.MinuteGenerate >= 500 && g.SegX[0]-g.SegY[0] <= 0 {
 		return nil
 	}
 	qmob := g.MaxGroup - g.MinGroup + 1

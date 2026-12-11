@@ -121,6 +121,8 @@ func run(logger *slog.Logger) error {
 	// (×0.425 from Kefra/newbie included) against the ~11.7k needed; dropping
 	// those reducers gives ~2.35×, and 6 closes the rest with headroom.
 	trainingFieldExp := flag.Int("training-field-exp", envInt("NWYD_TRAINING_FIELD_EXP", 6), "EXP multiplier for training-grounds kills (AttributeMap 0x80 generators) by mortals below stored level 35; replaces the global event modifiers there. 0 = legacy reward")
+	celestialExp := flag.Int("celestial-exp", envInt("NWYD_CELESTIAL_EXP", 10), "EXP multiplier for kill EXP (solo, Water, Nightmare) received by CELESTIAL/CELESTIALCS/SCELESTIAL characters; Mortal/Arch unaffected. 0 or 1 = legacy reward")
+	celestialExpFloor := flag.Int("celestial-exp-floor", envInt("NWYD_CELESTIAL_EXP_FLOOR", 100), "minimum GetExpApply value for celestial tiers, as a percent of the mob template EXP; 100 removes the level-gap penalty for celestials. Lv39/Lv89 quest gates still give 0. 0 = legacy")
 	expRate := flag.Int("exp-rate", envInt("NWYD_EXP_RATE", 100), "server-wide monster EXP in percent (100 = unchanged, 200 = double)")
 	logSends := flag.Bool("log-sends", envBool("NWYD_LOG_SENDS", false), "log every S→C frame (conn/type/id/len) — client-freeze diagnostics (investigacao-freeze-cliente.md); high volume, enable only while reproducing an incident")
 	maintenanceCountdown := flag.Duration("maintenance-countdown", 30*time.Second, "on SIGINT/SIGTERM, warn in-play players for this long before shutting down (skipped when nobody is online)")
@@ -342,7 +344,8 @@ func run(logger *slog.Logger) error {
 		Log:                   logger, ClientVersion: int32(*clientVersion), BaseMobs: baseMobs, SummonMobs: summonMobs, BossMobs: bossMobs, VineMob: vineMob, CastleGateMob: castleGateMob, ItemPrices: itemPrices, ItemEffects: itemEffects, ItemReqs: itemReqs,
 		ItemVolatiles: itemVolatiles, ItemPos: itemPos, ItemUnique: itemUnique, ItemGrades: itemGrades, ItemExtra: itemExtra, ItemGrids: itemGrids, ItemNames: itemNames, Spells: spells, Heights: heights, Attrs: attrs,
 		SancRate:         sancRate,
-		ExpEvents:        level.ExpEvents{DoubleMode: *doubleExp, NewbieEvent: *newbieEvent, KefraLive: *kefraLive},
+		ExpEvents:        level.ExpEvents{DoubleMode: *doubleExp, NewbieEvent: *newbieEvent, KefraLive: *kefraLive,
+			CelestialExpMult: int64(*celestialExp), CelestialExpFloorPct: int64(*celestialExpFloor)},
 		TrainingFieldExp: int64(*trainingFieldExp),
 		ExpRatePct:       *expRate,
 		CombineFamilies:  combineFamilies,
@@ -377,6 +380,8 @@ func run(logger *slog.Logger) error {
 	// Party teardown on disconnect: unlink the party bond and reap the summons
 	// before the slot is freed (party.go SessionEnd).
 	w.SetSessionEndHandler(dispatch.SessionEnd)
+	// CrackErrorLimit: the legacy panel + return to character selection.
+	w.SetCrackLimitHandler(dispatch.CrackLimit)
 	// The newbie flag has two owners: the dispatcher's ExpEvents (the EXP bonus)
 	// and the world (the sub-120 spawn HP handicap). Set here, BEFORE spawnNPCs
 	// below, so the boot population is handicapped too — the portal config may
@@ -565,6 +570,7 @@ func spawnNPCs(w *world.World, dir string, attrs *content.Grid, skipMerchants bo
 			FollowerTmpl:   follower.bytes,
 			FightAction:    g.FightAction,
 			DieAction:      g.DieAction,
+			SegmentAction:  g.SegmentAction,
 			TrainingField:  handler.TrainingFieldAt(attrs, g.SegX[0], g.SegY[0]),
 		}
 		for s := 0; s < 5; s++ {

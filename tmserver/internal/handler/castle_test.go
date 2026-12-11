@@ -30,9 +30,44 @@ func TestCastleOpenSpawnAndBossReward(t *testing.T) {
 		t.Fatalf("spawned mobs = %d, want two", len(bosses))
 	}
 	d.castleBossKilled(w, leader, bosses[0])
-	if leader.Carry[0].Index != 5338 || leader.Coin != 50 || leader.Exp != 100 {
+	// No session: PutItem refuses the item (Server.cpp:1064); EXP and gold are
+	// still paid (CCastleZakum.cpp:238-258).
+	if !leader.Carry[0].Empty() || leader.Coin != 50 || leader.Exp != 100 {
 		t.Fatalf("reward = item %d coin %d exp %d", leader.Carry[0].Index, leader.Coin, leader.Exp)
 	}
+}
+
+// TestCastleRewardPaysKillersLeader: a member killing the boss pays the party
+// leader and the leader's members in play, and gold past 2G is refused, not
+// capped (CCastleZakum.cpp:224-286).
+func TestCastleRewardPaysKillersLeader(t *testing.T) {
+	r := startRuneRoom(t)
+	runInLoop(t, r.w, func() {
+		d := r.d
+		d.castleQuests = []content.CastleQuest{{
+			Boss: [2]int{5, 5}, QuestTime: 10, PartyPrize: true,
+			Prize: []content.CastlePrize{{Index: 5338}}, CoinPrize: 50,
+			ExpPrize: [6]int64{100, 100, 100, 100, 100, 100},
+		}}
+		d.events.castle.Open(0, 10)
+		for _, e := range []*world.Entity{r.leader, r.mate} {
+			e.Carry = [len(e.Carry)]world.Item{}
+			e.PartyList = [world.MaxParty]int{}
+			e.Exp = 0
+		}
+		r.leader.Leader, r.mate.Leader = 0, r.leader.ID
+		r.leader.PartyList[0] = r.mate.ID
+		r.leader.Coin, r.mate.Coin = coinCap-10, 0
+
+		d.castleBossKilled(r.w, r.mate, &world.Entity{GenIndex: 5})
+
+		if r.leader.Carry[0].Index != 5338 || r.leader.Exp != 100 || r.leader.Coin != coinCap-10 {
+			t.Errorf("leader reward = item %d exp %d coin %d", r.leader.Carry[0].Index, r.leader.Exp, r.leader.Coin)
+		}
+		if r.mate.Carry[0].Index != 5338 || r.mate.Exp != 100 || r.mate.Coin != 50 {
+			t.Errorf("member reward = item %d exp %d coin %d", r.mate.Carry[0].Index, r.mate.Exp, r.mate.Coin)
+		}
+	})
 }
 
 func TestCarryCastleKeyRequiresQuestStamp(t *testing.T) {

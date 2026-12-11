@@ -200,9 +200,9 @@ func (m *MsgActionBody) Encode() []byte {
 }
 
 // MsgDropItemBody — MSG_DropItem (C→S, 0x0272), handlers/_MSG_DropItem.md.
-//
-// UNVERIFIED: the exact field offsets are not in protocol-spec.md §3.5; this is a
-// best-effort layout (self-consistent for the codec). Pin by capture.
+// Layout per Basedef.h:2003 and the client's TMFieldScene DropItem; the client's
+// trailing u16 ItemID is unused. MSG_CNFDropItem (S→C, Basedef.h:2236) is these
+// 16 bytes exactly.
 type MsgDropItemBody struct {
 	SourType int32
 	SourPos  int32
@@ -241,33 +241,51 @@ func (m *MsgDropItemBody) Encode() []byte {
 // MsgGetItemBody — MSG_GetItem (C→S, 0x0270), handlers/_MSG_GetItem.md. ItemID is
 // the ground id + GroundItemIDOffset (10000).
 //
-// UNVERIFIED: exact field offsets not in §3.5; best-effort self-consistent layout.
+// Layout: int DestType, int DestPos, u16 ItemID, u16 GridX, u16 GridY
+// (Basedef.h:1482; the client fills it in TMHuman.cpp GetItem). ItemID is
+// widened to int32 for the handler's arithmetic.
 type MsgGetItemBody struct {
-	ItemID   int32
 	DestType int32
 	DestPos  int32
+	ItemID   int32
+	GridX    uint16
+	GridY    uint16
 }
 
 // MsgGetItemBodySize is the body length.
-const MsgGetItemBodySize = 12
+const MsgGetItemBodySize = 14
 
 // Decode parses an MSG_GetItem body.
 func (m *MsgGetItemBody) Decode(b []byte) error {
 	if len(b) < MsgGetItemBodySize {
 		return fmt.Errorf("protocol: MsgGetItemBody.Decode: have %d, need %d", len(b), MsgGetItemBodySize)
 	}
-	m.ItemID = int32(le.Uint32(b[0:4]))
-	m.DestType = int32(le.Uint32(b[4:8]))
-	m.DestPos = int32(le.Uint32(b[8:12]))
+	m.DestType = int32(le.Uint32(b[0:4]))
+	m.DestPos = int32(le.Uint32(b[4:8]))
+	m.ItemID = int32(le.Uint16(b[8:10]))
+	m.GridX = le.Uint16(b[10:12])
+	m.GridY = le.Uint16(b[12:14])
 	return nil
 }
 
 // Encode writes the MSG_GetItem body into a new slice.
 func (m *MsgGetItemBody) Encode() []byte {
 	b := make([]byte, MsgGetItemBodySize)
-	le.PutUint32(b[0:4], uint32(m.ItemID))
-	le.PutUint32(b[4:8], uint32(m.DestType))
-	le.PutUint32(b[8:12], uint32(m.DestPos))
+	le.PutUint32(b[0:4], uint32(m.DestType))
+	le.PutUint32(b[4:8], uint32(m.DestPos))
+	le.PutUint16(b[8:10], uint16(m.ItemID))
+	le.PutUint16(b[10:12], m.GridX)
+	le.PutUint16(b[12:14], m.GridY)
+	return b
+}
+
+// EncodeCNFGetItemBody writes MSG_CNFGetItem (Basedef.h: int DestType, int
+// DestPos, STRUCT_ITEM Item). The legacy leaves Item zeroed and follows with a
+// SendItem (_MSG_GetItem.cpp:235-252).
+func EncodeCNFGetItemBody(destType, destPos int32) []byte {
+	b := make([]byte, 16)
+	le.PutUint32(b[0:4], uint32(destType))
+	le.PutUint32(b[4:8], uint32(destPos))
 	return b
 }
 

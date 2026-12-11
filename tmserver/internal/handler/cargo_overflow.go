@@ -82,6 +82,22 @@ func (d *Dispatcher) sendRescuedCargo(w *world.World, s *world.Session) {
 	}
 }
 
+// normalizeWeaponDamage turns EF_DAMAGEADD and EF_DAMAGE2 on a weapon into
+// plain EF_DAMAGE, as the legacy does on every load (ProcessDBMessage.cpp:438,
+// :696). The change is saved with the item.
+func (d *Dispatcher) normalizeWeaponDamage(items []world.Item) {
+	for i := range items {
+		if pos := d.itemPos[int(items[i].Index)]; pos != nPosWeapon1 && pos != nPosWeapon2 {
+			continue
+		}
+		for k := range items[i].Effects {
+			if e := items[i].Effects[k].Effect; e == efDamageAdd || e == efDamage2 {
+				items[i].Effects[k].Effect = efDamage
+			}
+		}
+	}
+}
+
 // The event items +set evdelete wipes (ProcessDBMessage.cpp:450-456, :730-736).
 const eventItemFirst, eventItemLast = 470, 500
 

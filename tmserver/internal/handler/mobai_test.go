@@ -39,6 +39,7 @@ func aggressiveMob() []byte {
 	copy(b[0:16], "Biter")
 	b[16] = 5                                     // Clan @16: hostile to player clan 0
 	const cs = 92                                 // CurrentScore
+	b[cs+13] = 3                                  // AttackRun: speed 0 would never walk
 	binary.LittleEndian.PutUint32(b[cs+0:], 50)   // Level
 	binary.LittleEndian.PutUint32(b[cs+8:], 500)  // Damage
 	binary.LittleEndian.PutUint32(b[cs+16:], 800) // MaxHp
@@ -441,7 +442,11 @@ func TestGuardAggrosHostileMobInCityAtViewEdge(t *testing.T) {
 		{Template: guard, X: 2090, Y: 2095, GenIndex: -1},
 		{Template: hostile, X: 2091, Y: 2095, GenIndex: -1},
 	}
-	addr, stop := startServerMobAISpawns(t, combatDB(), 2200, spawns, nil)
+	// Start next to Armia: a single move may not cross more than the view grid
+	// (_MSG_Action.cpp:157-175).
+	db := combatDB()
+	db.loadResult.X, db.loadResult.Y = 2070, 2095
+	addr, stop := startServerMobAISpawns(t, db, 2200, spawns, nil)
 	defer stop()
 
 	c := enterWorld(t, addr)

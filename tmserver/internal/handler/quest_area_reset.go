@@ -10,6 +10,13 @@ import (
 // (not from the wall-clock hour). Tick runs every second (world.DefaultMobTick).
 const questAreaResetPeriod = 600
 
+// eventMapResetPeriod is SecCounter%1800 on the same 500ms timer: ClearMapa(20,
+// 20) recalls everyone in that map cell (ProcessSecMinTimer.cpp:580,
+// Server.cpp:9628).
+const eventMapResetPeriod = 900
+
+var eventMapBox = areaBox{2560, 2560, 2687, 2687}
+
 // resetArea is one rectangle swept by the periodic reset. Bounds are inclusive,
 // unlike questArea.contains: ClearAreaQuest skips only TargetX < x1 || > x2
 // (Server.cpp:6273).
@@ -46,6 +53,9 @@ var questResetAreas = []resetArea{
 func (d *Dispatcher) tickQuestAreaReset(w *world.World) {
 	if d.tickCount%questAreaResetPeriod == 0 {
 		d.resetQuestAreas(w)
+	}
+	if d.tickCount%eventMapResetPeriod == 0 {
+		d.clearArea(w, eventMapBox)
 	}
 	d.sendQuestAreaCountdown(w)
 }

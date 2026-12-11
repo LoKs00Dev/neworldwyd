@@ -95,6 +95,37 @@ func pvpKilledWorld(t *testing.T) (*Dispatcher, *world.World, *world.Entity, *wo
 	return d, w, killer, victim
 }
 
+// TestPvpKilledInGuildArenaDropsItem431: a death inside a guild war area drops
+// item 431 on the floor (MobKilled.cpp:3168-3176); a city death outside the
+// WarArea does not.
+func TestPvpKilledInGuildArenaDropsItem431(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		x, y int16
+		want bool
+	}{
+		{"armia war area", 210, 220, true},
+		{"armia city outside war area", 100, 100, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			d, _, killer, victim := pvpKilledWorld(t)
+			log := slog.New(slog.NewTextHandler(io.Discard, nil))
+			w := world.New(world.Config{GridDim: 256}, log, nil, d.Handle)
+			victim.X, victim.Y = tc.x, tc.y
+			d.pvpKilled(w, killer, victim)
+			dropped := false
+			w.ForEachGroundItem(func(gi *world.GroundItem) {
+				if gi.Item.Index == guildArenaDeathItem {
+					dropped = true
+				}
+			})
+			if dropped != tc.want {
+				t.Fatalf("item 431 dropped = %v, want %v", dropped, tc.want)
+			}
+		})
+	}
+}
+
 // TestPvpKilledAppliesAllPenalties is the end-to-end mutation test for a normal
 // (no guild war, no pre-existing guilty state) PvP kill: victim loses EXP and
 // PKPoint recovers +1, killer loses PKPoint and gains a kill-streak point.
@@ -106,8 +137,8 @@ func TestPvpKilledAppliesAllPenalties(t *testing.T) {
 
 	d.pvpKilled(w, killer, victim)
 
-	if want := int64(10_000 - 25); victim.Exp != want {
-		t.Errorf("victim.Exp = %d, want %d (25 = pvpExpLoss(1,mortal,60), same x5 bucket as 75)", victim.Exp, want)
+	if want := int64(25); victim.Exp != 10_000 || victim.ExpHold != want {
+		t.Errorf("victim exp/hold = %d/%d, want 10000/%d (25 = pvpExpLoss(1,mortal,60), same x5 bucket as 75; banked as Hold)", victim.Exp, victim.ExpHold, want)
 	}
 	if killer.PKPoint != 75-7 {
 		t.Errorf("killer.PKPoint = %d, want %d (victim.PKPoint=60 ⇒ LostPk=-7)", killer.PKPoint, 75-7)
@@ -141,8 +172,8 @@ func TestPvpKilledNoPenaltyDuringGuildWar(t *testing.T) {
 	if victim.PKPoint != 75 {
 		t.Errorf("victim.PKPoint = %d, want unchanged 75 (guild war ⇒ no recovery either)", victim.PKPoint)
 	}
-	if want := int64(10_000 - 25); victim.Exp != want {
-		t.Errorf("victim.Exp = %d, want %d (EXP loss still applies during a guild war)", victim.Exp, want)
+	if want := int64(25); victim.ExpHold != want {
+		t.Errorf("victim.ExpHold = %d, want %d (EXP loss still applies during a guild war)", victim.ExpHold, want)
 	}
 }
 
@@ -221,14 +252,14 @@ func TestPvpKilledKingdomCapeAndNewbieRules(t *testing.T) {
 	if killer.PKPoint != 75-9 { // 3*60/-20 = -9
 		t.Errorf("kingdom: killer.PKPoint = %d, want %d", killer.PKPoint, 75-9)
 	}
-	if want := int64(10_000 - 50); victim.Exp != want { // 25 + 4*25/4
-		t.Errorf("kingdom: victim.Exp = %d, want %d", victim.Exp, want)
+	if want := int64(50); victim.ExpHold != want { // 25 + 4*25/4
+		t.Errorf("kingdom: victim.ExpHold = %d, want %d", victim.ExpHold, want)
 	}
 
 	d, w, killer, victim = pvpKilledWorld(t)
 	victim.ClassMaster = classMasterMortal // level 1: protected
 	d.pvpKilled(w, killer, victim)
-	if victim.Exp != 10_000 {
-		t.Errorf("newbie: victim.Exp = %d, want unchanged", victim.Exp)
+	if victim.Exp != 10_000 || victim.ExpHold != 0 {
+		t.Errorf("newbie: victim exp/hold = %d/%d, want unchanged", victim.Exp, victim.ExpHold)
 	}
 }

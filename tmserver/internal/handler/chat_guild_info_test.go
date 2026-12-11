@@ -79,7 +79,10 @@ func TestCommandEndGuildRelation(t *testing.T) {
 		w.SetGuildName(5, "Nossa")
 	})
 	whisperFrame(t, a, "fimguerra", "")
-	expect(t, a, protocol.MsgSendWarInfo)
+	// One-sided declaration: only the guild notice, no war info (Server.cpp:8622-8630).
+	if got, want := readPanelText(t, a), fmt.Sprintf(ssWarDeclareCancel, "Nossa", ""); got != want {
+		t.Fatalf("end panel = %q, want %q", got, want)
+	}
 	whisperFrame(t, a, "fimirma", "")
 	expect(t, a, protocol.MsgSendWarInfo)
 	runInLoop(t, w, func() {

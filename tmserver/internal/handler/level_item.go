@@ -72,7 +72,7 @@ func levelItemBuild(e *world.Entity) int {
 // indexed out of bounds. This follows the file header: the build row first,
 // then the class-wide row, then the every-class row.
 func (d *Dispatcher) doItemLevel(w *world.World, s *world.Session, e *world.Entity, lvl int) {
-	if len(d.levelItems) == 0 || s == nil || e.ClassMaster != classMasterMortal || e.Class > 3 {
+	if len(d.levelItems) == 0 || s == nil || e.ClassMaster != classMasterMortal || e.Class < 0 || e.Class > 3 {
 		return
 	}
 	cls := int(e.Class)

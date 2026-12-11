@@ -32,6 +32,7 @@ type NPCGenerator struct {
 	SegWait        [5]int
 	FightAction    [4]string
 	DieAction      [4]string
+	SegmentAction  [4]string // StartAction, Segment1..3Action
 }
 
 // LoadNPCGenerators parses NPCGener.txt. Blocks start with '#'; lines are
@@ -116,12 +117,18 @@ func LoadNPCGenerators(path string) ([]NPCGenerator, error) {
 				setIndexedAction(key, "DieAction", &cur.DieAction, val) {
 				continue
 			}
-			// Segment1..3{X,Y,Range,Wait} → indices 1..3. Segment*Action keys are
-			// route flavor text and remain unmapped; FightAction/DieAction above are
-			// combat-visible chat lines.
+			if key == "StartAction" && len(val) < 79 { // SetAct limit
+				cur.SegmentAction[0] = val
+				continue
+			}
+			// Segment1..3{X,Y,Range,Wait,Action} → indices 1..3.
 			if strings.HasPrefix(key, "Segment") && len(key) > 8 {
 				if i := int(key[7] - '0'); i >= 1 && i <= 3 {
 					switch key[8:] {
+					case "Action":
+						if len(val) < 79 {
+							cur.SegmentAction[i] = val
+						}
 					case "X":
 						cur.SegX[i] = int16(atoi(val))
 					case "Y":

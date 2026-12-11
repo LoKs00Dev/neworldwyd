@@ -45,6 +45,20 @@ func (d *Dispatcher) messageChat(w *world.World, s *world.Session, _ protocol.He
 		} else {
 			d.sendClientMessage(w, s, "Guild Chatting : On")
 		}
+	case "kingdomchat": // _MSG_MessageChat.cpp:129-138
+		s.KingChat = !s.KingChat
+		if s.KingChat {
+			d.sendClientMessage(w, s, "Kingdom Chatting : Off")
+		} else {
+			d.sendClientMessage(w, s, "Kingdom Chatting : On")
+		}
+	case "chatting": // _MSG_MessageChat.cpp:153-162
+		s.Chatting = !s.Chatting
+		if s.Chatting {
+			d.sendClientMessage(w, s, "Chatting : Off")
+		} else {
+			d.sendClientMessage(w, s, "Chatting : On")
+		}
 	case "guildon":
 		s.GuildDisable = false
 	case "guildoff":
@@ -55,6 +69,9 @@ func (d *Dispatcher) messageChat(w *world.World, s *world.Session, _ protocol.He
 		if s.MuteChat { // _MSG_MessageChat.cpp:175: the toggles above still work
 			d.sendClientMessage(w, s, noSpeak)
 			return
+		}
+		if e := w.Entity(s.Conn); e != nil {
+			payload = d.royaleCensor(e, payload)
 		}
 		// Public speech → everyone in view (HEADER.ID = speaker).
 		w.BroadcastInView(s.Conn, protocol.MsgMessageChat, payload)
@@ -77,8 +94,8 @@ func (d *Dispatcher) messageWhisper(w *world.World, s *world.Session, _ protocol
 		return
 	}
 	name := cstr(body.MobName[:])
-	channel := byte(0) // '-' guild or '=' party line
-	if name == "" && len(body.String) > 0 && (body.String[0] == '-' || body.String[0] == '=') {
+	channel := byte(0) // '-' guild, '=' party or '@' shout line
+	if name == "" && len(body.String) > 0 && (body.String[0] == '-' || body.String[0] == '=' || body.String[0] == '@') {
 		channel = body.String[0]
 	}
 	if channel == 0 && d.runCommand(w, s, name, body.String) {
@@ -101,10 +118,17 @@ func (d *Dispatcher) messageWhisper(w *world.World, s *world.Session, _ protocol
 	case '=':
 		d.partyChat(w, s, body)
 		return
+	case '@':
+		d.shoutChat(w, s, body)
+		return
 	}
 	// "/r" answers whoever whispered last (the "PM, /r" region of
 	// _MSG_MessageWhisper.cpp, pUser[conn].LastChat). No one yet: not connected.
 	if name == whisperReply {
+		if s.LastWhisperFrom == "" {
+			d.sendClientMessage(w, s, msgNoOneToReply)
+			return
+		}
 		name = s.LastWhisperFrom
 	}
 	target, _ := w.SessionByName(name)
@@ -142,6 +166,8 @@ func (d *Dispatcher) messageWhisper(w *world.World, s *world.Session, _ protocol
 
 // whisperReply is the target name the client sends for "/r".
 const whisperReply = "r"
+
+const msgNoOneToReply = "N\xe3o h\xe1 ningu\xe9m pra responder." // _NN_No_One_To_Reply (102)
 
 // whisperTextMax is the 7662 MSG_MessageWhisper.String size (frame offsets
 // 28..155); the receiver forces String[127] = 0.
@@ -217,6 +243,37 @@ func (d *Dispatcher) partyChat(w *world.World, s *world.Session, body protocol.M
 	}
 }
 
+// shoutCooldownMs is the shared wait between "@"/"@@" lines.
+const shoutCooldownMs = 3000
+
+// shoutChat routes "@@text" to the speaker's kingdom (clan), skipping players
+// with kingdomchat off, and "@text" to every player (the "Chat Reino" and "Chat
+// Cidadão" regions, _MSG_MessageWhisper.cpp:1516-1560). A refused line restarts
+// the wait, as in the legacy.
+func (d *Dispatcher) shoutChat(w *world.World, s *world.Session, body protocol.MsgWhisperBody) {
+	e := w.Entity(s.Conn)
+	if e == nil {
+		return
+	}
+	now, last := w.Now(), s.LastShout
+	s.LastShout = now
+	if last != 0 && now-last < shoutCooldownMs {
+		d.sendClientMessage(w, s, "Aguarde 3 segundos.")
+		return
+	}
+	kingdom := len(body.String) > 1 && body.String[1] == '@'
+	body.MobName = [16]byte{}
+	copy(body.MobName[:len(body.MobName)-1], e.Name)
+	out := body.Encode()
+	h := protocol.Header{Type: protocol.MsgMessageWhisper, ID: uint16(s.Conn)}
+	w.ForEachPlaying(s.Conn, func(ms *world.Session, me *world.Entity) {
+		if kingdom && (me.Clan != e.Clan || ms.KingChat) {
+			return
+		}
+		w.SendTo(ms, h, out)
+	})
+}
+
 // guildChatColor is the Color the legacy stamps on a guild line
 // (m->String[MESSAGE_LENGTH] = 3); the client only shows a "-" line as guild chat
 // when Color == 3 (TMFieldScene.cpp:17885).
@@ -286,6 +343,17 @@ var teleportCmds = map[string][2]int16{
 	"arch":    {1706, 1723},
 	"selados": {1843, 3652}, "amagos": {3910, 2878}, "agua": {1966, 1770},
 	"noatun": {1052, 1726},
+}
+
+// teleportCmdText is the panel each city command shows after the jump
+// (_MSG_MessageWhisper.cpp:745-862, Language.txt 544-554); the others are silent.
+var teleportCmdText = map[string]string{
+	"armia": "Teleportado para Armia.", // _NN_TP_ARMIA
+	"azran": "Teleportado para Azran.", // _NN_TP_AZRAN
+	"torre": "Teleportado para Torre.", // _NN_TP_TORRE
+	"erion": "Teleportado para Erion.", // _NN_TP_ERION
+	"gelo":  "Teleportado para Gelo.",  // _NN_TP_GELO
+	"agua":  "Bem vindo \xe0 Zona Elemental da \xc1gua",
 }
 
 // /kefra destinations and texts (_MSG_MessageWhisper.cpp:836-850). With the
@@ -418,7 +486,9 @@ func (d *Dispatcher) runCommand(w *world.World, s *world.Session, name string, a
 		return true
 	}
 	if dest, ok := teleportCmds[cmd]; ok {
-		d.paidTeleport(w, s, dest[0]+int16(w.Rand().Intn(3)), dest[1]+int16(w.Rand().Intn(3)))
+		if d.paidTeleport(w, s, dest[0]+int16(w.Rand().Intn(3)), dest[1]+int16(w.Rand().Intn(3))) && teleportCmdText[cmd] != "" {
+			d.sendClientMessage(w, s, teleportCmdText[cmd])
+		}
 		return true
 	}
 	if cmd == "rei" || cmd == "king" {
@@ -431,6 +501,8 @@ func (d *Dispatcher) runCommand(w *world.World, s *world.Session, name string, a
 	}
 	if cmd == "buffs" {
 		d.clearBuffs(w, s)
+		// The legacy sends it once per affect slot (inside its loop); once is enough.
+		d.sendClientMessage(w, s, "Voc\xea limpou sua barra de buffs.") // _NN_BUFFS (552)
 		return true
 	}
 	if cmd == "criar" || cmd == "create" { // /criar (pedido do usuário); /create do legado continua

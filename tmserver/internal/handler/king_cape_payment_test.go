@@ -2,6 +2,7 @@ package handler
 
 import (
 	"context"
+	"fmt"
 	"sync/atomic"
 	"testing"
 
@@ -192,7 +193,7 @@ func TestKingCapeSapphirePayment(t *testing.T) {
 			name: "short of the price", level: 219,
 			carry:     map[int]int16{0: sapphireUnit1, 1: sapphireUnit1, 2: sapphireUnit1},
 			wantCarry: map[int]int16{0: sapphireUnit1, 1: sapphireUnit1, 2: sapphireUnit1},
-			wantTexts: []string{"Sao necessarias 4 safiras."},
+			wantTexts: []string{fmt.Sprintf(msgNeedSapphire, 4)},
 		},
 		{
 			name: "level is checked before the sapphires", level: 218,

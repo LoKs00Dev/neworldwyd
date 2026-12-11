@@ -16,6 +16,13 @@ const tradeEmptyPos = 0xFF
 // resulting gold (_MSG_Trade.cpp: TradeMoney > 2000000000, _NN_Cant_get_more_than_2G).
 const maxTradeCoin = 2_000_000_000
 
+// Swap refusals for the other side (Language.txt 84/85/87), Windows-1252 bytes.
+const (
+	msgOpponentNoMoney = "A contraparte n\xe3o possui gold suficiente."                                           // _NN_Opponent_Havent_Money
+	msgEachNoSpace     = "Ambos os lados n\xe3o possuem espa\xe7o suficiente pra receber o item."                 // _NN_Each_Of_You_Havent_Space
+	msgOpponentNoSpace = "A contraparte n\xe3o possui espa\xe7o no invent\xe1rio para realizar transa\xe7\xf5es." // _NN_Opponent_Have_No_Space_To
+)
+
 // trade handles _MSG_Trade (0x0383), porting the legacy flow in
 // TMSrv/_MSG_Trade.cpp:
 //
@@ -207,9 +214,14 @@ func (d *Dispatcher) executeSwap(w *world.World, a, b *world.Session) {
 		d.removeTrade(w, a)
 		return
 	}
-	if a.Trade.Money > ea.Coin || b.Trade.Money > eb.Coin {
-		d.removeTrade(w, a)
-		return
+	// _MSG_Trade.cpp:288-299: the short side and its opponent each get their text.
+	for _, p := range [][2]*world.Session{{a, b}, {b, a}} {
+		if p[0].Trade.Money > w.Entity(p[0].Conn).Coin {
+			d.notify(w, p[0], NoticeNotEnoughMoney)
+			d.sendClientMessage(w, p[1], msgOpponentNoMoney)
+			d.removeTrade(w, a)
+			return
+		}
 	}
 	coinA := int64(ea.Coin) - int64(a.Trade.Money) + int64(b.Trade.Money)
 	coinB := int64(eb.Coin) - int64(b.Trade.Money) + int64(a.Trade.Money)
@@ -230,11 +242,16 @@ func (d *Dispatcher) executeSwap(w *world.World, a, b *world.Session) {
 		noRoomA, noRoomB := freeCarry(ea) < len(bItems), freeCarry(eb) < len(aItems)
 		putBack(ea, a.Trade.Slots, aItems) // not enough room → rollback
 		putBack(eb, b.Trade.Slots, bItems)
-		if noRoomA {
-			d.notify(w, a, NoticeNoEmptySlot)
-		}
-		if noRoomB {
-			d.notify(w, b, NoticeNoEmptySlot)
+		switch { // _MSG_Trade.cpp:308-326
+		case noRoomA && noRoomB:
+			d.sendClientMessage(w, a, msgEachNoSpace)
+			d.sendClientMessage(w, b, msgEachNoSpace)
+		case noRoomA:
+			d.notify(w, a, NoticeNoSpaceToTrade)
+			d.sendClientMessage(w, b, msgOpponentNoSpace)
+		default:
+			d.sendClientMessage(w, a, msgOpponentNoSpace)
+			d.notify(w, b, NoticeNoSpaceToTrade)
 		}
 		d.removeTrade(w, a)
 		return

@@ -759,6 +759,7 @@ type Character struct {
 	SubCelestialLevel  int32       `protobuf:"varint,68,opt,name=sub_celestial_level,json=subCelestialLevel,proto3" json:"sub_celestial_level,omitempty"`    // QuestInfo.Celestial.SubCelestialLevel: parked Sub-Celestial's level (issue #410)
 	SaveCelestial      []byte      `protobuf:"bytes,69,opt,name=save_celestial,json=saveCelestial,proto3" json:"save_celestial,omitempty"`                   // MobExtra.SaveCelestial[2]; layout owned by the tmServer (world.MarshalCelestialSheets), opaque here (issue #410)
 	DailyQuest         *DailyQuest `protobuf:"bytes,70,opt,name=daily_quest,json=dailyQuest,proto3" json:"daily_quest,omitempty"`                            // account-wide; absent on save = leave untouched
+	ExpHold            int64       `protobuf:"varint,71,opt,name=exp_hold,json=expHold,proto3" json:"exp_hold,omitempty"`                                    // MobExtra.Hold: EXP owed after deaths, paid by kill EXP first (MobKilled.cpp:557-571)
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -1281,6 +1282,13 @@ func (x *Character) GetDailyQuest() *DailyQuest {
 		return x.DailyQuest
 	}
 	return nil
+}
+
+func (x *Character) GetExpHold() int64 {
+	if x != nil {
+		return x.ExpHold
+	}
+	return 0
 }
 
 // DailyQuest is STRUCT_ACCOUNTFILE.QuestDiaria.
@@ -7380,7 +7388,7 @@ const file_api_db_v1_db_proto_rawDesc = "" +
 	"\x14LoadCharacterRequest\x12\x1d\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\x03R\taccountId\x12\x12\n" +
-	"\x04slot\x18\x02 \x01(\x05R\x04slot\"\xc0\x11\n" +
+	"\x04slot\x18\x02 \x01(\x05R\x04slot\"\xdb\x11\n" +
 	"\tCharacter\x12\x12\n" +
 	"\x04slot\x18\x01 \x01(\x05R\x04slot\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x14\n" +
@@ -7458,7 +7466,8 @@ const file_api_db_v1_db_proto_rawDesc = "" +
 	"\x13sub_celestial_level\x18D \x01(\x05R\x11subCelestialLevel\x12%\n" +
 	"\x0esave_celestial\x18E \x01(\fR\rsaveCelestial\x122\n" +
 	"\vdaily_quest\x18F \x01(\v2\x11.db.v1.DailyQuestR\n" +
-	"dailyQuest\"\x87\x01\n" +
+	"dailyQuest\x12\x19\n" +
+	"\bexp_hold\x18G \x01(\x03R\aexpHold\"\x87\x01\n" +
 	"\n" +
 	"DailyQuest\x12\x14\n" +
 	"\x05index\x18\x01 \x01(\x05R\x05index\x12\x1b\n" +

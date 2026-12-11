@@ -241,6 +241,7 @@ message Character {
   int32 sub_celestial_level = 68; // QuestInfo.Celestial.SubCelestialLevel: parked Sub-Celestial's level (issue #410)
   bytes save_celestial = 69; // MobExtra.SaveCelestial[2]; layout owned by the tmServer (world.MarshalCelestialSheets), opaque here (issue #410)
   DailyQuest daily_quest = 70; // account-wide; absent on save = leave untouched
+  int64 exp_hold = 71; // MobExtra.Hold: EXP owed after deaths, paid by kill EXP first (MobKilled.cpp:557-571)
 }
 
 // DailyQuest is STRUCT_ACCOUNTFILE.QuestDiaria.

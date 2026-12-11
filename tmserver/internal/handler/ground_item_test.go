@@ -224,7 +224,7 @@ func TestGroundItemDecay(t *testing.T) {
 
 // A drop on a taken cell moves to the first free cell of the 3x3 around it, row
 // by row (GetEmptyItemGrid, GetFunc.cpp:2002); with all nine taken the legacy
-// refuses with "Can't create object(item)" and the item stays in the bag.
+// refuses with _NN_Cant_Drop_Here (_MSG_DropItem.cpp:63-67) and the item stays in the bag.
 func TestDropFindsFreeCell(t *testing.T) {
 	addr, d, w, _ := startKefraServer(t, itemDB(1100))
 	c := enterWorld(t, addr)
@@ -236,7 +236,11 @@ func TestDropFindsFreeCell(t *testing.T) {
 		w.CreateGroundItem(world.Item{Index: 400}, 5, 5)
 	})
 	dropFrame(t, c, 0, 5, 5)
-	expect(t, c, protocol.MsgCNFDropItem)
+	p, _ := readUntil(t, c, protocol.MsgCNFDropItem)
+	var cnf protocol.MsgDropItemBody
+	if err := cnf.Decode(p); err != nil || cnf.SourType != world.ItemPlaceCarry || cnf.SourPos != 0 || cnf.GridX != 4 || cnf.GridY != 4 {
+		t.Fatalf("CNFDropItem = %+v (err %v), want carry slot 0 at the chosen cell (4,4)", cnf, err)
+	}
 	runInLoop(t, w, func() {
 		if gi := w.GroundItemAt(4, 4); gi == nil || gi.Item.Index != 1100 {
 			t.Fatalf("drop on a taken cell: (4,4) holds %v, want item 1100", gi)
@@ -253,12 +257,40 @@ func TestDropFindsFreeCell(t *testing.T) {
 	})
 	drainRaw(t, c)
 	dropFrame(t, c, 0, 5, 5)
-	if ty, _, ok := readMaybe(t, c); !ok || ty != protocol.MsgMessagePanel {
-		t.Errorf("full 3x3: got %#x ok=%v, want the client message", ty, ok)
-	}
+	expectPanel(t, c, noticeText[NoticeCantDropHere])
 	runInLoop(t, w, func() {
 		if _, e := w.SessionByName("Hero"); e.Carry[0].Index != 1100 {
 			t.Error("refused drop took the item from the bag")
+		}
+	})
+}
+
+// The client drops from the cargo window with SourType 2 (TMFieldScene.cpp
+// DropItem) and the legacy accepts it (_MSG_DropItem.cpp:85-96): the cargo slot
+// empties and the confirm names the cargo grid.
+func TestDropFromCargo(t *testing.T) {
+	db := itemDB(0)
+	db.accounts["tester"].cargo.Items[3] = world.Item{Index: 1100}
+	addr, d, w, _ := startKefraServer(t, db)
+	c := enterWorld(t, addr)
+	defer c.Close()
+	drainRaw(t, c)
+	runInLoop(t, w, func() { d.cfg.DropItem = true })
+
+	body := protocol.MsgDropItemBody{SourType: world.ItemPlaceCargo, SourPos: 3, GridX: 5, GridY: 5}
+	send(t, c, protocol.MsgDropItem, body.Encode())
+	p, _ := readUntil(t, c, protocol.MsgCNFDropItem)
+	var cnf protocol.MsgDropItemBody
+	if err := cnf.Decode(p); err != nil || cnf.SourType != world.ItemPlaceCargo || cnf.SourPos != 3 || cnf.GridX != 5 || cnf.GridY != 5 {
+		t.Fatalf("CNFDropItem = %+v (err %v), want cargo slot 3 at (5,5)", cnf, err)
+	}
+	runInLoop(t, w, func() {
+		s, _ := w.SessionByName("Hero")
+		if got := w.Cargo(s.AccountID).Items[3]; !got.Empty() {
+			t.Errorf("cargo slot 3 = %v after the drop, want empty", got)
+		}
+		if gi := w.GroundItemAt(5, 5); gi == nil || gi.Item.Index != 1100 {
+			t.Errorf("ground (5,5) holds %v, want item 1100", gi)
 		}
 	})
 }

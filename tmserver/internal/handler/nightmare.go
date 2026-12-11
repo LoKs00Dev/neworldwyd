@@ -192,11 +192,11 @@ func (d *Dispatcher) useNightmareScroll(w *world.World, s *world.Session, e *wor
 		return
 	}
 	if e.X/128 != nightmareOrigins[kind][0] || e.Y/128 != nightmareOrigins[kind][1] {
-		reject("N\xe3o \xe9 poss\xedvel usar este item aqui.")
+		reject(noticeText[NoticeCantUseHere]) // _MSG_UseItem.cpp:2552,2656,2760
 		return
 	}
 	if e.Leader != 0 && e.Leader != -1 {
-		reject("Somente o l\xedder do grupo pode usar este item.")
+		reject(msgRuneQuestLeader) // _NN_Party_Leader_Only
 		return
 	}
 	if !nightmareClass(kind, e.ClassMaster) {
@@ -212,7 +212,7 @@ func (d *Dispatcher) useNightmareScroll(w *world.World, s *world.Session, e *wor
 		return
 	}
 	if kind == 2 && e.NightmareEntries <= 0 {
-		reject("Saldo de entradas insuficiente; consulte /nt.")
+		reject("Entrada n\xe3o permitida. Cheque sua quantidade de entradas com o comando /nt") // _MSG_UseItem.cpp:2780
 		return
 	}
 	group := e.Carry[src].Index == int16(3324+kind)
@@ -222,7 +222,7 @@ func (d *Dispatcher) useNightmareScroll(w *world.World, s *world.Session, e *wor
 		limit = 3
 	}
 	if counted && cycle.Admissions >= limit {
-		reject("Limite de entradas do Pesadelo atingido.")
+		reject(msgRuneQuestFull) // _NN_Night_Limited
 		return
 	}
 	// Refuse unavailable content before charging anyone for an empty event.

@@ -45,7 +45,7 @@ func TestKefraDefeatNoticeOnLogin(t *testing.T) {
 			NextSpawnUnix: time.Now().Add(24 * time.Hour).Unix(), Revision: 1,
 		})
 	})
-	c := enterWorld(t, addr)
+	c := enterWorldKeepLogin(t, addr)
 	defer c.Close()
 	expectText(t, c, "A guilda Alfa derrotou Kefra!")
 }

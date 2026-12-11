@@ -44,6 +44,7 @@ func summonTemplate(name string) []byte {
 	b := make([]byte, 816)
 	copy(b[0:16], name)
 	const cs = 92
+	b[cs+13] = 3                                  // AttackRun: every real BaseSummon walks
 	binary.LittleEndian.PutUint32(b[cs+0:], 10)   // Level
 	binary.LittleEndian.PutUint32(b[cs+8:], 20)   // Damage
 	binary.LittleEndian.PutUint32(b[cs+16:], 100) // MaxHp
@@ -308,7 +309,7 @@ func TestBabyMountDoesNotExpireLikeSkillSummon(t *testing.T) {
 func TestBabyMountSpawnsOnLogin(t *testing.T) {
 	addr, stop, _ := startServerBabyMount(t, babyMountDB(world.Item{}, babyMountItem(2330, 80)))
 	defer stop()
-	c := enterWorld(t, addr)
+	c := enterWorldKeepLogin(t, addr)
 	defer c.Close()
 
 	pets := collectPets(t, c, time.Second)
@@ -327,6 +328,7 @@ func TestBabyMountGrowsWhenPetKillsMob(t *testing.T) {
 	copy(mob[0:16], "Rato")
 	mob[16] = 5 // hostile clan
 	const cs = 92
+	mob[cs+13] = 3                               // AttackRun
 	binary.LittleEndian.PutUint32(mob[cs+0:], 6) // higher than mount level 5
 	binary.LittleEndian.PutUint32(mob[cs+8:], 1)
 	binary.LittleEndian.PutUint32(mob[cs+16:], 1)
@@ -335,7 +337,7 @@ func TestBabyMountGrowsWhenPetKillsMob(t *testing.T) {
 
 	addr, stop, clock := startServerSummonWith(t, db, nil, babyMountSummons(), mob, 4, 3)
 	defer stop()
-	c := enterWorld(t, addr)
+	c := enterWorldKeepLogin(t, addr)
 	defer c.Close()
 	actionFrameAt(t, c, serverTime, 5, 5)
 
@@ -798,6 +800,7 @@ func TestSummonAssistsAgainstMob(t *testing.T) {
 	copy(mob[0:16], "Rato")
 	mob[16] = 5 // hostile clan
 	const cs = 92
+	mob[cs+13] = 3                                 // AttackRun
 	binary.LittleEndian.PutUint32(mob[cs+0:], 1)   // Level
 	binary.LittleEndian.PutUint32(mob[cs+8:], 1)   // Damage (harmless)
 	binary.LittleEndian.PutUint32(mob[cs+16:], 50) // MaxHp
@@ -873,6 +876,7 @@ func TestSummonFlaggedTemplateFights(t *testing.T) {
 	copy(mob[0:16], "Rato")
 	mob[16] = 5 // hostile clan
 	const cs = 92
+	mob[cs+13] = 3                                 // AttackRun
 	binary.LittleEndian.PutUint32(mob[cs+0:], 1)   // Level
 	binary.LittleEndian.PutUint32(mob[cs+8:], 1)   // Damage (harmless)
 	binary.LittleEndian.PutUint32(mob[cs+16:], 50) // MaxHp

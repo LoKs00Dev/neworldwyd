@@ -1,0 +1,1 @@
+ALTER TABLE character DROP COLUMN IF EXISTS exp_hold;

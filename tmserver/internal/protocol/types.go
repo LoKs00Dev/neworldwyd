@@ -251,7 +251,7 @@ const MsgSetHpMode Type = 0x0292
 
 // EncodeSetHpModeBody packs MSG_SetHpMode's body: Hp (uint32) + Mode (int16).
 func EncodeSetHpModeBody(hp uint32, mode int16) []byte {
-	b := make([]byte, 6)
+	b := make([]byte, 8) // sizeof(MSG_SetHpMode) is 20: 2 bytes of tail padding
 	binary.LittleEndian.PutUint32(b[0:4], hp)
 	binary.LittleEndian.PutUint16(b[4:6], uint16(mode))
 	return b

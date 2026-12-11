@@ -382,6 +382,8 @@ const (
 	nnNotOnSunday          = "N\xe3o \xe9 possivel utilizar domingo."                               // _NN_NotEquip_Saturday (390)
 )
 
+// summonGuild is /summonguild (_MSG_MessageWhisper.cpp:897-932, SummonGuild2
+// Server.cpp:6174).
 func (d *Dispatcher) summonGuild(w *world.World, s *world.Session) {
 	e := w.Entity(s.Conn)
 	if e == nil {
@@ -391,20 +393,32 @@ func (d *Dispatcher) summonGuild(w *world.World, s *world.Session) {
 		d.sendClientMessage(w, s, nnOnlyGuildMaster) // _MSG_MessageWhisper.cpp:910
 		return
 	}
-	if e.Guild == 0 || world.Village(e.X, e.Y) < 0 {
+	x, y := e.X, e.Y
+	if world.Village(x, y) < 0 || d.attrs != nil && d.attrs.At(int(x)/4, int(y)/4)&(attrNoSummon|attrPvPArena) != 0 {
+		d.notify(w, s, NoticeCantUseHere)
 		return
+	}
+	if e.Guild == 0 {
+		return
+	}
+	// A sub-guild medal (526..537, BASE_GetSubGuild) brings only the members
+	// standing in the city of the same number; 0 means no limit.
+	sub := 0
+	if medal := int(e.Equip[12].Index); medal >= 526 && medal <= 537 {
+		sub = (medal-526)%3 + 1
 	}
 	count := 0
 	w.ForEachPlaying(s.Conn, func(ts *world.Session, te *world.Entity) {
-		if count >= 350 || te.Guild != e.Guild {
+		if count >= 350 || te.Guild != e.Guild || sub != 0 && world.Village(te.X, te.Y) != sub {
 			return
 		}
-		x, y := e.X+int16(w.Rand().Intn(3)), e.Y+int16(w.Rand().Intn(3))
-		if ex, ey, ok := w.EmptyCellNear(x, y); ok {
-			x, y = ex, ey
+		d.teleportNear(w, ts, x, y)
+		switch count++; count {
+		case 30:
+			x, y = x+1, y+1
+		case 45:
+			x, y = x-2, y-2
 		}
-		d.doTeleport(w, ts, x, y)
-		count++
 	})
 }
 
@@ -504,19 +518,113 @@ func (d *Dispatcher) guildRelay(w *world.World, s *world.Session, payload []byte
 	if e.Guild != uint16(guild) || e.GuildLevel != guildLeaderLevel {
 		return
 	}
-	p := w.Persistence()
 	guildID, targetID := uint16(guild), uint16(target)
+	writes, after := d.guildRelationOutcome(w, guildID, targetID, kind)
+	if writes == nil {
+		after(w)
+		return
+	}
+	p := w.Persistence()
 	w.Go(s, func() func(*world.World, *world.Session) {
-		err := p.SetGuildRelation(context.Background(), guildID, targetID, kind)
+		var err error
+		for _, r := range writes {
+			if err = p.SetGuildRelation(context.Background(), r[0], r[1], kind); err != nil {
+				break
+			}
+		}
 		return func(w *world.World, s *world.Session) {
 			if err != nil {
 				d.log.Warn("guild relation failed", "conn", s.Conn, "guild", guildID, "target", targetID, "kind", kind, "err", err)
 				return
 			}
-			d.applyGuildRelation(guildID, targetID, kind)
-			d.sendWarInfoToGuild(w, guildID)
+			for _, r := range writes {
+				d.applyGuildRelation(r[0], r[1], kind)
+			}
+			after(w)
 		}
 	})
+}
+
+// Guild relation notices (Language.txt 210-212/221/286/287), Windows-1252 bytes.
+const (
+	ssWarDeclared      = "Guilda %s declarou guerra para a Guilda %s."                     // _SS_War_Declared
+	ssWarStarted       = "Guilda %s aceitou o desafio da Guilda %s."                       // _SS_War_Started
+	ssWarCanceled      = "Guilda %s solicitou o cancelamento da guerra com Guilda %s."     // _SS_War_Canceled
+	ssWarDeclareCancel = "Guilda %s cancelou a declara\xe7\xe3o de guerra \xe0 Guilda %s." // _SS_War_declare_canceled
+	ssAllyCanceled     = "Guilda %s finalizou alian\xe7a com Guilda %s."                   // _SS_Ally_Canceled
+	ssAllyDeclared     = "Guilda %s solicitou alian\xe7a com Guilda %s."                   // _SS_Ally_Declared
+)
+
+// guildRelationOutcome is the legacy DoWar/DoAlly decision (Server.cpp:8542-8690),
+// taken from the current state: the relation rows to write (guild, target; 0
+// clears) and what to tell the players once they are saved. nil writes means
+// nothing changes. Loop-only.
+func (d *Dispatcher) guildRelationOutcome(w *world.World, guildID, targetID uint16, kind world.GuildRelationKind) ([][2]uint16, func(*world.World)) {
+	name := func(id uint16) string {
+		gi, _ := w.GuildInfo(id)
+		return gi.Name
+	}
+	noop := func(*world.World) {}
+	guildNotice := func(w *world.World, id uint16, text string) { // SendGuildNotice
+		w.ForEachPlaying(-1, func(s *world.Session, e *world.Entity) {
+			if e.Guild == id {
+				d.sendClientMessage(w, s, text)
+			}
+		})
+	}
+	if kind == world.GuildRelationAlly {
+		cur := d.guildAllies[guildID]
+		switch {
+		case cur == 0 && targetID != 0:
+			return [][2]uint16{{guildID, targetID}}, func(w *world.World) {
+				d.noticeAll(w, fmt.Sprintf(ssAllyDeclared, name(guildID), name(targetID)))
+				d.sendWarInfoToGuild(w, guildID)
+			}
+		case cur != 0: // any request while allied ends the alliance
+			return [][2]uint16{{guildID, 0}}, func(w *world.World) {
+				d.noticeAll(w, fmt.Sprintf(ssAllyCanceled, name(guildID), name(cur)))
+				d.sendWarInfoToGuild(w, guildID)
+			}
+		}
+		return nil, func(w *world.World) { d.sendWarInfoToGuild(w, guildID) }
+	}
+	cur := d.guildWars[guildID]
+	if targetID != 0 {
+		if cur != 0 { // already at war: end it first (Server.cpp:8564-8569)
+			d.log.Info("war refused: already declared", "guild", guildID, "war", cur, "target", targetID)
+			return nil, noop
+		}
+		if d.guildWars[targetID] == guildID {
+			return [][2]uint16{{guildID, targetID}}, func(w *world.World) {
+				d.noticeAll(w, fmt.Sprintf(ssWarStarted, name(guildID), name(targetID)))
+				d.sendWarInfoToGuild(w, guildID)
+				d.sendWarInfoToGuild(w, targetID)
+			}
+		}
+		return [][2]uint16{{guildID, targetID}}, func(w *world.World) {
+			text := fmt.Sprintf(ssWarDeclared, name(guildID), name(targetID))
+			guildNotice(w, guildID, text)
+			guildNotice(w, targetID, text)
+		}
+	}
+	if cur == 0 {
+		return nil, noop
+	}
+	text := fmt.Sprintf(ssWarDeclareCancel, name(guildID), name(cur))
+	writes := [][2]uint16{{guildID, 0}}
+	mutual := d.guildWars[cur] == guildID
+	if mutual { // a running war ends for both sides
+		text = fmt.Sprintf(ssWarCanceled, name(guildID), name(cur))
+		writes = append(writes, [2]uint16{cur, 0})
+	}
+	return writes, func(w *world.World) {
+		if mutual {
+			d.sendWarInfoToGuild(w, guildID)
+			d.sendWarInfoToGuild(w, cur)
+		}
+		guildNotice(w, guildID, text)
+		guildNotice(w, cur, text)
+	}
 }
 
 func (d *Dispatcher) refreshGuildTag(w *world.World, id int) {

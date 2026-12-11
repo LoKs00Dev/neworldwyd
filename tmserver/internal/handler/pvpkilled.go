@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/level"
+	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/refine"
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/world"
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/worldevents"
 )
@@ -13,6 +14,9 @@ const (
 	maxCurKill = 200
 	maxTotKill = 32767
 )
+
+// guildArenaDeathItem drops where a player dies in a guild war area (MobKilled.cpp:3173).
+const guildArenaDeathItem = 431
 
 // pkPointMin/pkPointMax are the legacy SetPKPoint clamp bounds (GetFunc.cpp:
 // value<1→1, value>150→150); 0 is reserved to mean "never persisted" (see
@@ -43,9 +47,8 @@ const (
 //   - SameClan streak quirks (arena branch).
 //   - #ifdef PKDrop item-loss-on-death — disabled in the reference build
 //     (Basedef.h:89, `//#define PKDrop`); intentionally not ported.
-//   - extra.Hold/DEADPOINT banked-EXP-loss indirection — no analogue anywhere in
-//     this codebase; the victim's EXP loss below is an IMMEDIATE deduction
-//     instead (documented divergence in intent vs. mechanism).
+//   - DEADPOINT is always on (the shipped gameconfig); the EXP loss is banked
+//     in ExpHold like the legacy extra.Hold (bankDeathExp).
 func (d *Dispatcher) pvpKilled(w *world.World, killer, victim *world.Entity) {
 	ks := w.Session(killer.ID)
 	vs := w.Session(victim.ID)
@@ -94,6 +97,13 @@ func (d *Dispatcher) pvpKilledInZone(w *world.World, ks, vs *world.Session, kill
 	if vs != nil {
 		d.sendClientMessage(w, vs, inArenaNoExpLoss)
 	}
+	// A death inside a guild war area drops item 431 on the victim's cell
+	// (MobKilled.cpp:3168-3176): SetItemBonus(item, 0, 0, 0), then rand()%4.
+	if world.Arena(victim.X, victim.Y) >= 0 {
+		it := world.Item{Index: guildArenaDeathItem}
+		refine.ItemBonus(&it, 0, false, 0, d.bonusItem(it.Index), w.Rand().Rand)
+		d.dropToGround(w, it, victim.X, victim.Y, int16(w.Rand().Intn(4)))
+	}
 	if pkGuilty(victim) {
 		return
 	}
@@ -123,13 +133,13 @@ func (d *Dispatcher) pvpKilledInField(w *world.World, ks, vs *world.Session, kil
 	// Mortals below FREEEXP lose nothing (MobKilled.cpp:3248).
 	protected := victim.ClassMaster == classMasterMortal && victim.Level < 35
 	if loss > 0 && !protected {
-		victim.Exp -= loss
-		if victim.Exp < 0 {
-			victim.Exp = 0
-		}
+		d.bankDeathExp(victim, loss)
+		d.sendDeathExpNotice(w, vs, victim, loss)
 		if vs != nil {
-			d.sendChatText(w, vs, fmt.Sprintf("Voce perdeu %d pontos de experiencia", loss))
+			d.sendEtc(w, vs, victim) // MobKilled.cpp:3261
 		}
+	} else if protected {
+		d.sendDeathExpNotice(w, vs, victim, 0)
 	}
 
 	lost := pvpLostPk(victim.PKPoint, pkGuilty(victim), atWar)

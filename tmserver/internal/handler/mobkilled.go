@@ -268,11 +268,11 @@ func babyMountGrowthThreshold(mount world.Item) uint8 {
 
 // sendMobKill is the legacy GridMulticast of MSG_CNFMobKill (MobKilled.cpp:1435):
 // every in-view player gets its OWN Exp (SendFunc.cpp:1028-1031), which the
-// client uses for the EXP gain. Hold (EXP banking) is not modeled → 0.
+// client uses for the EXP gain, with its own Hold debt (SendFunc.cpp:1031).
 func sendMobKill(w *world.World, mob *world.Entity, killerID int) {
 	w.ForEachInViewAt(mob.X, mob.Y, -1, func(s *world.Session, e *world.Entity) {
 		w.SendTo(s, protocol.Header{Type: protocol.MsgCNFMobKill, ID: protocol.IDScene},
-			protocol.EncodeCNFMobKillBody(0, uint16(mob.ID), uint16(killerID), e.Exp))
+			protocol.EncodeCNFMobKillBody(int32(e.ExpHold), uint16(mob.ID), uint16(killerID), e.Exp))
 	})
 }
 
@@ -373,6 +373,17 @@ func (d *Dispatcher) applyMobExp(w *world.World, ks *world.Session, killer *worl
 	}
 	if d.expRatePct > 0 {
 		gain = max(gain*int64(d.expRatePct)/100, 1)
+	}
+	// Kill EXP pays the death debt first; only the rest reaches Exp
+	// (MobKilled.cpp:557-571).
+	if killer.ExpHold > 0 {
+		paid := min(gain, killer.ExpHold)
+		killer.ExpHold -= paid
+		gain -= paid
+		if gain == 0 {
+			d.log.Info("exp paid hold", "name", killer.Name, "paid", paid, "hold", killer.ExpHold)
+			return
+		}
 	}
 	previousExp := killer.Exp
 	killer.Exp += gain

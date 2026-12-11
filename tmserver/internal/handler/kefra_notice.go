@@ -32,10 +32,20 @@ func (d *Dispatcher) announceKefraDefeat(w *world.World, killer *world.Entity) s
 	return notice
 }
 
-// sendKefraNotice repeats the defeat notice to a character entering the world
-// while Kefra stays defeated (ProcessDBMessage.cpp:1179).
-func (d *Dispatcher) sendKefraNotice(w *world.World, s *world.Session) {
+// legacyCitizenDropBonus is the global Citizen (Server.cpp:649). Nothing else
+// reads it: the login line below is the only thing it ever did.
+const legacyCitizenDropBonus = 80
+
+const dnTownspeopleFmt = "Por ser cidad\xe3o deste servidor voc\xea ganhou %d B\xf4nus Drop." // _DN_TOWNSPEOPLE (423)
+
+// sendLoginNotices sends the enter-world panels in the legacy order
+// (ProcessDBMessage.cpp:1178-1212): the Kefra defeat notice while Kefra stays
+// defeated, then the townspeople line every login. The kingdom-war bonus and
+// guild notice between them are never set in the legacy (g_pRvrWar.Bonus,
+// g_quests.MsgGuild), so they are not ported.
+func (d *Dispatcher) sendLoginNotices(w *world.World, s *world.Session) {
 	if st, loaded := w.KefraState(); loaded && st.Defeated && st.DefeatNotice != "" {
 		d.sendClientMessage(w, s, st.DefeatNotice)
 	}
+	d.sendClientMessage(w, s, fmt.Sprintf(dnTownspeopleFmt, legacyCitizenDropBonus))
 }

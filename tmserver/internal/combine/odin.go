@@ -30,9 +30,8 @@ const (
 // blockedItem747 is already declared in match.go; reused here (Item[747]
 // blocks every Odin recipe the same way it blocks Anct).
 
-// maxItemListOdin mirrors handler.maxItemList — MAX_ITEMLIST is undocumented;
-// same UNVERIFIED placeholder used everywhere else in this fork.
-const maxItemListOdin = 30000
+// maxItemListOdin mirrors handler.maxItemList: MAX_ITEMLIST 6500 (Basedef.h:199).
+const maxItemListOdin = 6500
 
 // MatchOdin is the GetMatchCombineOdin port. items must have exactly 8
 // elements (protocol.MaxCombine / MAX_COMBINE, Basedef.h:173); a short slice

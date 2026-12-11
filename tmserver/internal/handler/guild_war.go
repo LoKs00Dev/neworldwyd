@@ -15,11 +15,11 @@ import (
 const (
 	defaultGuildWarDay  = time.Sunday // GuildDay 0; /gm +guildday
 	defaultGuildWarHour = 20          // GuildHour, server local time; /gm +guildhour
-	guildWarMaxSummon   = 26          // NumGuildBattle
-	guildChallengeFame  = 100
-	guildTaxBar         = 4011
-	guildTaxBarValue    = 1_000_000_000
-	guildNoatum         = 4 // owned by whoever holds the other four; never contested
+	guildWarMaxSummon  = 26          // NumGuildBattle
+	guildChallengeFame = 100
+	guildTaxBar        = 4011
+	guildTaxBarValue   = 1_000_000_000
+	guildNoatum        = 4 // owned by whoever holds the other four; never contested
 
 	msgGuildChampionNoSelf = "Dono da zona de guilda n\xe3o pode desafiar a si mesmo."
 	msgGuildOnlyMaster     = "Somente o mestre de guilda pode desafiar para uma guerra de guildas."

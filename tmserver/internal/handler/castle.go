@@ -2,6 +2,7 @@ package handler
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/content"
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/protocol"
@@ -63,11 +64,25 @@ func (d *Dispatcher) tickCastle(w *world.World) {
 		d.cleanupCastle(w)
 		d.persistCastle(w, -1, -1, false, "")
 	}
-	if d.tickCount%weatherTickPeriod == 0 && d.events.castle.TickMinute() {
-		d.cleanupCastle(w)
-		d.persistCastle(w, -1, -1, false, "")
+	if d.tickCount%weatherTickPeriod == 0 {
+		_, _, clear := d.events.castle.State()
+		if d.events.castle.TickMinute() {
+			d.cleanupCastle(w)
+			d.persistCastle(w, -1, -1, false, "")
+		} else if clear == 1 {
+			d.noticeArea(w, castleNoticeBox, msgCastleInitialize) // CCastleZakum.cpp:347-351
+		}
 	}
 }
+
+// castleNoticeBox is the SendNoticeArea rectangle of CCastleZakum.cpp:219,350.
+var castleNoticeBox = areaBox{2176, 1160, 2300, 1276}
+
+const (
+	msgCastleBossKilled = "%s derrotou Boss da Quest 2 Castelos.."         // _SN_CastleQuest_Killed (163)
+	msgCastleInitialize = "Quest 2 Castelos reiniciar\xe1 em 10 segundos." // _NN_CastleQuest_Initialize (164)
+	msgReceiveGold      = "Voc\xea recebeu %d Gold."                          // _DN_receive_D_gold (294)
+)
 
 func (d *Dispatcher) castleMoveAllowed(conn int, x, y int16) bool {
 	level, _, _ := d.events.castle.State()
@@ -109,12 +124,23 @@ func (d *Dispatcher) castleBossKilled(w *world.World, reward, mob *world.Entity)
 	if mob.GenIndex != int16(q.Boss[0]) && mob.GenIndex != int16(q.Boss[1]) {
 		return
 	}
+	d.noticeArea(w, castleNoticeBox, fmt.Sprintf(msgCastleBossKilled, reward.Name)) // CCastleZakum.cpp:218-219
 	d.events.castle.MarkClear()
-	d.rewardCastlePlayer(w, reward, q)
+	// The killer's party leader is paid, then (PartyPrize) the leader's current
+	// party members in play (CCastleZakum.cpp:224-286).
+	leader := reward
+	if reward.Leader > 0 && reward.Leader < world.MaxUser {
+		if le := w.Entity(reward.Leader); le != nil {
+			leader = le
+		}
+	}
+	d.rewardCastlePlayer(w, leader, q)
 	if q.PartyPrize {
-		for i := 0; i < world.MaxParty; i++ {
-			id := d.castleParty[i]
-			if id == 0 || id == reward.ID {
+		for _, id := range leader.PartyList {
+			if id <= 0 || id >= world.MaxUser {
+				continue
+			}
+			if ps := w.Session(id); ps == nil || ps.Mode != world.UserPlay {
 				continue
 			}
 			if e := w.Entity(id); e != nil {
@@ -147,31 +173,37 @@ func (d *Dispatcher) castleKeyDrop(w *world.World, reward *world.Entity, it worl
 
 func (d *Dispatcher) rewardCastlePlayer(w *world.World, e *world.Entity, q content.CastleQuest) {
 	s := w.Session(e.ID)
-	for _, prize := range q.Prize {
-		if prize.Index == 0 {
-			continue
+	// Each prize goes through PutItem (Server.cpp:1059): only in play, and a
+	// full inventory loses it with the no-space notice. EXP and gold are paid
+	// whatever the mode, as in the source.
+	if s != nil && s.Mode == world.UserPlay {
+		for _, prize := range q.Prize {
+			if prize.Index == 0 {
+				continue
+			}
+			it := world.Item{Index: prize.Index}
+			for i, effect := range prize.Effects {
+				it.Effects[i] = world.Effect{Effect: effect[0], Value: effect[1]}
+			}
+			d.newbiePutItem(w, s, e, it)
 		}
-		slot := firstFreeTradeSlot(e)
-		if slot < 0 {
-			break
-		}
-		it := world.Item{Index: prize.Index}
-		for i, effect := range prize.Effects {
-			it.Effects[i] = world.Effect{Effect: effect[0], Value: effect[1]}
-		}
-		e.Carry[slot] = it
+	}
+	if idx := int(e.ClassMaster); idx < len(q.ExpPrize) && q.ExpPrize[idx] != 0 && !archExpLocked(e) {
+		e.Exp += q.ExpPrize[idx]
 		if s != nil {
-			d.sendSlot(w, s, world.ItemPlaceCarry, slot, it)
+			d.sendClientMessage(w, s, fmt.Sprintf(msgGetExp, q.ExpPrize[idx])) // CCastleZakum.cpp:241-242
 		}
 	}
-	if idx := int(e.ClassMaster); idx < len(q.ExpPrize) {
-		if !archExpLocked(e) {
-			e.Exp += q.ExpPrize[idx]
+	// Over 2G the gold is refused, not capped (CCastleZakum.cpp:245-258).
+	if q.CoinPrize != 0 {
+		if int64(e.Coin)+int64(q.CoinPrize) <= coinCap {
+			e.Coin += q.CoinPrize
+			if s != nil {
+				d.sendClientMessage(w, s, fmt.Sprintf(msgReceiveGold, q.CoinPrize))
+			}
+		} else if s != nil {
+			d.notify(w, s, NoticeCantGetMore2G)
 		}
-	}
-	e.Coin += q.CoinPrize
-	if e.Coin > coinCap {
-		e.Coin = coinCap
 	}
 	if s != nil {
 		d.sendScore(w, s, e)

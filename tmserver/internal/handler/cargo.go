@@ -10,6 +10,12 @@ import (
 // coin are int32 and must never exceed this, or the client/server overflow.
 const maxCoin = 2_000_000_000
 
+// sendCargoCoin is SendCargoCoin (SendFunc.cpp:1341): a MSG_STANDARDPARM with
+// HEADER.ID = ESCENE_FIELD.
+func sendCargoCoin(w *world.World, s *world.Session, coin int32) {
+	w.SendTo(s, protocol.Header{Type: protocol.MsgUpdateCargoCoin, ID: protocol.IDScene}, protocol.EncodeStandardParm(coin))
+}
+
 // openCargo shows the account warehouse to the client: the cargo gold plus every
 // occupied vault slot. Triggered by clicking the cargo-guard NPC (Merchant==2).
 func (d *Dispatcher) openCargo(w *world.World, s *world.Session) {
@@ -17,7 +23,7 @@ func (d *Dispatcher) openCargo(w *world.World, s *world.Session) {
 	if cargo == nil {
 		return
 	}
-	w.Send(s, protocol.MsgUpdateCargoCoin, protocol.EncodeUpdateCargoCoin(cargo.Coin))
+	sendCargoCoin(w, s, cargo.Coin)
 	for slot := range cargo.Items {
 		if cargo.Items[slot].Empty() {
 			continue
@@ -98,6 +104,6 @@ func (d *Dispatcher) withdraw(w *world.World, s *world.Session, _ protocol.Heade
 // gold (MSG_UpdateCargoCoin).
 func (d *Dispatcher) echoCargoCoin(w *world.World, s *world.Session, e *world.Entity, cargoCoin int32, echo protocol.Type, payload []byte) {
 	w.SendTo(s, protocol.Header{Type: echo, ID: protocol.IDScene}, payload)
-	w.Send(s, protocol.MsgUpdateCargoCoin, protocol.EncodeUpdateCargoCoin(cargoCoin))
+	sendCargoCoin(w, s, cargoCoin)
 	d.sendEtc(w, s, e)
 }

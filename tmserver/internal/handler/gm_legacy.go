@@ -168,6 +168,11 @@ func (d *Dispatcher) runLegacyGM(w *world.World, s *world.Session, line string) 
 			d.partyDif = n
 			d.sendClientMessage(w, s, "PARTY DIF")
 		}
+	case "battleroyal": // +battleroyal <item>: reward; 0 turns the event off (imple.cpp:930)
+		if n := num(1); len(f) > 1 && n >= 0 && n < 6500 { // MAX_ITEMLIST
+			d.royale.item = n
+			d.sendClientMessage(w, s, "CHANGE BATTLE ROYAL REWARD")
+		}
 	case "statsapphire": // +statsapphire (0-64): Mestre Haby's price
 		if n := num(1); len(f) > 1 && n >= 0 && n <= 64 {
 			d.statSapphire = n
@@ -500,7 +505,7 @@ func (d *Dispatcher) legacyGMSet(w *world.World, s *world.Session, e *world.Enti
 			it.Effects[k] = world.Effect{Effect: uint8(num(3 + 2*k)), Value: uint8(num(4 + 2*k))}
 		}
 		e.Carry[slot] = it
-		w.Send(s, protocol.MsgCNFGetItem, slotPayload(slot))
+		d.sendSlot(w, s, world.ItemPlaceCarry, slot, it) // PutItem's SendItem (Server.cpp:1079)
 		d.log.Info("gm item", "account", s.AccountName, "item", it.Index, "effects", it.Effects, "slot", slot)
 	default:
 		return false

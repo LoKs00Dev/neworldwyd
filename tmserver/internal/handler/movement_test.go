@@ -2,6 +2,7 @@ package handler
 
 import (
 	"context"
+	"fmt"
 	"io"
 	"log/slog"
 	"net"
@@ -48,6 +49,16 @@ func startServerClock(t *testing.T, persist world.Persistence) (string, func(), 
 // USER_PLAY. It drains the CNFAccountLogin and CNFCharacterLogin responses.
 func enterWorld(t *testing.T, addr string) net.Conn {
 	t.Helper()
+	c := enterWorldKeepLogin(t, addr)
+	drainLoginNotices(t, c)
+	return c
+}
+
+// enterWorldKeepLogin is enterWorld without draining the frames that follow
+// the login score (affects, pets, Kefra and townspeople panels), for tests
+// that assert on them.
+func enterWorldKeepLogin(t *testing.T, addr string) net.Conn {
+	t.Helper()
 	n := claimTestAccount(addr)
 	c := &testAccountConn{Conn: dial(t, addr), release: func() { releaseTestAccount(addr, n) }}
 	if ty := loginRetry(t, c, testAccountName(n)); ty != protocol.MsgCNFAccountLogin {
@@ -59,16 +70,36 @@ func enterWorld(t *testing.T, addr string) net.Conn {
 	if ty, _ := read(t, c); ty != protocol.MsgCNFCharacterLogin {
 		t.Fatalf("character login failed: %#x", ty)
 	}
-	drainLoginScore(t, c)
+	if ty, _, ok := readMaybe(t, c); ok && ty != protocol.MsgUpdateScore {
+		t.Fatalf("post-login frame = %#x, want UpdateScore", ty)
+	}
 	return c
 }
 
 // drainLoginScore consumes the _MSG_UpdateScore the server sends on entering the
-// world (enterWorldView), so gameplay assertions see only their own responses.
+// world (enterWorldView) and the login panels up to the _DN_TOWNSPEOPLE line
+// that closes them (sendLoginNotices), so gameplay assertions see only their
+// own responses.
 func drainLoginScore(t *testing.T, c net.Conn) {
 	t.Helper()
 	if ty, _, ok := readMaybe(t, c); ok && ty != protocol.MsgUpdateScore {
 		t.Fatalf("post-login frame = %#x, want UpdateScore", ty)
+	}
+	drainLoginNotices(t, c)
+}
+
+// drainLoginNotices reads up to the closing _DN_TOWNSPEOPLE panel of a login.
+func drainLoginNotices(t *testing.T, c net.Conn) {
+	t.Helper()
+	want := fmt.Sprintf(dnTownspeopleFmt, legacyCitizenDropBonus)
+	for {
+		ty, payload, ok := readMaybe(t, c)
+		if !ok {
+			t.Fatal("login ended without the townspeople panel")
+		}
+		if ty == protocol.MsgMessagePanel && cstr(payload) == want {
+			return
+		}
 	}
 }
 
@@ -265,6 +296,54 @@ func TestMoveOutOfBoundsDropped(t *testing.T) {
 	actionFrame(t, mover, serverTime, 99)
 	if ty, _, ok := readMaybe(t, watcher); ok {
 		t.Errorf("watcher received %#x; out-of-bounds action should be dropped", ty)
+	}
+}
+
+// TestMoveGuards covers _MSG_Action.cpp:138-175 without the crack counting (owner
+// decision 10/12): the speed is cut to the server's move tier before the relay,
+// a second stop in a row is dropped, and a jump past the view grid is refused
+// (past twice it the mover gets an Action3 back to the server position).
+func TestMoveGuards(t *testing.T) {
+	addr, stop, _ := startServerClock(t, movementDB())
+	defer stop()
+	mover := enterWorld(t, addr)
+	defer mover.Close()
+	watcher := enterWorld(t, addr)
+	defer watcher.Close()
+
+	actionFrame(t, mover, serverTime, 6) // Speed 30, bare tier 2
+	ty, payload, ok := readMaybe(t, watcher)
+	var got protocol.MsgActionBody
+	if !ok || ty != protocol.MsgAction || got.Decode(payload) != nil || got.Speed != 2 {
+		t.Fatalf("relay = %#x speed %d ok=%v, want MsgAction at speed 2", ty, got.Speed, ok)
+	}
+
+	stopAt := func(x int16) {
+		actionFrameBody(t, mover, serverTime, protocol.MsgAction2, protocol.MsgActionBody{PosX: 6, PosY: 6, Speed: 2, TargetX: x, TargetY: 6})
+	}
+	stopAt(7)
+	if ty, _, ok := readMaybe(t, watcher); !ok || ty != protocol.MsgAction2 {
+		t.Fatalf("first stop: watcher got %#x ok=%v, want MsgAction2", ty, ok)
+	}
+	stopAt(8)
+	if ty, _, ok := readMaybe(t, watcher); ok {
+		t.Fatalf("second stop in a row relayed as %#x; want dropped", ty)
+	}
+}
+
+func TestMoveFarJumpSnapsBack(t *testing.T) {
+	addr, stop, _ := startServerClock(t, movementDB())
+	defer stop()
+	c := enterWorld(t, addr)
+	defer c.Close()
+
+	// 75 cells from (5,5): past twice VIEWGRID. The jump guard runs before the
+	// grid bounds check, like the legacy.
+	actionFrame(t, c, serverTime, 80)
+	p, _ := readUntil(t, c, protocol.MsgAction3)
+	var back protocol.MsgActionBody
+	if err := back.Decode(p); err != nil || back.TargetX != 5 || back.TargetY != 5 || back.Speed != 6 {
+		t.Fatalf("snap-back = %+v (err %v), want Action3 to (5,5) at speed 6", back, err)
 	}
 }
 

@@ -108,7 +108,7 @@ func TestAffectsDoNotLeakAcrossCharacters(t *testing.T) {
 // contaminate the persisted base score. The character carries a live +CON buff
 // (Type 14) and a live +Special buff (Type 15); those raise the EFFECTIVE stats
 // at read time but the save must still carry the untouched base Con and
-// BaseSpecial (buffs are recomputed on login, never baked in — docs/ARQUITETURA.md's
+// BaseSpecial (buffs are recomputed on login, never baked in — CLAUDE.md's
 // single-owner/effective-getter invariant).
 func TestSkillStatePersistsRoundTrip(t *testing.T) {
 	db := newDB()

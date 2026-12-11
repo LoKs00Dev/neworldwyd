@@ -131,6 +131,36 @@ func TestPartyAcceptWithoutInvite(t *testing.T) {
 	}
 }
 
+// TestPartyAcceptRefusalsTellTheInvitee: a refused accept shows the legacy panel
+// to the invitee instead of failing silently (_MSG_AcceptParty.cpp:49-53,113).
+func TestPartyAcceptRefusalsTellTheInvitee(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		setup func(le *world.Entity)
+		want  string
+	}{
+		{"leader joined another party", func(le *world.Entity) { le.Leader = 3 }, msgOtherPartysMember},
+		{"party full", func(le *world.Entity) {
+			for i := range le.PartyList {
+				le.PartyList[i] = 100 + i
+			}
+		}, msgPartysFull},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			addr, _, w, _ := startKefraServer(t, partyDB())
+			a := enterWorldAs(t, addr, "tester") // conn 1 (leader)
+			defer a.Close()
+			b := enterWorldAs(t, addr, "tradeb") // conn 2 (invitee)
+			defer b.Close()
+			reqPartyFrame(t, a, 1, 2)
+			expectPartyFrame(t, b, protocol.MsgSendReqParty)
+			runInLoop(t, w, func() { tc.setup(w.Entity(1)) })
+			acceptPartyFrame(t, b, 1, "Hero")
+			expectPanel(t, b, tc.want)
+		})
+	}
+}
+
 func TestPartyAddMemberFull(t *testing.T) {
 	leader := &world.Entity{}
 	for i := range leader.PartyList {

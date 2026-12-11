@@ -2,9 +2,9 @@ package handler
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/level"
-	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/protocol"
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/world"
 )
 
@@ -13,21 +13,27 @@ const archCrystalFirstItem = 4106
 // useArchCrystal restores Vol 187 with the intended Arch/356+ prerequisites.
 // The local C++ comments those checks out; issue #327 deliberately restores them.
 func (d *Dispatcher) useArchCrystal(w *world.World, s *world.Session, e *world.Entity, src int) {
+	// Legacy refusals are SendClientMessage panels, then SendItem (_MSG_UseItem.cpp:3366-3404).
 	reject := func(message string) {
-		d.sendChatText(w, s, message)
+		d.sendClientMessage(w, s, message)
 		d.sendSlot(w, s, world.ItemPlaceCarry, src, e.Carry[src])
 	}
-	if e.ClassMaster != classMasterArch || e.Level < 355 {
-		reject("Quest permitida somente a Archs de nivel 356 ou superior.")
+	if e.ClassMaster != classMasterArch {
+		reject("Quest permitida somente \xe0 Archs.") // :3368-3372 (commented out in the C++)
 		return
 	}
-	stage := int(e.Carry[src].Index) - archCrystalFirstItem + 1
+	if e.Level < 355 {
+		reject(fmt.Sprintf(dnLevelLimitFm, 356)) // :3375-3380 (commented out in the C++)
+		return
+	}
+	idx := e.Carry[src].Index
+	stage := int(idx) - archCrystalFirstItem + 1
 	if stage <= int(e.ArchCrystalStage) {
-		reject("Voce ja concluiu esta etapa da quest dos cristais.")
+		reject(msgYouveDoneAlready) // :3385-3397
 		return
 	}
 	if stage != int(e.ArchCrystalStage)+1 || stage > 4 {
-		reject("Conclua a etapa anterior da quest dos cristais primeiro.")
+		reject(nnNeedBeforeQuest) // :3399-3404
 		return
 	}
 	staged := *e
@@ -66,12 +72,12 @@ func (d *Dispatcher) useArchCrystal(w *world.World, s *world.Session, e *world.E
 		}
 		d.sendScore(w, s, e)
 		d.sendEtc(w, s, e)
-		motion := protocol.EncodeMotion(motionLevelUp, motionLevelUpParm)
-		w.Send(s, protocol.MsgMotion, motion)
-		w.BroadcastInView(e.ID, protocol.MsgMotion, motion)
-		d.sendChatText(w, s, "Etapa da quest dos cristais concluida.")
+		d.playUnlockEmote(w, s)                                                     // SendEmotion(conn, 14, 3), :3449
+		d.sendClientMessage(w, s, fmt.Sprintf(msgPlayQuest, d.itemNames[int(idx)])) // _DN_Play_Quest, :3451-3452
 	})
 }
+
+const nnNeedBeforeQuest = "Antes voc\xea deve concluir a quest anterior." // _NN_Need_BeforeQuest (382)
 
 // saveArchQuest commits rewards and consumed ingredients together before
 // exposing success. UserWaitDB blocks repeated item/combine requests meanwhile.

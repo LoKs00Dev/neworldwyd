@@ -48,6 +48,22 @@ func (d *Dispatcher) removeSamaritano(w *world.World, e *world.Entity) {
 	}
 }
 
+// affectHide is affect 28, Invisibilidade (Basedef.cpp:4424).
+const affectHide = 28
+
+// removeHide ports DoRemoveHide (Server.cpp:9107): a class-3 player loses
+// invisibility when attacking or being targeted (_MSG_Attack.cpp:271, 314).
+func (d *Dispatcher) removeHide(w *world.World, e *world.Entity) {
+	if !world.IsPlayer(e.ID) || e.Class != 3 || !e.ClearFirstAffect(affectHide) {
+		return
+	}
+	d.refreshScore(e)
+	if s := w.Session(e.ID); s != nil {
+		d.sendScore(w, s, e)
+		d.sendAffect(w, s, e)
+	}
+}
+
 // attack handles _MSG_Attack / _MSG_AttackOne / _MSG_AttackTwo (0x0367/039D/039E),
 // handlers/_MSG_Attack.md. Damage is SERVER-AUTHORITATIVE: the client's Dam[]
 // damage is recomputed via the combat formulas (game-rules.md §4) and overwritten
@@ -156,6 +172,7 @@ func (d *Dispatcher) attack(w *world.World, s *world.Session, h protocol.Header,
 		body.ReqMp = int16(s.ReqMp)
 	}
 
+	d.removeHide(w, e)
 	// Swinging drops Samaritano (_MSG_Attack.cpp:274), before the damage loop.
 	d.removeSamaritano(w, e)
 
@@ -164,7 +181,6 @@ func (d *Dispatcher) attack(w *world.World, s *world.Session, h protocol.Header,
 	atkDamage := int(d.effectiveDamage(e))
 	doubleCritical := uint8(0)
 	doubleCriticalReady := false
-	var healExp int64
 	var hpSyncTargets []int
 	// Mobs slain by this packet. The legacy multicasts the attack (CurrentExp
 	// still pre-kill) BEFORE MobKilled (_MSG_Attack.cpp:1743-1760); the client
@@ -183,6 +199,7 @@ func (d *Dispatcher) attack(w *world.World, s *world.Session, h protocol.Header,
 			writeDamage(payload, i, 0)
 			continue
 		}
+		d.removeHide(w, target)
 		// Per-entry claim: -1 marks a skill hit; everything else resolves as
 		// melee. The legacy cracks claims other than -2/-1/0 (_MSG_Attack.cpp:355),
 		// but the 12000 client's melee encoding is UNVERIFIED and the claimed
@@ -359,7 +376,6 @@ func (d *Dispatcher) attack(w *world.World, s *world.Session, h protocol.Header,
 			}
 		} else if dmg < 0 && cast.isSkill && cast.spell.InstanceType == 6 {
 			// Heal: a negative Dam is the healed amount; clamp to the target's max.
-			before := target.HP
 			target.HP += d.foemaHealAmount(target, -int32(dmg))
 			if m := effectiveMaxHP(target); target.HP > m {
 				target.HP = m
@@ -368,7 +384,6 @@ func (d *Dispatcher) attack(w *world.World, s *world.Session, h protocol.Header,
 				ts.ReqHp = target.HP
 				setReqHp(ts, target)
 			}
-			healExp += healExpGain(e, target, before)
 		}
 		// A struck mob either dies (rewards) or records the attacker in its
 		// EnemyList — and drags its spawn group into the fight (SetBattle +
@@ -392,16 +407,8 @@ func (d *Dispatcher) attack(w *world.World, s *world.Session, h protocol.Header,
 		writeDamage(payload, i, int32(dmg))
 	}
 
-	if healExp > 0 && !archExpLocked(e) {
-		if healExp > 200 {
-			healExp = 200
-		}
-		e.Exp += healExp
-		if e.Exp > level.MaxExp {
-			e.Exp = level.MaxExp
-		}
-		d.applyLevelUpsWithoutCirclet(w, s, e)
-	}
+	// Healing gives no EXP: the legacy computes it (UNK2) but never adds it to
+	// MOB.Exp (_MSG_Attack.cpp:1727-1743). Owner decision 10/12: as the legacy.
 
 	// Overwrite the attacker's status with the server's authoritative values so every
 	// recipient (and the attacker's own client) sees the real HP/MP and the post-kill
@@ -534,7 +541,7 @@ func (d *Dispatcher) validateSkillTarget(w *world.World, s *world.Session, caste
 	if (sp.Index == 41 || sp.Index == 44) && targetSlot >= foemaMultiBuffTargetCap(cast.special) {
 		return false
 	}
-	if sp.BParty != 0 && !skillSameLeaderOrGuild(w, caster, target) {
+	if sp.BParty != 0 && !d.skillAlly(w, caster, target) {
 		w.AddCrackError(s, 10, 27)
 		return false
 	}
@@ -561,6 +568,17 @@ func foemaMultiBuffTargetCap(special int) int {
 		return 2
 	}
 	return n
+}
+
+// skillAlly is skillSameLeaderOrGuild, except that in the Battle Royale arena
+// the attacker's guild counts for nothing (_MSG_Attack.cpp:386-387).
+func (d *Dispatcher) skillAlly(w *world.World, a, b *world.Entity) bool {
+	if d.royaleHides(a.X, a.Y) {
+		c := *a
+		c.Guild = 0
+		a = &c
+	}
+	return skillSameLeaderOrGuild(w, a, b)
 }
 
 func skillSameLeaderOrGuild(w *world.World, a, b *world.Entity) bool {
@@ -623,7 +641,7 @@ func (d *Dispatcher) applyCastAffect(w *world.World, e, target *world.Entity, ti
 			tleader = tid
 		}
 		guild, tguild := int(e.Guild), int(target.Guild)
-		if guild == 0 && tguild == 0 {
+		if (guild == 0 && tguild == 0) || d.royaleHides(e.X, e.Y) {
 			guild = -1
 		}
 		if leader == tleader || guild == tguild {
@@ -1202,23 +1220,6 @@ func (d *Dispatcher) foemaHealAmount(target *world.Entity, heal int32) int32 {
 	default:
 		return heal
 	}
-}
-
-func healExpGain(caster, target *world.Entity, before int32) int64 {
-	if caster == nil || target == nil || caster.ID == target.ID || !world.IsPlayer(caster.ID) {
-		return 0
-	}
-	if world.Village(target.X, target.Y) >= 0 {
-		return 0
-	}
-	gain := (target.HP - before) >> 3
-	if gain < 0 {
-		return 0
-	}
-	if gain > 120 {
-		gain = 120
-	}
-	return int64(gain)
 }
 
 func (d *Dispatcher) applyBookResurrection(w *world.World, s *world.Session, e *world.Entity) {

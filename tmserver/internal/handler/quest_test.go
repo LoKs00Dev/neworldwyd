@@ -385,8 +385,8 @@ func TestJardineiroRejectsInvalidRequirements(t *testing.T) {
 			defer c.Close()
 
 			questFrame(t, c, npcID)
-			if code := noticeCode(t, expect(t, c, protocol.MsgMessagePanel)); code != NoticeReqNotMet {
-				t.Fatalf("notice = %d, want NoticeReqNotMet", code)
+			if got := expectNPCSay(t, c); got == "" {
+				t.Fatal("want an NPC refusal line")
 			}
 			if ty, _, ok := readMaybe(t, c); ok {
 				t.Fatalf("rejected Jardineiro interaction produced %#x after notice", ty)
@@ -463,8 +463,8 @@ func TestCoveiroRejectsInvalidRequirements(t *testing.T) {
 			defer c.Close()
 
 			questFrame(t, c, npcID)
-			if code := noticeCode(t, expect(t, c, protocol.MsgMessagePanel)); code != NoticeReqNotMet {
-				t.Fatalf("notice = %d, want NoticeReqNotMet", code)
+			if got := expectNPCSay(t, c); got == "" {
+				t.Fatal("want an NPC refusal line")
 			}
 			if ty, _, ok := readMaybe(t, c); ok {
 				t.Fatalf("rejected Coveiro interaction produced %#x after notice", ty)
@@ -499,8 +499,8 @@ func TestCapaverdeTeleportWrongLevelNoop(t *testing.T) {
 	defer c.Close()
 
 	questFrame(t, c, npcID)
-	if code := noticeCode(t, expect(t, c, protocol.MsgMessagePanel)); code != NoticeReqNotMet {
-		t.Fatalf("wrong-level notice = %d, want NoticeReqNotMet", code)
+	if got := expectNPCSay(t, c); got == "" {
+		t.Fatal("want an NPC refusal line")
 	}
 }
 
@@ -529,6 +529,7 @@ func TestCapaverdeTrade(t *testing.T) {
 		t.Fatalf("slot 15 (cape) = idx %d ok=%v, want green cape 4006", idx, ok)
 	}
 	expect(t, c, protocol.MsgUpdateScore)
+	expect(t, c, protocol.MsgMotion) // _MSG_Quest.cpp:2230
 }
 
 func TestCapaverdeTradeMissingTicketNoop(t *testing.T) {
@@ -541,8 +542,8 @@ func TestCapaverdeTradeMissingTicketNoop(t *testing.T) {
 	defer c.Close()
 
 	questFrame(t, c, npcID)
-	if code := noticeCode(t, expect(t, c, protocol.MsgMessagePanel)); code != NoticeReqNotMet {
-		t.Fatalf("missing-ticket notice = %d, want NoticeReqNotMet", code)
+	if got := expectNPCSay(t, c); got == "" {
+		t.Fatal("want an NPC refusal line")
 	}
 }
 
@@ -559,8 +560,8 @@ func TestCapaverdeTradeAlreadyHasCape(t *testing.T) {
 	defer c.Close()
 
 	questFrame(t, c, npcID)
-	if code := noticeCode(t, expect(t, c, protocol.MsgMessagePanel)); code != NoticeAlreadyDone {
-		t.Fatalf("already-done notice = %d, want NoticeAlreadyDone", code)
+	if got := expectNPCSay(t, c); got != msgYouveDoneAlready {
+		t.Fatalf("say = %q, want %q", got, msgYouveDoneAlready)
 	}
 }
 
@@ -590,16 +591,20 @@ func TestMolarGargulaWrongLevelNoop(t *testing.T) {
 	defer c.Close()
 
 	questFrame(t, c, npcID)
-	if code := noticeCode(t, expect(t, c, protocol.MsgMessagePanel)); code != NoticeReqNotMet {
-		t.Fatalf("wrong-level notice = %d, want NoticeReqNotMet", code)
+	if got := expectNPCSay(t, c); got != msgLevelLimit {
+		t.Fatalf("wrong-level say = %q, want %q", got, msgLevelLimit)
 	}
 }
 
+// expectNPCSay returns the next NPC line (legacy SendSay, a MSG_MessageChat).
+func expectNPCSay(t *testing.T, c net.Conn) string {
+	t.Helper()
+	return cstr(expect(t, c, protocol.MsgMessageChat))
+}
+
 // TestAmuMisticoCompletesForPartyLeader: a Mortal party leader confirming the
-// quest sets the TerraMistica gate; a second attempt then rejects as already
-// done (there is no client-visible success signal to assert on directly — the
-// legacy case only SendClientMessages a text confirmation, UNVERIFIED wire
-// format — so completion is observed through the gate flipping).
+// quest sets the TerraMistica gate and gets _NN_Get_Watching_Town_Mission
+// (_MSG_Quest.cpp:287); a second attempt then hears _NN_Hurry_Helping_them.
 func TestAmuMisticoCompletesForPartyLeader(t *testing.T) {
 	tmpl := questNPCTemplate("Cap.Mercenario", 10, 0, 0)
 	db := newDB()
@@ -622,13 +627,13 @@ func TestAmuMisticoCompletesForPartyLeader(t *testing.T) {
 	drainRaw(t, c2)
 
 	send(t, c, protocol.MsgQuest, protocol.EncodeStandardParm2(int32(npcID), 1))
-	if ty, _, ok := readMaybe(t, c); ok {
-		t.Fatalf("first completion produced %#x; legacy has no wire confirmation", ty)
+	if got := cstr(expect(t, c, protocol.MsgMessagePanel)); got != msgWatchingTownMission {
+		t.Fatalf("completion panel = %q, want %q", got, msgWatchingTownMission)
 	}
 
 	send(t, c, protocol.MsgQuest, protocol.EncodeStandardParm2(int32(npcID), 1))
-	if code := noticeCode(t, expect(t, c, protocol.MsgMessagePanel)); code != NoticeReqNotMet {
-		t.Fatalf("second attempt notice = %d, want NoticeReqNotMet (already done)", code)
+	if got := expectNPCSay(t, c); got != msgHurryHelping {
+		t.Fatalf("second attempt say = %q, want %q (already done)", got, msgHurryHelping)
 	}
 }
 
@@ -642,8 +647,12 @@ func TestAmuMisticoSoloNoop(t *testing.T) {
 	defer c.Close()
 
 	send(t, c, protocol.MsgQuest, protocol.EncodeStandardParm2(int32(npcID), 1))
-	if code := noticeCode(t, expect(t, c, protocol.MsgMessagePanel)); code != NoticeReqNotMet {
-		t.Fatalf("solo notice = %d, want NoticeReqNotMet", code)
+	if got := expectNPCSay(t, c); got != msgPartyOnly {
+		t.Fatalf("solo say = %q, want %q", got, msgPartyOnly)
+	}
+	questFrame(t, c, npcID) // confirm=0 only asks
+	if got := expectNPCSay(t, c); got != msgMonsterAttacking {
+		t.Fatalf("ask say = %q, want %q", got, msgMonsterAttacking)
 	}
 }
 
@@ -697,8 +706,8 @@ func TestBlackOracleMissingSoulNoop(t *testing.T) {
 	defer c.Close()
 
 	questFrame(t, c, npcID)
-	if code := noticeCode(t, expect(t, c, protocol.MsgMessagePanel)); code != NoticeReqNotMet {
-		t.Fatalf("missing-soul notice = %d, want NoticeReqNotMet", code)
+	if got := expectNPCSay(t, c); got != msgSetSoul {
+		t.Fatalf("missing-soul say = %q, want %q", got, msgSetSoul)
 	}
 }
 
@@ -767,8 +776,8 @@ func TestCompSephiNotEnoughCoinNoop(t *testing.T) {
 	defer c.Close()
 
 	send(t, c, protocol.MsgQuest, protocol.EncodeStandardParm2(int32(npcID), 1))
-	if code := noticeCode(t, expect(t, c, protocol.MsgMessagePanel)); code != NoticeReqNotMet {
-		t.Fatalf("short-coin notice = %d, want NoticeReqNotMet", code)
+	if got := expectNPCSay(t, c); got != msgNeed8Sephera {
+		t.Fatalf("short-coin say = %q, want %q", got, msgNeed8Sephera)
 	}
 }
 
@@ -787,8 +796,11 @@ func TestCompSephiConfirmZeroIsAskOnly(t *testing.T) {
 	defer c.Close()
 
 	questFrame(t, c, npcID) // confirm=0
+	if got := expectNPCSay(t, c); got != msgSoulN8Sephera {
+		t.Fatalf("confirm=0 say = %q, want %q", got, msgSoulN8Sephera)
+	}
 	if ty, _, ok := readMaybe(t, c); ok {
-		t.Fatalf("confirm=0 produced %#x; want ask-only no-op", ty)
+		t.Fatalf("confirm=0 also produced %#x; want ask-only", ty)
 	}
 }
 
@@ -1364,8 +1376,8 @@ func TestGuardaRejectsInvalidRequirements(t *testing.T) {
 			defer c.Close()
 
 			questFrame(t, c, npcID)
-			if code := noticeCode(t, expect(t, c, protocol.MsgMessagePanel)); code != NoticeReqNotMet {
-				t.Fatalf("notice = %d, want NoticeReqNotMet", code)
+			if got := expectNPCSay(t, c); got == "" {
+				t.Fatal("want an NPC refusal line")
 			}
 			if ty, _, ok := readMaybe(t, c); ok {
 				t.Fatalf("rejected Guarda interaction produced %#x after notice", ty)
@@ -1446,8 +1458,8 @@ func TestPatrulhaKaizenRejectsInvalidRequirements(t *testing.T) {
 			defer c.Close()
 
 			questFrame(t, c, npcID)
-			if code := noticeCode(t, expect(t, c, protocol.MsgMessagePanel)); code != NoticeReqNotMet {
-				t.Fatalf("notice = %d, want NoticeReqNotMet", code)
+			if got := expectNPCSay(t, c); got == "" {
+				t.Fatal("want an NPC refusal line")
 			}
 			if ty, _, ok := readMaybe(t, c); ok {
 				t.Fatalf("rejected Kaizen interaction produced %#x after notice", ty)
@@ -1525,8 +1537,8 @@ func TestPatrulhaHidraRejectsInvalidRequirements(t *testing.T) {
 			defer c.Close()
 
 			questFrame(t, c, npcID)
-			if code := noticeCode(t, expect(t, c, protocol.MsgMessagePanel)); code != NoticeReqNotMet {
-				t.Fatalf("notice = %d, want NoticeReqNotMet", code)
+			if got := expectNPCSay(t, c); got == "" {
+				t.Fatal("want an NPC refusal line")
 			}
 			if ty, _, ok := readMaybe(t, c); ok {
 				t.Fatalf("rejected Hidra interaction produced %#x after notice", ty)

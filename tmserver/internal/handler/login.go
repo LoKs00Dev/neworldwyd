@@ -87,6 +87,7 @@ func (d *Dispatcher) completeAccountLogin(w *world.World, s *world.Session, out 
 		// Install the account-shared cargo, loaded in the same backend round-trip.
 		// It lives for the whole account session and is released on disconnect.
 		cargo := out.Cargo
+		d.normalizeWeaponDamage(cargo.Items[:])
 		if d.eventDelete {
 			deleteEventItems(cargo.Items[:])
 		}
@@ -117,7 +118,7 @@ func (d *Dispatcher) completeAccountLogin(w *world.World, s *world.Session, out 
 		w.Close(s)
 	case world.LoginAlreadyPlaying:
 		s.Mode = world.UserAccept // allow retry, as the duplicate-login refusal below
-		w.Send(s, protocol.MsgAlreadyPlaying, nil)
+		w.SendTo(s, protocol.Header{Type: protocol.MsgAlreadyPlaying, ID: protocol.IDScene + 2}, nil)
 	}
 }
 

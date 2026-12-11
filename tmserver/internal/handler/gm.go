@@ -228,7 +228,7 @@ func (d *Dispatcher) gmItem(w *world.World, s *world.Session, rest string) {
 		setItemAmount(&it, qty)
 	}
 	e.Carry[slot] = it
-	w.Send(s, protocol.MsgCNFGetItem, slotPayload(slot))
+	d.sendSlot(w, s, world.ItemPlaceCarry, slot, it) // PutItem's SendItem (Server.cpp:1079)
 	d.log.Info("gm item", "account", s.AccountName, "item", id, "amount", qty, "slot", slot)
 }
 

@@ -103,6 +103,34 @@ func TestQuestAreaCountdown(t *testing.T) {
 	}
 }
 
+// ClearMapa(20, 20) every SecCounter%1800 (ProcessSecMinTimer.cpp:580).
+func TestEventMapReset(t *testing.T) {
+	d, w, s, e := startOnePlayer(t)
+	for _, tc := range []struct {
+		name         string
+		x, y         int16
+		tick         int
+		wantRecalled bool
+	}{
+		{"before the 15 min mark", 2600, 2600, eventMapResetPeriod - 1, false},
+		{"first corner", 2560, 2560, eventMapResetPeriod, true},
+		{"last corner", 2687, 2687, eventMapResetPeriod, true},
+		{"next map cell", 2688, 2600, eventMapResetPeriod, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			runInLoop(t, w, func() {
+				w.SetEntityPos(s.Conn, tc.x, tc.y)
+				e.HP, e.LastCity = 100, 0
+				d.tickCount = tc.tick
+				d.tickQuestAreaReset(w)
+				if moved := e.X != tc.x || e.Y != tc.y; moved != tc.wantRecalled {
+					t.Errorf("recalled = %v (at %d,%d), want %v", moved, e.X, e.Y, tc.wantRecalled)
+				}
+			})
+		})
+	}
+}
+
 func TestQuestAreaSecondsLeft(t *testing.T) {
 	for _, tc := range []struct {
 		tick int

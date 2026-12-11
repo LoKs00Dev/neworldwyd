@@ -96,7 +96,7 @@ func TestArchCrystalSequenceSurvivesRelog(t *testing.T) {
 		if le(score[:4]) != uint32(wantLevel) || le(score[4:8]) != wantAC || le(score[16:20]) != 2*wantHP || le(score[20:24]) != 2*wantMP { // legacy doubling; save keeps the undoubled form
 			t.Fatalf("stage %d score AC/HP/MP=%d/%d/%d", i+1, le(score[4:8]), le(score[16:20]), le(score[20:24]))
 		}
-		expect(t, c, protocol.MsgMessageChat)
+		expect(t, c, protocol.MsgMessagePanel)
 		save, _ := db.lastSavedChar()
 		if save.ArchCrystalStage != uint8(i+1) || save.Exp != wantExp || save.Level != wantLevel {
 			t.Fatalf("stage %d save stage/EXP/level=%d/%d/%d", i+1, save.ArchCrystalStage, save.Exp, save.Level)
@@ -107,7 +107,7 @@ func TestArchCrystalSequenceSurvivesRelog(t *testing.T) {
 		}
 		// The remaining stacked crystal is now a repeat, including after relog.
 		useArchItem(t, c, i)
-		expect(t, c, protocol.MsgMessageChat)
+		expect(t, c, protocol.MsgMessagePanel)
 		if slot := expect(t, c, protocol.MsgSendItem); slot[7] != 1 {
 			t.Fatalf("stage %d repeat consumed the last crystal", i+1)
 		}
@@ -144,7 +144,14 @@ func TestArchCrystalRejectionAndSaveFailure(t *testing.T) {
 			c := enterWorld(t, addr)
 			defer c.Close()
 			useArchItem(t, c, 0)
-			expect(t, c, protocol.MsgMessageChat)
+			want := protocol.MsgMessagePanel // legacy refusals are panels
+			if tc.fail {
+				want = protocol.MsgMessageChat // the async save failure is Go-only
+			}
+			text := cstr(expect(t, c, want))
+			if wantText := map[string]string{"already done": msgYouveDoneAlready, "out of order": nnNeedBeforeQuest}[tc.name]; wantText != "" && text != wantText {
+				t.Fatalf("refusal = %q, want %q", text, wantText)
+			}
 			if slot := expect(t, c, protocol.MsgSendItem); int16(le16(slot[4:6])) != tc.item {
 				t.Fatal("rejection lost item")
 			}
@@ -181,7 +188,7 @@ func TestArchCrystalLevelLossSurvivesRelog(t *testing.T) {
 				expect(t, c, protocol.MsgSendItem)
 				score := expect(t, c, protocol.MsgUpdateScore)
 				etc := expect(t, c, protocol.MsgUpdateEtc)
-				expect(t, c, protocol.MsgMessageChat)
+				expect(t, c, protocol.MsgMessagePanel)
 				wantExp := st.Exp - 100_000_000
 				wantLevel := level.ForExpTier(wantExp, classMasterArch)
 				lost := int32(st.Level) - wantLevel
@@ -228,7 +235,7 @@ func TestArchCrystalLevelLossSurvivesRelog(t *testing.T) {
 				checkScore(expect(t, c, protocol.MsgUpdateScore))
 				if stage < 4 {
 					useArchItem(t, c, 1)
-					expect(t, c, protocol.MsgMessageChat)
+					expect(t, c, protocol.MsgMessagePanel)
 					if slot := expect(t, c, protocol.MsgSendItem); int16(le16(slot[4:6])) != st.Carry[1].Index {
 						t.Fatal("below-level rejection consumed the next crystal")
 					}
@@ -268,7 +275,7 @@ func TestArchCrystalExperienceBoundaries(t *testing.T) {
 			useArchItem(t, c, 0)
 			expect(t, c, protocol.MsgSendItem)
 			score := expect(t, c, protocol.MsgUpdateScore)
-			expect(t, c, protocol.MsgMessageChat)
+			expect(t, c, protocol.MsgMessagePanel)
 			save, _ := db.lastSavedChar()
 			if save.Level != tc.wantLevel || le(score[:4]) != uint32(tc.wantLevel) || save.Exp != max(tc.exp-100_000_000, 0) || save.ScoreBonus != 0 || save.SpecialBonus != 0 || save.Str != 5000 || save.BaseSpecial[0] != 100 || save.LearnedSkill != 1 {
 				t.Fatalf("incorrect boundary snapshot: %+v", save)
@@ -398,6 +405,7 @@ func TestArchLindyLateUnlockAndCapeBroadcast(t *testing.T) {
 			if parmOf(t, expect(t, c, protocol.MsgCombineComplete)) != combineSuccess {
 				t.Fatal("first unlock failed")
 			}
+			expect(t, c, protocol.MsgMotion) // _MSG_CombineItemLindy.cpp:119
 			save, _ := db.lastSavedChar()
 			if save.Level != 399 || save.ArchLv355 != 1 || save.ArchLv370 != 0 || save.Fame != 1 {
 				t.Fatalf("first unlock state: %+v", save)

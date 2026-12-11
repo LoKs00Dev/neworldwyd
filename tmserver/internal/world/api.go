@@ -407,20 +407,30 @@ func (w *World) EmptyCellNear(x, y int16) (int16, int16, bool) {
 func (w *World) GridDim() int { return w.grid.dim }
 
 // AddCrackError records an anti-cheat violation against a session (CUser.NumError
-// / AddCrackError). Past a threshold the session is dropped.
+// / AddCrackError). At the threshold the crack-limit hook decides (the legacy
+// panel + CharLogOut, Server.cpp:1008-1012); without a hook the session drops.
 //
-// UNVERIFIED: the exact threshold and per-group semantics are not documented;
-// CrackErrorLimit is a placeholder.
+// The legacy limit is 2e9, i.e. it practically just logs. The limit of 30 is the
+// server owner's choice: lag should not kick, a flood still does.
 func (w *World) AddCrackError(s *Session, group, code int) {
 	s.CrackError++
 	w.log.Warn("crack error", "conn", s.Conn, "group", group, "code", code, "total", s.CrackError)
-	if s.CrackError >= CrackErrorLimit {
-		w.removeSession(s)
+	if s.CrackError < CrackErrorLimit {
+		return
 	}
+	if w.onCrackLimit != nil {
+		w.onCrackLimit(w, s)
+		return
+	}
+	w.removeSession(s)
 }
 
+// SetCrackLimitHandler registers the CrackErrorLimit hook. Like the tick handler
+// it runs INSIDE the loop goroutine. Call before Run.
+func (w *World) SetCrackLimitHandler(fn func(*World, *Session)) { w.onCrackLimit = fn }
+
 // CrackErrorLimit is the crack-error count at which a session is dropped.
-const CrackErrorLimit = 10
+const CrackErrorLimit = 30
 
 // Close tears down a session (e.g. after a fatal validation failure).
 func (w *World) Close(s *Session) { w.removeSession(s) }

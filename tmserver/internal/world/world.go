@@ -99,6 +99,10 @@ type Config struct {
 	// disconnects the offending connection, protecting the reactor (NF1).
 	MaxMsgPerSec float64
 	MsgBurst     int
+	// IdleTimeout drops a connection that sends no packet (ping included) for
+	// this long. CheckIdle (Server.cpp:4759): 720 SecCounter ticks of 500 ms.
+	// 0 means the legacy 6 minutes.
+	IdleTimeout time.Duration
 
 	// ItemRanges maps item index → its catalog EF_RANGE value (content
 	// ItemList.Ranges). SpawnMob uses it to derive a mob's attack reach from its
@@ -189,6 +193,10 @@ type World struct {
 	// before a session's slot is freed; see event.go. nil disables it.
 	onSessionEnd func(*World, *Session)
 
+	// onCrackLimit runs inside the loop when a session reaches CrackErrorLimit;
+	// see AddCrackError. nil drops the session.
+	onCrackLimit func(*World, *Session)
+
 	// respawnQueue holds dead monsters awaiting respawn, drained by SpawnDueRespawns
 	// from the tick (world/respawn.go). Loop-owned.
 	respawnQueue []respawnEntry
@@ -211,6 +219,9 @@ func New(cfg Config, log *slog.Logger, persist Persistence, handler Handler) *Wo
 	}
 	if cfg.EventQueue <= 0 {
 		cfg.EventQueue = 1024
+	}
+	if cfg.IdleTimeout <= 0 {
+		cfg.IdleTimeout = 6 * time.Minute
 	}
 	if cfg.Now == nil {
 		cfg.Now = func() uint32 { return uint32(time.Now().UnixMilli()) }
@@ -466,6 +477,7 @@ func (w *World) CharacterSaveFor(s *Session, e *Entity) CharacterSave {
 		cs.DailyQuest = &q
 	}
 	cs.PKPoint, cs.Guilty, cs.CurKill, cs.TotKill = e.PKPoint, e.Guilty, e.CurKill, e.TotKill
+	cs.ExpHold = e.ExpHold
 	for _, a := range e.Affect {
 		// Divine persists separately as the wall-clock DivineEnd; empty slots drop.
 		if a.Type == 0 || a.Type == AffectDivine {

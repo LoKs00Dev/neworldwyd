@@ -66,9 +66,9 @@ func startServerShopNPC(t *testing.T, persist world.Persistence, prices map[int]
 		stock = n.stock
 	}
 	binary.LittleEndian.PutUint16(tmpl[140:], n.face) // Equip[0].sIndex
-	binary.LittleEndian.PutUint16(tmpl[268:], stock)  // Carry[0].sIndex
-	tmpl[268+2] = 61                                  // EF_AMOUNT
-	tmpl[268+3] = 120                                 // stack amount
+	binary.LittleEndian.PutUint16(tmpl[268:], stock) // Carry[0].sIndex
+	tmpl[268+2] = 61                                 // EF_AMOUNT
+	tmpl[268+3] = 120                                // stack amount
 	if id := w.SpawnMob(tmpl, n.x, n.y); id != shopNPCID {
 		t.Fatalf("shop NPC spawned as id %d, want %d", id, shopNPCID)
 	}
@@ -322,6 +322,7 @@ func TestBuyFromFlaggedMerchant(t *testing.T) {
 	buyFrame(t, c, shopNPCID, 0, 3)
 	expect(t, c, protocol.MsgBuy)
 }
+
 
 // TestSellFromEquipment: an equipped item (slot 6) is sold straight from the
 // equipment (_MSG_Sell.cpp:62-70, isEquip → SendEquip); slot 0 stays refused.

@@ -422,7 +422,7 @@ func TestTransformCostumePersistedLoginAndNewObserver(t *testing.T) {
 	db.loadResult = st
 	addr, stop := startServer(t, db)
 	defer stop()
-	c := enterWorld(t, addr)
+	c := enterWorldKeepLogin(t, addr)
 	defer c.Close()
 	assertCreate := func(c net.Conn) {
 		t.Helper()
@@ -440,7 +440,7 @@ func TestTransformCostumePersistedLoginAndNewObserver(t *testing.T) {
 		t.Fatal("missing transformed CreateMob")
 	}
 	assertCreate(c)
-	observer := enterWorldAs(t, addr, "tradeb")
+	observer := enterWorldAsKeepLogin(t, addr, "tradeb")
 	defer observer.Close()
 	assertCreate(observer)
 }

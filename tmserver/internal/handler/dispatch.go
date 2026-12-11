@@ -230,6 +230,7 @@ type Dispatcher struct {
 	guildZones          [5]world.GuildZone           // loop-owned city/guild-zone cache
 	guildWar            guildWar                     // loop-owned weekly guild war
 	coliseum            coliseumState                // loop-owned daily Coliseum
+	royale              royaleState                  // loop-owned Battle Royale
 	// Legacy gameconfig globals a GM changes at runtime (imple.cpp); loop-owned.
 	partyDif     int
 	statSapphire int
@@ -434,6 +435,11 @@ func New(cfg Config) *Dispatcher {
 	d.routes[protocol.MsgAction3] = d.action
 	d.routes[protocol.MsgMotion] = d.motion
 	d.routes[protocol.MsgChangeCity] = d.changeCity
+	// A client never sends its own score: the legacy logs it as a crack
+	// (ProcessClientMessage.cpp:106-110).
+	d.routes[protocol.MsgUpdateScore] = func(w *world.World, s *world.Session, _ protocol.Header, _ []byte) {
+		w.AddCrackError(s, 2, 91)
+	}
 	d.routes[protocol.MsgReqTeleport] = d.reqTeleport
 	d.routes[protocol.MsgNoViewMob] = d.noViewMob
 	d.routes[protocol.MsgPKMode] = d.pkMode

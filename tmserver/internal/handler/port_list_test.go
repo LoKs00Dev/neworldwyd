@@ -80,6 +80,6 @@ func TestQuestScrollGroundHeight(t *testing.T) {
 	d := New(Config{})
 	gi := &world.GroundItem{Item: world.Item{Index: 5700}, State: world.StateOpen}
 	if got := d.createItemBody(gi)[16]; got != createItemHeight {
-		t.Fatalf("height = %d, want %d", got, createItemHeight)
+		t.Fatalf("height = %d, want %d", got, uint8(createItemHeight))
 	}
 }

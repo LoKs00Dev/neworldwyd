@@ -397,7 +397,7 @@ func TestMestreHaby(t *testing.T) {
 				if !tt.wantReset {
 					return
 				}
-				if want := base[4] + e.Level*level.IncHP(0); e.BaseMaxHP != want {
+				if want := base[4] + int32(e.Level)*level.IncHP(0); e.BaseMaxHP != want {
 					t.Errorf("BaseMaxHP = %d, want %d (Con back at the class base)", e.BaseMaxHP, want)
 				}
 				if sapphireValue(e) != 0 || e.Carry[29].Index != 0 {

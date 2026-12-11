@@ -10,6 +10,13 @@ import (
 // (_MSG_ApplyBonus.cpp: 50M regardless of tier).
 const eighthSkillCoin = 50_000_000
 
+// ApplyBonus refusals (Language.txt 106/110/111), Windows-1252 bytes.
+const (
+	msgMaxPoint200        = "N\xe3o pode passar do n\xedvel 200."                   // _NN_Maximum_Point_200_Now
+	msgNeedLevelToLearn   = "N\xe3o possui n\xedvel para aprender essa habilidade." // _NN_Need_More_Level_To_Learn
+	msgNeedMasteryToLearn = "N\xe3o possui aprendizado para obter essa habilidade." // _NN_Need_More_Mastery_To_Learn
+)
+
 // deriveSkillBonus recomputes the free skill points from level and the learned
 // mask — SkillBonus is DERIVED, not persisted (BASE_GetBonusSkillPoint,
 // Basedef.cpp:850, called on character load): level*3 (+1/level past 199,
@@ -111,11 +118,11 @@ func (d *Dispatcher) learnSkill(w *world.World, s *world.Session, e *world.Entit
 		// User rule (29/11): Celestial and Sub-Celestial tiers ignore the level
 		// requirement (they restart at level 0); mastery requirements still apply.
 		if !isCelestialTier(e.ClassMaster) && e.Level < int32(req.Lvl) {
-			d.notify(w, s, NoticeReqNotMet)
+			d.sendClientMessage(w, s, msgNeedLevelToLearn) // _MSG_ApplyBonus.cpp:221
 			return
 		}
 		if e.Special[1] < req.Int || e.Special[2] < req.Dex || e.Special[3] < req.Con {
-			d.notify(w, s, NoticeReqNotMet)
+			d.sendClientMessage(w, s, msgNeedMasteryToLearn) // _MSG_ApplyBonus.cpp:215
 			return
 		}
 	}
@@ -155,8 +162,12 @@ func (d *Dispatcher) applySpecialBonus(w *world.World, s *world.Session, e *worl
 	if isCelestialTier(e.ClassMaster) {
 		maxSpecialLevel += 3 * 400
 	}
-	if int(e.BaseSpecial[detail]) >= maxSpecialLevel>>1 || e.BaseSpecial[detail] >= maxSpecial {
+	if int(e.BaseSpecial[detail]) >= maxSpecialLevel>>1 {
 		d.notify(w, s, NoticeMaxPoint)
+		return
+	}
+	if e.BaseSpecial[detail] >= maxSpecial {
+		d.sendClientMessage(w, s, msgMaxPoint200) // _MSG_ApplyBonus.cpp:116
 		return
 	}
 	e.SpecialBonus--

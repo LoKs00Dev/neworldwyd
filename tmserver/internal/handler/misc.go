@@ -170,33 +170,33 @@ func (d *Dispatcher) quest(w *world.World, s *world.Session, _ protocol.Header, 
 	// Grade is also 0 for Merchant-100 templates without EF_GRADE0; routing those
 	// here matches BASE_GetItemAbilityNosanc in the legacy server.
 	if npc.Merchant == 100 && npc.Grade == 0 {
-		d.quest256NPC(w, s, e, quest256Steps[0], itemVelaDoCoveiro)
+		d.quest256NPC(w, s, e, npc, quest256Steps[0], itemVelaDoCoveiro)
 		return
 	}
 	// QUEST_JARDINEIRO (Merchant 100, EF_GRADE0 1): second Quest 256 arena.
 	if npc.Merchant == 100 && npc.Grade == 1 {
-		d.quest256NPC(w, s, e, quest256Steps[1], itemColheitaDoJardineiro)
+		d.quest256NPC(w, s, e, npc, quest256Steps[1], itemColheitaDoJardineiro)
 		return
 	}
 	// QUEST_KAIZEN (Merchant 100, EF_GRADE0 2): third Quest 256 arena, the
 	// "Ressureicao do Cavaleiro Negro" quest (_MSG_Quest.cpp:382). The Patrulha of
 	// the Dungeon Negro asks for the Cura do Batedor.
 	if npc.Merchant == 100 && npc.Grade == 2 {
-		d.quest256NPC(w, s, e, quest256Steps[2], itemCuraDoBatedor)
+		d.quest256NPC(w, s, e, npc, quest256Steps[2], itemCuraDoBatedor)
 		return
 	}
 	// QUEST_HIDRA (Merchant 100, EF_GRADE0 3): fourth Quest 256 arena, the
 	// "Hidra Imortal" quest (_MSG_Quest.cpp:426). Same Patrulha NPC name as the
 	// Kaizen step, one tier up: it asks for the Mana do Batedor.
 	if npc.Merchant == 100 && npc.Grade == 3 {
-		d.quest256NPC(w, s, e, quest256Steps[3], itemManaDoBatedor)
+		d.quest256NPC(w, s, e, npc, quest256Steps[3], itemManaDoBatedor)
 		return
 	}
 	// QUEST_ELFOS (Merchant 100, EF_GRADE0 4): fifth and last Quest 256 arena, the
 	// "Inicio da Infelicidade" quest (_MSG_Quest.cpp:470). The Guarda of the
 	// Submundo asks for the Emblema do Guarda.
 	if npc.Merchant == 100 && npc.Grade == 4 {
-		d.quest256NPC(w, s, e, quest256Steps[4], itemEmblemaDoGuarda)
+		d.quest256NPC(w, s, e, npc, quest256Steps[4], itemEmblemaDoGuarda)
 		return
 	}
 	// LIDER_APRENDIZ (Merchant 100, EF_GRADE0 5): the Arch's green cape
@@ -207,7 +207,7 @@ func (d *Dispatcher) quest(w *world.World, s *world.Session, _ protocol.Header, 
 	}
 	// QUEST_CAPAREAL (Merchant 100, EF_GRADE0 13): Royal Cape quest entry.
 	if npc.Merchant == 100 && npc.Grade == 13 {
-		d.royalCapeQuest(w, s, e)
+		d.royalCapeQuest(w, s, e, npc)
 		return
 	}
 	// PERZEN (Merchant 100, EF_GRADE0 ∈ {7,8,9}): the item exchange.
@@ -222,12 +222,12 @@ func (d *Dispatcher) quest(w *world.World, s *world.Session, _ protocol.Header, 
 	// CAPAVERDE_TELEPORT (Merchant 100, EF_GRADE0 14): apprentice-arena teleport
 	// (issue #139, _MSG_Quest.cpp:2168).
 	if npc.Merchant == 100 && npc.Grade == 14 {
-		d.capaverdeTeleport(w, s, e)
+		d.capaverdeTeleport(w, s, e, npc)
 		return
 	}
 	// MOLARGARGULA (Merchant 100, EF_GRADE0 15): _MSG_Quest.cpp:2236.
 	if npc.Merchant == 100 && npc.Grade == 15 {
-		d.molarGargula(w, s, e)
+		d.molarGargula(w, s, e, npc)
 		return
 	}
 	// GUARDA_REAL_EVT1 (Merchant 100, EF_GRADE0 30): Bolsa da Sorte → Baú de
@@ -239,13 +239,13 @@ func (d *Dispatcher) quest(w *world.World, s *world.Session, _ protocol.Header, 
 	// CAPAVERDE_TRADE (Merchant 8, "Chefe_Treina."): green-cape hand-in
 	// (issue #139, _MSG_Quest.cpp:2189).
 	if npc.Merchant == 8 {
-		d.capaverdeTrade(w, s, e)
+		d.capaverdeTrade(w, s, e, npc)
 		return
 	}
 	// AMU_MISTICO (Merchant 10, "Cap.Mercenario"): Terra Mistica party quest
 	// (_MSG_Quest.cpp:254).
 	if npc.Merchant == 10 {
-		d.amuMistico(w, s, e, int(confirm))
+		d.amuMistico(w, s, e, npc, int(confirm))
 		return
 	}
 	// EXPLOIT_LEADER (MOB.Merchant 11, "Cap.Explor."): Terra Mistica step 3
@@ -267,7 +267,7 @@ func (d *Dispatcher) quest(w *world.World, s *world.Session, _ protocol.Header, 
 	// BLACKORACLE (Merchant 78): merges the two soul items into the Pedra da Imortalidade
 	// (1742, _MSG_Quest.cpp:2257-2332).
 	if npc.Merchant == 78 {
-		d.blackOracle(w, s, e)
+		d.blackOracle(w, s, e, npc)
 		return
 	}
 	// COMP_SEPHI (Merchant 19): crafts the class Sephirot from 8 Pedras + coin
@@ -445,8 +445,7 @@ func pedraSecretaSlots(e *world.Entity) (slots [len(pedraSecretaItems)]int, ok b
 func (d *Dispatcher) kingCapeService(w *world.World, s *world.Session, e, npc *world.Entity, confirm int) {
 	npcID, kingdom := npc.ID, npc.Clan
 	if capeClan, _ := capeKingdomMode(e.Equip[capeEquipSlot].Index); capeClan != 0 && capeClan != kingdom {
-		d.notify(w, s, NoticeReqNotMet)
-		return
+		return // the legacy just breaks out, silently (_MSG_Quest.cpp:740-741)
 	}
 	if kingdom != clanHekalotia && kingdom != clanAkelonia {
 		d.notify(w, s, NoticeReqNotMet)
@@ -540,7 +539,7 @@ func (d *Dispatcher) kingCapePurchase(w *world.World, s *world.Session, e *world
 
 // Legacy texts (Language.txt, Windows-1252); the quote keeps the Go wording.
 const (
-	msgNeedSapphire = "Sao necessarias %d safiras."                            // _DN_Need_D_Sapphire (177)
+	msgNeedSapphire = "Voc\xea precisa de %d safira(as)."                      // _DN_Need_D_Sapphire (177)
 	msgKingBless1   = "Que a luz de Sephira o ilumine."                        // _NN_My_King_Bless1 (178)
 	msgKingBless2   = "Que a for\xe7a divina o aben\xe7oe."                    // _NN_My_King_Bless2 (179)
 	msgNeedLevel    = "N\xe3o possui n\xedvel suficiente, retorne mais tarde." // _NN_Need_Level (180)
@@ -917,9 +916,8 @@ const (
 // the apprentice-arena teleport step of the green-cape chain
 // (_MSG_Quest.cpp:2168-2186). No item is consumed and the legacy case never
 // checks confirm.
-func (d *Dispatcher) capaverdeTeleport(w *world.World, s *world.Session, e *world.Entity) {
-	if e.ClassMaster != classMasterMortal || e.Level < capaverdeMinLevel || e.Level >= capaverdeMaxLevel {
-		d.notify(w, s, NoticeReqNotMet)
+func (d *Dispatcher) capaverdeTeleport(w *world.World, s *world.Session, e, npc *world.Entity) {
+	if !d.npcClassLevelGate(w, s, e, npc, e.ClassMaster == classMasterMortal, capaverdeMinLevel, capaverdeMaxLevel) {
 		return
 	}
 	d.doTeleport(w, s, 2245+int16(w.Rand().Intn(5)-3), 1576+int16(w.Rand().Intn(5)-3))
@@ -930,10 +928,9 @@ const (
 	royalCapeMaxLevel = 254
 )
 
-// royalCapeQuest handles the Royal Guard entry gate from _MSG_Quest.cpp.
-func (d *Dispatcher) royalCapeQuest(w *world.World, s *world.Session, e *world.Entity) {
-	if e.ClassMaster != classMasterMortal || e.Level < royalCapeMinLevel || e.Level >= royalCapeMaxLevel {
-		d.notify(w, s, NoticeReqNotMet)
+// royalCapeQuest handles the Royal Guard entry gate (QUEST_CAPAREAL, _MSG_Quest.cpp:2342-2361).
+func (d *Dispatcher) royalCapeQuest(w *world.World, s *world.Session, e, npc *world.Entity) {
+	if !d.npcClassLevelGate(w, s, e, npc, e.ClassMaster == classMasterMortal, royalCapeMinLevel, royalCapeMaxLevel) {
 		return
 	}
 	d.doTeleport(w, s, 1740+int16(w.Rand().Intn(5)-3), 1725+int16(w.Rand().Intn(5)-3))
@@ -944,17 +941,16 @@ func (d *Dispatcher) royalCapeQuest(w *world.World, s *world.Session, e *world.E
 // in slot 13 (the apprentice graduation token) and no cape already equipped;
 // consumes the token and grants the green cape (item 4006) into the cape
 // slot. The legacy case never checks confirm.
-func (d *Dispatcher) capaverdeTrade(w *world.World, s *world.Session, e *world.Entity) {
-	if e.ClassMaster != classMasterMortal || e.Level < capaverdeMinLevel || e.Level >= capaverdeMaxLevel {
-		d.notify(w, s, NoticeReqNotMet)
+func (d *Dispatcher) capaverdeTrade(w *world.World, s *world.Session, e, npc *world.Entity) {
+	if !d.npcClassLevelGate(w, s, e, npc, e.ClassMaster == classMasterMortal, capaverdeMinLevel, capaverdeMaxLevel) {
 		return
 	}
 	if e.Equip[capaverdeTicketEquipSlot].Index != capaverdeTicketItem {
-		d.notify(w, s, NoticeReqNotMet)
+		d.sendNPCChatText(w, s, npc.ID, fmt.Sprintf(msgWantEquipItem, d.itemNames[capaverdeTicketItem])) // :2208-2213
 		return
 	}
 	if e.Equip[capeEquipSlot].Index != 0 {
-		d.notify(w, s, NoticeAlreadyDone)
+		d.sendNPCChatText(w, s, npc.ID, msgYouveDoneAlready) // :2215-2219
 		return
 	}
 	e.Equip[capaverdeTicketEquipSlot] = world.Item{}
@@ -963,6 +959,8 @@ func (d *Dispatcher) capaverdeTrade(w *world.World, s *world.Session, e *world.E
 	w.Send(s, protocol.MsgSendItem, protocol.EncodeSendItemBody(protocol.ItemPlaceEquip, capeEquipSlot, itemToSel(e.Equip[capeEquipSlot])))
 	d.refreshScore(e)
 	d.sendScore(w, s, e)
+	d.playUnlockEmote(w, s)                                                    // _MSG_Quest.cpp:2230
+	d.sendClientMessage(w, s, fmt.Sprintf(msgPlayQuest, "Formatura Aprendiz")) // :2232
 	d.log.Info("capaverde trade complete", "conn", s.Conn, "name", e.Name)
 }
 
@@ -974,33 +972,48 @@ const (
 // molarGargula handles MOLARGARGULA (Merchant 100, EF_GRADE0 15):
 // _MSG_Quest.cpp:2236-2255. No item, no persisted flag, no confirm gate — a
 // pure level/class-gated teleport.
-func (d *Dispatcher) molarGargula(w *world.World, s *world.Session, e *world.Entity) {
-	if e.ClassMaster != classMasterMortal || e.Level < molarGargulaMinLevel || e.Level >= molarGargulaMaxLevel {
-		d.notify(w, s, NoticeReqNotMet)
+func (d *Dispatcher) molarGargula(w *world.World, s *world.Session, e, npc *world.Entity) {
+	if !d.npcClassLevelGate(w, s, e, npc, e.ClassMaster == classMasterMortal, molarGargulaMinLevel, molarGargulaMaxLevel) {
 		return
 	}
 	d.doTeleport(w, s, 817+int16(w.Rand().Intn(5)-3), 4062+int16(w.Rand().Intn(5)-3))
 }
 
+// npcClassLevelGate is the class-then-level check the legacy quest NPCs open
+// with: the NPC says _NN_Level_Limit2 for a wrong class, then _NN_Level_limit
+// outside [minLevel, maxLevel) (e.g. _MSG_Quest.cpp:296-309,2238-2248).
+func (d *Dispatcher) npcClassLevelGate(w *world.World, s *world.Session, e, npc *world.Entity, classOK bool, minLevel, maxLevel int32) bool {
+	if !classOK {
+		d.sendNPCChatText(w, s, npc.ID, msgLevelLimit2)
+		return false
+	}
+	if e.Level < minLevel || e.Level >= maxLevel {
+		d.sendNPCChatText(w, s, npc.ID, msgLevelLimit)
+		return false
+	}
+	return true
+}
+
 // amuMistico handles AMU_MISTICO (Merchant 10, "Cap.Mercenario"): the Terra
 // Mistica party quest (_MSG_Quest.cpp:254-292). Requires ClassMaster Mortal,
 // the quest not already done, and the caller to be the leader of a non-solo
-// party. confirm==0 is a pure ask in the legacy case (SendSay only, no state
-// change) — mirrored here as a no-op, matching kingArch's ask leg.
-func (d *Dispatcher) amuMistico(w *world.World, s *world.Session, e *world.Entity, confirm int) {
+// party. confirm==0 is a pure ask: the NPC only asks for help.
+func (d *Dispatcher) amuMistico(w *world.World, s *world.Session, e, npc *world.Entity, confirm int) {
 	if e.TerraMistica != 0 || e.ClassMaster != classMasterMortal {
-		d.notify(w, s, NoticeReqNotMet)
+		d.sendNPCChatText(w, s, npc.ID, msgHurryHelping) // :256-260
 		return
 	}
 	if confirm == 0 {
+		d.sendNPCChatText(w, s, npc.ID, msgMonsterAttacking) // :262-266
 		return
 	}
 	// Legacy party leaders keep Leader==0; the non-solo proof is PartyList.
 	if e.Leader != 0 || partyMemberCount(e) == 0 {
-		d.notify(w, s, NoticeReqNotMet)
+		d.sendNPCChatText(w, s, npc.ID, msgPartyOnly) // :268-284
 		return
 	}
 	e.TerraMistica = 1
+	d.sendClientMessage(w, s, msgWatchingTownMission) // :287
 	w.SaveCharacterThen(s, func(*world.World, *world.Session) {})
 	d.log.Info("terra mistica complete", "conn", s.Conn, "name", e.Name)
 }
@@ -1019,7 +1032,7 @@ const (
 // Pedra da Imortalidade (item 1742) the King later requires in Equip[10]
 // (_MSG_Quest.cpp:2257-2334; the reward is set at :2332).
 // A 697 counts as 1 unit, a 4131 as 10. The legacy case never checks confirm.
-func (d *Dispatcher) blackOracle(w *world.World, s *world.Session, e *world.Entity) {
+func (d *Dispatcher) blackOracle(w *world.World, s *world.Session, e, npc *world.Entity) {
 	soulSlot := -1
 	limit := activeCarryLimit(e)
 	for i := 0; i < limit-1; i++ {
@@ -1029,7 +1042,7 @@ func (d *Dispatcher) blackOracle(w *world.World, s *world.Session, e *world.Enti
 		}
 	}
 	if soulSlot < 0 {
-		d.notify(w, s, NoticeReqNotMet)
+		d.sendNPCChatText(w, s, npc.ID, msgSetSoul) // _MSG_Quest.cpp:2268-2278
 		return
 	}
 	units := 0
@@ -1043,7 +1056,7 @@ func (d *Dispatcher) blackOracle(w *world.World, s *world.Session, e *world.Enti
 		}
 	}
 	if units < blackOracleCost {
-		d.notify(w, s, NoticeReqNotMet)
+		d.sendNPCChatText(w, s, npc.ID, fmt.Sprintf(msgNeedSapphire, blackOracleCost)) // :2292-2297
 		return
 	}
 	remaining := blackOracleCost
@@ -1076,17 +1089,36 @@ func (d *Dispatcher) blackOracle(w *world.World, s *world.Session, e *world.Enti
 	}
 	e.Carry[slot] = world.Item{Index: pedraImortalidadeReward}
 	w.Send(s, protocol.MsgSendItem, protocol.EncodeSendItemBody(protocol.ItemPlaceCarry, slot, itemToSel(e.Carry[slot])))
+	d.sendNPCChatText(w, s, npc.ID, msgSoulMerged) // :2335
 	d.log.Info("black oracle soul merge", "conn", s.Conn, "name", e.Name)
 }
+
+// Terra Mistica (AMU_MISTICO) lines, Language.txt in Windows-1252.
+const (
+	msgWatchingTownMission = "Quest: Voc\xea possui uma miss\xe3o de guarda."                          // _NN_Get_Watching_Town_Mission (3)
+	msgMonsterAttacking    = "As tropas do sudeste est\xe3o em apuros. Eles precisam de ajuda."        // _NN_Monster_Attaking_Us_Help (69)
+	msgHurryHelping        = "R\xe1pido, ajude os cidad\xe3os."                                        // _NN_Hurry_Helping_them (153)
+	msgPartyOnly           = "Junte suas tropas e ajude o ex\xe9rcito de settler a sudoeste de Azran." // _NN_Party_Only (154)
+)
+
+// Black Oracle / Mestre de Skills lines (Language.txt, Windows-1252), said by the NPC.
+const (
+	msgSetSoul         = "Insira duas almas para combina\xe7\xe3o."                                    // _NN_Set_Soul (302)
+	msgSoulMerged      = "Pedra da Imortalidade foi produzida. Equipe-a e procure o rei do seu reino." // _NN_Soul_Merged (303)
+	msgSepherotCreated = "Sephirot foi produzido. Equipe-o e procure o rei do seu reino."              // _NN_Sepherot_created (305)
+	msgSoulN8Sephera   = "Deseja produzir Sephirot?"                                                   // _NN_Soul_n_8_Sephera (309)
+	msgNeed8Sephera    = "Requer 8 propriedades de Sephira mais 30.000.000 Gold."                      // _NN_Need_8_Sephera (311)
+)
 
 const compSephiCoinCost = pedraIdealsCraftCoin
 
 // compSephi handles COMP_SEPHI (Merchant 19): crafts the class Sephirot
 // (item 1759+npc.Class, i.e. 1760-1763) from 8 "Pedras" (items 1744-1751, one
 // each) plus 30,000,000 coin (_MSG_Quest.cpp:2103-2166). confirm==0 is a pure
-// ask in the legacy case (SendSay only) — mirrored as a no-op.
+// ask in the legacy case: the NPC only says _NN_Soul_n_8_Sephera.
 func (d *Dispatcher) compSephi(w *world.World, s *world.Session, e, npc *world.Entity, confirm int) {
 	if confirm == 0 {
+		d.sendNPCChatText(w, s, npc.ID, msgSoulN8Sephera) // _MSG_Quest.cpp:2105-2109
 		return
 	}
 	const pedraCount = 8
@@ -1102,13 +1134,13 @@ func (d *Dispatcher) compSephi(w *world.World, s *world.Session, e, npc *world.E
 			}
 		}
 		if found < 0 {
-			d.notify(w, s, NoticeReqNotMet)
+			d.sendNPCChatText(w, s, npc.ID, msgNeed8Sephera) // :2124-2128
 			return
 		}
 		slots = append(slots, found)
 	}
 	if e.Coin < compSephiCoinCost {
-		d.notify(w, s, NoticeReqNotMet)
+		d.sendNPCChatText(w, s, npc.ID, msgNeed8Sephera) // :2129-2133
 		return
 	}
 	slot := firstEmptyCarry(&e.Carry)
@@ -1128,6 +1160,7 @@ func (d *Dispatcher) compSephi(w *world.World, s *world.Session, e, npc *world.E
 	// maps it back with Equip[11]-1760 (:845), so the two must stay in step.
 	e.Carry[slot] = world.Item{Index: archSephirotMin - 1 + int16(npc.Class)}
 	w.Send(s, protocol.MsgSendItem, protocol.EncodeSendItemBody(protocol.ItemPlaceCarry, slot, itemToSel(e.Carry[slot])))
+	d.sendNPCChatText(w, s, npc.ID, msgSepherotCreated) // :2161
 	d.log.Info("sephirot created", "conn", s.Conn, "name", e.Name, "class", npc.Class)
 }
 
@@ -1162,16 +1195,9 @@ const (
 // quest256NPC handles the item hand-in performed by the five legacy Quest 256
 // NPC cases (_MSG_Quest.cpp:293/338/382/426/470). Keeping the step and ticket
 // explicit avoids accidentally enabling unfinished quest NPC routes.
-func (d *Dispatcher) quest256NPC(w *world.World, s *world.Session, e *world.Entity, step quest256Step, ticket int16) {
-	// Legacy answers each rejection with SendSay on the NPC; this fork uses the
-	// same NoticeReqNotMet message box as the other quest NPCs (perzenExchange,
-	// capaverdeTeleport, molarGargula, useQuest256Ticket).
-	if e.ClassMaster != classMasterMortal && e.ClassMaster != classMasterArch {
-		d.notify(w, s, NoticeReqNotMet) // _NN_Level_Limit2
-		return
-	}
-	if e.Level < step.minLevel || e.Level >= step.maxLevel {
-		d.notify(w, s, NoticeReqNotMet) // _NN_Level_limit
+func (d *Dispatcher) quest256NPC(w *world.World, s *world.Session, e, npc *world.Entity, step quest256Step, ticket int16) {
+	// Legacy answers each rejection with SendSay on the NPC (e.g. :296-326).
+	if !d.npcClassLevelGate(w, s, e, npc, e.ClassMaster == classMasterMortal || e.ClassMaster == classMasterArch, step.minLevel, step.maxLevel) {
 		return
 	}
 
@@ -1183,7 +1209,7 @@ func (d *Dispatcher) quest256NPC(w *world.World, s *world.Session, e *world.Enti
 		}
 	}
 	if slot < 0 {
-		d.notify(w, s, NoticeReqNotMet) // _SN_BRINGITEM
+		d.sendNPCChatText(w, s, npc.ID, fmt.Sprintf(msgRuneQuestBring, d.itemNames[int(ticket)])) // _SN_BRINGITEM, :322-327
 		return
 	}
 

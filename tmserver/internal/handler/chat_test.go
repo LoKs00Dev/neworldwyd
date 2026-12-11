@@ -57,6 +57,30 @@ func TestCommandTeleport(t *testing.T) {
 	}
 }
 
+// TestCommandTeleportTellsDestination: the city commands and /buffs answer with
+// the legacy panel (_MSG_MessageWhisper.cpp:48,745,862).
+func TestCommandTeleportTellsDestination(t *testing.T) {
+	db := chatDB()
+	hero := db.loads[7]
+	hero.Coin = 3 * teleportFee
+	db.loads[7] = hero
+	addr, stop, _ := startServerClock(t, db)
+	defer stop()
+	a := enterWorldAs(t, addr, "tester")
+	defer a.Close()
+
+	for cmd, want := range map[string]string{
+		"armia": "Teleportado para Armia.",
+		"agua":  "Bem vindo \xe0 Zona Elemental da \xc1gua",
+		"buffs": "Voc\xea limpou sua barra de buffs.",
+	} {
+		whisperFrame(t, a, cmd, "")
+		if got := readPanelText(t, a); got != want {
+			t.Errorf("/%s panel = %q, want %q", cmd, got, want)
+		}
+	}
+}
+
 // TestCommandNoatunTeleport verifies /noatun teleports to Noatun with the same
 // rand%3 spread used by the other free teleport commands.
 func TestCommandNoatunTeleport(t *testing.T) {
@@ -581,7 +605,7 @@ func TestWhisperRewrite(t *testing.T) {
 }
 
 // TestWhisperReply: "/r" (a whisper to "r") goes to whoever whispered last;
-// with no one yet it is the offline notice.
+// with no one yet it is _NN_No_One_To_Reply.
 func TestWhisperReply(t *testing.T) {
 	addr, stop, _ := startServerClock(t, chatDB())
 	defer stop()
@@ -591,9 +615,7 @@ func TestWhisperReply(t *testing.T) {
 	defer b.Close()
 
 	whisperFrame(t, b, "r", "nobody yet")
-	if ty, p, ok := readMaybe(t, b); !ok || ty != protocol.MsgMessagePanel || noticeCode(t, p) != NoticeNotConnected {
-		t.Fatalf("got %#x, want not-connected notice for /r without history", ty)
-	}
+	expectPanel(t, b, msgNoOneToReply)
 
 	whisperFrame(t, a, "HeroB", "hi")
 	readWhisper(t, b)
@@ -893,4 +915,10 @@ func TestCommandKefra(t *testing.T) {
 			})
 		})
 	}
+}
+
+func readPanelText(t *testing.T, c net.Conn) string {
+	t.Helper()
+	p, _ := readUntil(t, c, protocol.MsgMessagePanel)
+	return cstr(p)
 }

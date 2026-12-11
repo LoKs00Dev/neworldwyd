@@ -161,7 +161,7 @@ func (d *Dispatcher) mountMaster(w *world.World, s *world.Session, e, npc *world
 		d.sendNPCChatText(w, s, npc.ID, msgCureFailed)
 		*mount = world.Item{}
 	}
-	d.log.Info("mount resurrect", "conn", s.Conn, "name", e.Name, "index", mount.Index, "life", life)
+	d.log.Info("mount ressurect", "conn", s.Conn, "name", e.Name, "index", mount.Index, "life", life)
 
 	d.refreshScore(e)
 	d.sendScore(w, s, e)

@@ -25,6 +25,15 @@ func tradeDB() *fakeDB {
 
 func enterWorldAs(t *testing.T, addr, account string) net.Conn {
 	t.Helper()
+	c := enterWorldAsKeepLogin(t, addr, account)
+	drainLoginNotices(t, c)
+	return c
+}
+
+// enterWorldAsKeepLogin is enterWorldAs without draining the frames that follow
+// the login score (see enterWorldKeepLogin).
+func enterWorldAsKeepLogin(t *testing.T, addr, account string) net.Conn {
+	t.Helper()
 	c := dial(t, addr)
 	if ty := loginRetry(t, c, account); ty != protocol.MsgCNFAccountLogin {
 		t.Fatalf("login %s failed: %#x", account, ty)
@@ -34,7 +43,9 @@ func enterWorldAs(t *testing.T, addr, account string) net.Conn {
 	if ty, _ := read(t, c); ty != protocol.MsgCNFCharacterLogin {
 		t.Fatalf("char login %s failed: %#x", account, ty)
 	}
-	drainLoginScore(t, c)
+	if ty, _, ok := readMaybe(t, c); ok && ty != protocol.MsgUpdateScore {
+		t.Fatalf("post-login frame = %#x, want UpdateScore", ty)
+	}
 	return c
 }
 
@@ -295,9 +306,9 @@ func TestTradeNoRoomRollsBack(t *testing.T) {
 	readForwarded(t, b)
 	sendTrade(t, b, tradeBody(1, world.Item{}, 0, 0, true))
 
-	if n := noticeCode(t, expectType(t, b, protocol.MsgMessagePanel)); n != NoticeNoEmptySlot {
-		t.Fatalf("B notice = %d, want NoticeNoEmptySlot", n)
-	}
+	// _MSG_Trade.cpp:315-319: the full side and its opponent each get their text.
+	expectPanel(t, b, noticeText[NoticeNoSpaceToTrade])
+	expectPanel(t, a, msgOpponentNoSpace)
 	expectType(t, b, protocol.MsgQuitTrade)
 	expectType(t, a, protocol.MsgQuitTrade)
 	expectSilence(t, a)

@@ -69,6 +69,9 @@ func TestCargoDepositOK(t *testing.T) {
 	// Ack echoes MsgDeposit, then both gold displays refresh.
 	expect(t, c, protocol.MsgDeposit)
 	cargoCoin := expect(t, c, protocol.MsgUpdateCargoCoin)
+	if len(cargoCoin) != 4 {
+		t.Errorf("cargo coin body = %d, want 4 (MSG_STANDARDPARM)", len(cargoCoin))
+	}
 	if got := int32(le(cargoCoin[0:4])); got != 600 {
 		t.Errorf("cargo coin = %d, want 600", got)
 	}

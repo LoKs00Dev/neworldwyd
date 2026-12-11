@@ -1,6 +1,8 @@
 package handler
 
 import (
+	"fmt"
+
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/protocol"
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/world"
 )
@@ -61,6 +63,18 @@ func (d *Dispatcher) updateItem(w *world.World, s *world.Session, _ protocol.Hea
 			if gateKey == 10 {
 				castleLevel = itemQuestID(e.Carry[slot])
 				if castleLevel < 0 || castleLevel >= len(d.castleQuests) {
+					return
+				}
+				// A quest already running keeps the key and the gate shut and names
+				// who is inside (CCastleZakum.cpp:107-124).
+				if running, _, _ := d.events.castle.State(); running >= 0 {
+					count := 0
+					for _, id := range d.castleParty[:world.MaxParty] {
+						if id > 0 && id < world.MaxUser {
+							count++
+						}
+					}
+					d.sendClientMessage(w, s, fmt.Sprintf(msgZakumQuestByS, d.castleState.LeaderName, count))
 					return
 				}
 			}

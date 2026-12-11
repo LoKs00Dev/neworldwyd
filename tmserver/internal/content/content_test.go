@@ -216,8 +216,8 @@ func TestBaseEffects(t *testing.T) {
 	}
 	// Score-relevant effects plus EF_ITEMLEVEL (used by combine matching) and
 	// EF_RUNSPEED (issue #64: boots' move-speed bonus).
-	if len(got) != 5 || got[3] != 96 || got[2] != 24 || got[87] != 5 || got[29] != 2 || got[48] != 40 {
-		t.Errorf("BaseEffects = %v, want AC(3):96, DAMAGE(2):24, ITEMLEVEL(87):5, RUNSPEED(29):2, REGENMP(48):40", got)
+	if len(got) != 6 || got[3] != 96 || got[2] != 24 || got[87] != 5 || got[29] != 2 || got[48] != 40 || got[18] != 1 {
+		t.Errorf("BaseEffects = %v, want AC(3):96, DAMAGE(2):24, ITEMLEVEL(87):5, RUNSPEED(29):2, REGENMP(48):40, CLASS(18):1", got)
 	}
 }
 

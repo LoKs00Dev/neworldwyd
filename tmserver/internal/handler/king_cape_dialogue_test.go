@@ -46,7 +46,7 @@ func TestKingCapeDialogue(t *testing.T) {
 				st.Carry[0] = world.Item{Index: 697}
 				wantCarry := []world.SavedItem{{Slot: 0, Index: 697}}
 				confirm := int32(0)
-				wantText := fmt.Sprintf("Sao necessarias %d safiras.", king.cost)
+				wantText := fmt.Sprintf(msgNeedSapphire, king.cost)
 				switch branch {
 				case "insufficient":
 					confirm = 1

@@ -22,25 +22,25 @@ func TestMeetsEquipReq(t *testing.T) {
 		900: {Lvl: 100, Str: 50}, // a heavy sword
 	}})
 	sword := world.Item{Index: 900}
-	if d.meetsEquipReq(&world.Entity{ClassMaster: classMasterMortal, Level: 99, Str: 60}, sword) {
+	if d.meetsEquipReq(&world.Entity{ClassMaster: classMasterMortal, Level: 99, Str: 60}, sword, 6) {
 		t.Error("equip allowed below the level requirement")
 	}
-	if d.meetsEquipReq(&world.Entity{ClassMaster: classMasterMortal, Level: 100, Str: 49}, sword) {
+	if d.meetsEquipReq(&world.Entity{ClassMaster: classMasterMortal, Level: 100, Str: 49}, sword, 6) {
 		t.Error("equip allowed below the str requirement")
 	}
-	if !d.meetsEquipReq(&world.Entity{ClassMaster: classMasterMortal, Level: 100, Str: 50}, sword) {
+	if !d.meetsEquipReq(&world.Entity{ClassMaster: classMasterMortal, Level: 100, Str: 50}, sword, 6) {
 		t.Error("equip rejected when requirements are met")
 	}
-	if !d.meetsEquipReq(&world.Entity{ClassMaster: classMasterMortal}, world.Item{Index: 1}) {
+	if !d.meetsEquipReq(&world.Entity{ClassMaster: classMasterMortal}, world.Item{Index: 1}, 6) {
 		t.Error("an item with no catalog requirement must always pass")
 	}
 	// Basedef.cpp:5024-5028 (BASE_CanEquip): the level/attribute requirement only
 	// gates MORTAL — Arch and Celestial characters bypass it outright, even far
 	// below the item's requirement (issue #209).
-	if !d.meetsEquipReq(&world.Entity{ClassMaster: classMasterArch, Level: 1, Str: 1}, sword) {
+	if !d.meetsEquipReq(&world.Entity{ClassMaster: classMasterArch, Level: 1, Str: 1}, sword, 6) {
 		t.Error("arch character blocked by an equip requirement it should bypass")
 	}
-	if !d.meetsEquipReq(&world.Entity{ClassMaster: classMasterCelestial, Level: 1, Str: 1}, sword) {
+	if !d.meetsEquipReq(&world.Entity{ClassMaster: classMasterCelestial, Level: 1, Str: 1}, sword, 6) {
 		t.Error("celestial character blocked by an equip requirement it should bypass")
 	}
 }
@@ -56,10 +56,10 @@ func TestMeetsEquipReqClasseD(t *testing.T) {
 	foema := func(lvl int32) *world.Entity {
 		return &world.Entity{ClassMaster: classMasterMortal, Level: lvl, Str: 117, Int: 205}
 	}
-	if d.meetsEquipReq(foema(173), tunic) {
+	if d.meetsEquipReq(foema(173), tunic, 6) {
 		t.Error("Tunica_de_Mytril(A) equipped one level below its requirement")
 	}
-	if !d.meetsEquipReq(foema(174), tunic) {
+	if !d.meetsEquipReq(foema(174), tunic, 6) {
 		t.Error("Tunica_de_Mytril(A) rejected at level 174, the rescaled requirement")
 	}
 }
@@ -80,7 +80,8 @@ func dropFrame(t *testing.T, c net.Conn, sourPos int, gx, gy uint16) {
 
 func getFrame(t *testing.T, c net.Conn, itemID int32, destPos int) {
 	t.Helper()
-	body := protocol.MsgGetItemBody{ItemID: itemID, DestType: world.ItemPlaceCarry, DestPos: int32(destPos)}
+	// The client names the item's cell; every test item lies at (5,5).
+	body := protocol.MsgGetItemBody{ItemID: itemID, DestType: world.ItemPlaceCarry, DestPos: int32(destPos), GridX: 5, GridY: 5}
 	send(t, c, protocol.MsgGetItem, body.Encode())
 }
 
@@ -112,15 +113,61 @@ func TestDropAndGet(t *testing.T) {
 	}
 }
 
+// TestGetItemClientLayout feeds MSG_GetItem exactly as the 7662 client builds
+// it (TMHuman.cpp GetItem: int DestType, int DestPos, u16 ItemID, u16 GridX,
+// u16 GridY) and checks the legacy reply (_MSG_GetItem.cpp:235-252):
+// CNFGetItem {DestType, DestPos, zeroed Item} with ID ESCENE_FIELD, the
+// DecayItem, then SendItem of the slot. A stale cell gets only a DecayItem.
+func TestGetItemClientLayout(t *testing.T) {
+	addr, _, w, _ := startKefraServer(t, itemDB(0))
+	c := enterWorld(t, addr)
+	defer c.Close()
+	drainRaw(t, c)
+	runInLoop(t, w, func() {
+		w.CreateGroundItem(world.Item{Index: 1100}, 5, 5) // ground id 1
+		w.CreateGroundItem(world.Item{Index: 1101}, 6, 5) // ground id 2
+	})
+
+	raw := func(itemID, gx uint16) []byte {
+		b := make([]byte, 14)
+		binary.LittleEndian.PutUint32(b[0:], 1) // DestType carry
+		binary.LittleEndian.PutUint32(b[4:], 3) // DestPos
+		binary.LittleEndian.PutUint16(b[8:], itemID)
+		binary.LittleEndian.PutUint16(b[10:], gx)
+		binary.LittleEndian.PutUint16(b[12:], 5)
+		return b
+	}
+
+	send(t, c, protocol.MsgGetItem, raw(world.GroundItemIDOffset+2, 5)) // item 2 is at (6,5)
+	if ty, body, ok := readMaybe(t, c); !ok || ty != protocol.MsgDecayItem || le16(body) != world.GroundItemIDOffset+2 {
+		t.Fatalf("stale cell: got %#x ok=%v, want DecayItem of 10002", ty, ok)
+	}
+
+	send(t, c, protocol.MsgGetItem, raw(world.GroundItemIDOffset+1, 5))
+	h, body, ok := readMaybeHeader(t, c)
+	if !ok || h.Type != protocol.MsgCNFGetItem || h.ID != protocol.IDScene || len(body) != 16 ||
+		binary.LittleEndian.Uint32(body[0:]) != 1 || binary.LittleEndian.Uint32(body[4:]) != 3 {
+		t.Fatalf("got %#x id %d % x ok=%v, want CNFGetItem {1,3,zero item} from the scene", h.Type, h.ID, body, ok)
+	}
+	if ty, _, ok := readMaybe(t, c); !ok || ty != protocol.MsgDecayItem {
+		t.Fatalf("got %#x ok=%v, want DecayItem", ty, ok)
+	}
+	if ty, body, ok := readMaybe(t, c); !ok || ty != protocol.MsgSendItem || wantSendItem(t, body, 3) != 1100 {
+		t.Fatalf("got %#x ok=%v, want SendItem of item 1100 in slot 3", ty, ok)
+	}
+}
+
 func TestDropBlacklisted(t *testing.T) {
 	addr, stop, _ := startServerClock(t, itemDB(508)) // 508 is non-droppable
 	defer stop()
 	c := enterWorld(t, addr)
 	defer c.Close()
 
+	// Refused with _NN_Guild_Medal_Cant_Be_Droped (_MSG_DropItem.cpp:144), item stays.
 	dropFrame(t, c, 0, 5, 5)
+	expectPanel(t, c, guildMedalCantBeDropped)
 	if ty, _, ok := readMaybe(t, c); ok {
-		t.Errorf("blacklisted drop produced %#x; should be blocked", ty)
+		t.Errorf("blacklisted drop produced %#x after the panel; should be blocked", ty)
 	}
 }
 
@@ -166,12 +213,12 @@ func TestDupRace(t *testing.T) {
 	getFrame(t, c, world.GroundItemIDOffset+1, 1)
 
 	got := map[protocol.Type]int{}
-	for i := 0; i < 3; i++ {
+	for i := 0; i < 4; i++ {
 		ty, _, _ := readMaybe(t, c)
 		got[ty]++
 	}
-	if got[protocol.MsgCNFGetItem] != 1 || got[protocol.MsgDecayItem] != 2 {
-		t.Errorf("dup race responses = %v; want one CNFGetItem + two DecayItem", got)
+	if got[protocol.MsgCNFGetItem] != 1 || got[protocol.MsgSendItem] != 1 || got[protocol.MsgDecayItem] != 2 {
+		t.Errorf("dup race responses = %v; want one CNFGetItem + SendItem + two DecayItem", got)
 	}
 }
 
@@ -1246,7 +1293,7 @@ func TestSendAffectDivineTicksNotRawSeconds(t *testing.T) {
 	}
 	addr, stop := startServerClockVol(t, db, nil)
 	defer stop()
-	c := enterWorld(t, addr)
+	c := enterWorldKeepLogin(t, addr)
 	defer c.Close()
 
 	affect := expect(t, c, protocol.MsgSendAffect)

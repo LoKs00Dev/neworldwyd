@@ -274,7 +274,7 @@ func (d *Dispatcher) enlistGuildDuel(w *world.World, quota int) {
 	enter := func(s *world.Session, x, y int16) {
 		d.teleportNear(w, s, x, y)
 		d.sendClientMessage(w, s, started)
-		w.Send(s, protocol.MsgStartTime, parm)
+		w.SendTo(s, protocol.Header{Type: protocol.MsgStartTime, ID: protocol.IDScene}, parm)
 	}
 	for _, p := range list {
 		if p.y == skipRow {
@@ -329,7 +329,7 @@ func (d *Dispatcher) startDuel(w *world.World, requester, accepter int) {
 	for _, conn := range [2]int{accepter, requester} {
 		if cs := w.Session(conn); cs != nil {
 			d.sendClientMessage(w, cs, started)
-			w.Send(cs, protocol.MsgStartTime, parm)
+			w.SendTo(cs, protocol.Header{Type: protocol.MsgStartTime, ID: protocol.IDScene}, parm)
 		}
 	}
 }

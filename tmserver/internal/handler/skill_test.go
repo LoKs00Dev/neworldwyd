@@ -568,6 +568,34 @@ func TestApplySpecialBonus(t *testing.T) {
 	}
 }
 
+// TestApplySpecialBonusCaps: the level cap says _NN_Maximum_Point_Now, the
+// absolute 200 cap says _NN_Maximum_Point_200_Now (_MSG_ApplyBonus.cpp:100-119).
+func TestApplySpecialBonusCaps(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		level int
+		want  string
+	}{
+		{"level cap", 10, noticeText[NoticeMaxPoint]},
+		{"200 cap", 400, msgMaxPoint200},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			db := newDB()
+			db.loadResult = world.CharacterState{
+				Slot: 0, Name: "Hero", X: 5, Y: 5, HP: 1000, MaxHP: 1000,
+				Level: tc.level, SpecialBonus: 2, BaseSpecial: [4]int16{0, 200},
+			}
+			addr, stop := startServerSkills(t, db)
+			defer stop()
+			c := enterWorld(t, addr)
+			defer c.Close()
+			body := protocol.MsgApplyBonusBody{BonusType: protocol.BonusSpecial, Detail: 1}
+			send(t, c, protocol.MsgApplyBonus, body.Encode())
+			expectPanel(t, c, tc.want)
+		})
+	}
+}
+
 func TestSetShortSkill(t *testing.T) {
 	db := newDB()
 	db.loadResult = world.CharacterState{Slot: 0, Name: "Hero", X: 5, Y: 5, HP: 1000, MaxHP: 1000}

@@ -638,6 +638,7 @@ func (s *Server) CreateArchCharacter(ctx context.Context, req *dbv1.CreateArchCh
 
 // DeleteCharacter removes a character after confirming the account password.
 func (s *Server) DeleteCharacter(ctx context.Context, req *dbv1.DeleteCharacterRequest) (*dbv1.DeleteCharacterResponse, error) {
+	const maxDeletableLevel = 218
 	auth, err := s.store.AccountAuthByID(ctx, req.GetAccountId())
 	if errors.Is(err, store.ErrNotFound) {
 		return &dbv1.DeleteCharacterResponse{Ok: false}, nil
@@ -651,6 +652,16 @@ func (s *Server) DeleteCharacter(ctx context.Context, req *dbv1.DeleteCharacterR
 	}
 	if !ok {
 		return &dbv1.DeleteCharacterResponse{Ok: false}, nil
+	}
+	chars, err := s.store.ListCharacters(ctx, req.GetAccountId())
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "delete character: list: %v", err)
+	}
+	for _, ch := range chars {
+		// The legacy never deletes a character of this level (DBSrv/CFileDB.cpp:1346).
+		if ch.Slot == int(req.GetSlot()) && ch.Level >= maxDeletableLevel+1 {
+			return &dbv1.DeleteCharacterResponse{Ok: false}, nil
+		}
 	}
 	if err := s.store.DeleteCharacter(ctx, req.GetAccountId(), int(req.GetSlot())); err != nil {
 		if errors.Is(err, store.ErrNotFound) {

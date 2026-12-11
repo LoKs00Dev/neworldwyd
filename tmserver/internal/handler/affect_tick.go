@@ -319,7 +319,7 @@ func (d *Dispatcher) validThunderTarget(w *world.World, caster, target *world.En
 	if sameKingdom(caster.Clan, target.Clan) {
 		return false
 	}
-	return !skillSameLeaderOrGuild(w, caster, target)
+	return !d.skillAlly(w, caster, target)
 }
 
 // mobLearnedSkillOffset is STRUCT_MOB.LearnedSkill in the 816-byte template.

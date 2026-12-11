@@ -207,6 +207,8 @@ func (w *World) readLoop(s *Session) {
 	fr := protocol.NewFramer(s.conn)
 	bucket := newTokenBucket(w.cfg.MaxMsgPerSec, w.cfg.MsgBurst, time.Now())
 	for {
+		// An error here means the conn is already closed; ReadFrame reports it.
+		_ = s.conn.SetReadDeadline(time.Now().Add(w.cfg.IdleTimeout))
 		frame, err := fr.ReadFrame()
 		if err != nil {
 			w.emit(disconnectEvent{s: s, err: err})

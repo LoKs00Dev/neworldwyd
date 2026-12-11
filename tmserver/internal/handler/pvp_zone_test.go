@@ -249,14 +249,14 @@ func TestPvPKilledPenalties(t *testing.T) {
 				if tc.victimGuilty {
 					victim.Guilty = 8
 				}
-				expBefore = victim.Exp
+				expBefore = victim.ExpHold
 				d.pvpKilled(w, killer, victim)
-				expAfter, killerPK = victim.Exp, killer.PKPoint
+				expAfter, killerPK = victim.ExpHold, killer.PKPoint
 			})
 			if killerPK != tc.wantKillerPK {
 				t.Errorf("killer PKPoint = %d, want %d", killerPK, tc.wantKillerPK)
 			}
-			if lost := expAfter < expBefore; lost != tc.wantExpLoss {
+			if lost := expAfter > expBefore; lost != tc.wantExpLoss { // the loss is banked as Hold
 				t.Errorf("victim EXP %d → %d, want loss=%v", expBefore, expAfter, tc.wantExpLoss)
 			}
 			if tc.wantKiller != "" {

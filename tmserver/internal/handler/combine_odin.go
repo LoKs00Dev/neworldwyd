@@ -78,7 +78,7 @@ func (d *Dispatcher) combineOdin(w *world.World, s *world.Session, e *world.Enti
 	// Item[1] at all. Source still blindly writes to Carry[m->InvenPos[1]]
 	// even when Item[1] was empty and its InvenPos never validated against
 	// anything the player actually offered — an arbitrary-slot-overwrite
-	// hazard this fork's single-owner/no-dup invariant (docs/ARQUITETURA.md) can't
+	// hazard this fork's single-owner/no-dup invariant (CLAUDE.md) can't
 	// allow. Require slot 1 to have been a real, validated input.
 	if (id == combine.OdinNoMatch || id == combine.OdinItemCelestial) && items[1].Empty() {
 		sendCombineComplete(w, s, combineInvalid)

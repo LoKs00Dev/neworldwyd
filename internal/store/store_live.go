@@ -183,7 +183,7 @@ func loadCharacter(ctx context.Context, q charQuerier, accountID int64, slot int
 		       skill_bar, short_skill, special, pk_point, guilty, cur_kill, tot_kill, mortal_level, celestial_arch_level, arch_crystal_stage, kefra_ticket, nightmare_entries, last_nightmare_use,
 		       base_str, base_int, base_dex, base_con, base_max_hp, base_max_mp, newbie_quest, molar_gargula, pilula_orc, celestial_reset,
 		       celestial_add120, celestial_add150, celestial_add180, celestial_add200,
-		       celestial_level, sub_celestial_level, save_celestial
+		       celestial_level, sub_celestial_level, save_celestial, exp_hold
 		  FROM character WHERE account_id = $1 AND slot = $2`, accountID, slot).
 		Scan(&charID, &ch.Slot, &ch.Name, &ch.Class, &ch.Clan, &ch.GuildID, &ch.GuildLevel,
 			&ch.Level, &ch.Exp, &ch.Coin, &ch.Str, &ch.Int, &ch.Dex, &ch.Con,
@@ -194,7 +194,7 @@ func loadCharacter(ctx context.Context, q charQuerier, accountID int64, slot int
 			&ch.PKPoint, &ch.Guilty, &ch.CurKill, &ch.TotKill, &ch.MortalLevel, &ch.CelestialArchLevel, &ch.ArchCrystalStage, &ch.KefraTicket, &ch.NightmareEntries, &ch.LastNightmareUse,
 			&baseStr, &baseInt, &baseDex, &baseCon, &baseMaxHp, &baseMaxMp, &ch.NewbieQuest, &ch.MolarGargula, &ch.PilulaOrc, &ch.CelReset,
 			&ch.CelAdd120, &ch.CelAdd150, &ch.CelAdd180, &ch.CelAdd200,
-			&ch.CelestialLevel, &ch.SubCelestialLevel, &ch.SaveCelestial)
+			&ch.CelestialLevel, &ch.SubCelestialLevel, &ch.SaveCelestial, &ch.ExpHold)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return domain.Character{}, ErrNotFound
 	}
@@ -450,7 +450,7 @@ func saveCharacterTx(ctx context.Context, tx pgx.Tx, accountID int64, ch domain.
 			celestial_reset=$56,
 			celestial_add120=$57, celestial_add150=$58, celestial_add180=$59, celestial_add200=$60,
 			celestial_level=$61, sub_celestial_level=$62, save_celestial=COALESCE($63::bytea, ''::bytea),
-			class=$64, citizen=$65
+			class=$64, citizen=$65, exp_hold=$66
 		WHERE account_id=$1 AND slot=$2
 		RETURNING id`,
 		accountID, ch.Slot, ch.Clan, ch.GuildID, ch.GuildLevel, ch.Level, ch.Coin,
@@ -469,7 +469,7 @@ func saveCharacterTx(ctx context.Context, tx pgx.Tx, accountID int64, ch domain.
 		ch.CelReset,
 		ch.CelAdd120, ch.CelAdd150, ch.CelAdd180, ch.CelAdd200,
 		ch.CelestialLevel, ch.SubCelestialLevel, ch.SaveCelestial,
-		ch.Class, ch.Citizen,
+		ch.Class, ch.Citizen, ch.ExpHold,
 	).Scan(&charID)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return ErrNotFound

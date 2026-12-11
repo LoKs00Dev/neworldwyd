@@ -59,8 +59,8 @@ type BaseEffect struct {
 // efName maps the ItemList.csv EF_<name> tokens to their STRUCT_EFFECT.cEffect ids
 // (the same ids the instance refines use). Only effects the score model can represent
 // are mapped. EF_WTYPE is included because some Huntress affects key off the
-// equipped weapon type, but it still does not fold into CurrentScore. The purely
-// visual/requirement ones (EF_CLASS/EF_GRID/EF_RANGE/EF_REGEN*/…) are ignored. The ids
+// equipped weapon type, but it still does not fold into CurrentScore. EF_CLASS gates who may
+// wear the item. The purely visual ones (EF_GRID/EF_RANGE/EF_REGEN*/…) are ignored. The ids
 // match ItemEffect.h. EF_SANC carries an item's refine level (the joias), consumed as a
 // multiplier by the handler rather than a flat stat.
 //
@@ -84,7 +84,7 @@ var efName = map[string]uint8{
 	"EF_STR": 7, "EF_INT": 8, "EF_DEX": 9, "EF_CON": 10,
 	"EF_SPECIAL1": 11, "EF_SPECIAL2": 12, "EF_SPECIAL3": 13, "EF_SPECIAL4": 14,
 	"EF_SPECIALALL": 74,
-	"EF_POS":        17, "EF_WTYPE": 21, "EF_CRITICAL": 42, "EF_SANC": 43,
+	"EF_POS":        17, "EF_CLASS": 18, "EF_WTYPE": 21, "EF_CRITICAL": 42, "EF_SANC": 43,
 	"EF_HPADD": 45, "EF_MPADD": 46,
 	"EF_RESIST1": 49, "EF_RESIST2": 50, "EF_RESIST3": 51, "EF_RESIST4": 52, "EF_ACADD": 53, "EF_RESISTALL": 54,
 	"EF_MAGIC":     60,

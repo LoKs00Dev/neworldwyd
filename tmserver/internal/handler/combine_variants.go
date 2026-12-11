@@ -247,6 +247,7 @@ func (d *Dispatcher) combineItemLindy(w *world.World, s *world.Session, _ protoc
 		}
 		d.sendEtc(w, s, e)
 		sendCombineComplete(w, s, combineSuccess)
+		d.playUnlockEmote(w, s)                          // _MSG_CombineItemLindy.cpp:119
 		d.sendClientMessage(w, s, msgProcessingComplete) // _MSG_CombineItemLindy.cpp:120
 	})
 }
@@ -313,6 +314,7 @@ func (d *Dispatcher) combineItemEhre(w *world.World, s *world.Session, _ protoco
 		d.refreshScore(e)
 		d.sendEtc(w, s, e)
 		d.sendScore(w, s, e)
+		d.playUnlockEmote(w, s) // _MSG_CombineItemEhre.cpp:174, before the roll
 	}
 	if roll, success := combine.Roll(w.Rand(), rate); !success {
 		if id == 5 {

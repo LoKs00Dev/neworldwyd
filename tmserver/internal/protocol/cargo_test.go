@@ -23,13 +23,3 @@ func TestStandardParm(t *testing.T) {
 		t.Fatalf("StandardParm(short) ok=true, want false")
 	}
 }
-
-func TestUpdateCargoCoinLayout(t *testing.T) {
-	b := EncodeUpdateCargoCoin(987654)
-	if len(b) != updateCargoCoinSize-HeaderSize { // 57 - 12 = 45
-		t.Fatalf("UpdateCargoCoin body = %d, want 45", len(b))
-	}
-	if got := binary.LittleEndian.Uint32(b[0:4]); got != 987654 {
-		t.Errorf("Coin = %d, want 987654", got)
-	}
-}

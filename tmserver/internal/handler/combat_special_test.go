@@ -86,23 +86,6 @@ func TestFoemaHealFairyReduction(t *testing.T) {
 	}
 }
 
-func TestFoemaHealExpGain(t *testing.T) {
-	caster := &world.Entity{ID: 1}
-	target := &world.Entity{ID: 2, HP: 1100, X: 0, Y: 0}
-
-	if got := healExpGain(caster, target, 100); got != 120 {
-		t.Fatalf("heal exp = %d, want capped 120", got)
-	}
-	target.X, target.Y = 2096, 2096
-	if got := healExpGain(caster, target, 100); got != 0 {
-		t.Fatalf("village heal exp = %d, want 0", got)
-	}
-	target.ID, target.X, target.Y = caster.ID, 0, 0
-	if got := healExpGain(caster, target, 100); got != 0 {
-		t.Fatalf("self heal exp = %d, want 0", got)
-	}
-}
-
 func TestFoemaMultiBuffTargetCap(t *testing.T) {
 	cases := []struct {
 		special int

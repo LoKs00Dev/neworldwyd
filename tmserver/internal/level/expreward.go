@@ -18,6 +18,14 @@ type ExpEvents struct {
 	DoubleMode  bool
 	NewbieEvent bool
 	KefraLive   bool // Legacy name: true means defeated (city open); false halves EXP.
+
+	// CelestialExpMult multiplies the kill EXP of celestial-tier recipients
+	// (solo, Water, Nightmare). 0 or 1 = legacy.
+	CelestialExpMult int64
+	// CelestialExpFloorPct is the minimum GetExpApply value for celestial-tier
+	// recipients, as a percent of the mob template EXP (see celestial_exp.go).
+	// 0 = legacy.
+	CelestialExpFloorPct int64
 }
 
 // SoloExpReward computes the solo PvE experience for a killer at killerLevel
@@ -45,7 +53,7 @@ func SoloExpReward(mobExp int64, killerLevel, mobLevel int32, classMaster uint8,
 // cap eMob is the KILLER's GetExpApply (:1360 vs :405) and expBonus is the
 // killer's (:1363). Every member in range gets a full reward; nothing is split.
 func PartyExpReward(mobExp int64, memberLevel, killerLevel, mobLevel int32, classMaster uint8, expBonus int32, ev ExpEvents) int64 {
-	exp := soloBaseExp(mobExp, memberLevel, killerLevel, mobLevel, classMaster, expBonus)
+	exp := soloBaseExp(mobExp, memberLevel, killerLevel, mobLevel, classMaster, expBonus, ev)
 	if exp <= 0 {
 		return 0
 	}
@@ -66,7 +74,7 @@ func PartyExpReward(mobExp int64, memberLevel, killerLevel, mobLevel int32, clas
 	if exp <= 0 {
 		return 0
 	}
-	return exp
+	return celestialExpScale(exp, classMaster, ev)
 }
 
 // TrainingFieldExpReward is the solo reward for a kill on the training grounds
@@ -83,7 +91,7 @@ func TrainingFieldExpReward(mobExp int64, killerLevel, mobLevel int32, classMast
 // TrainingFieldPartyExpReward is TrainingFieldExpReward for one party member,
 // with PartyExpReward's member-level scaling and killer-level cap.
 func TrainingFieldPartyExpReward(mobExp int64, memberLevel, killerLevel, mobLevel int32, classMaster uint8, expBonus int32, mult int64) int64 {
-	exp := soloBaseExp(mobExp, memberLevel, killerLevel, mobLevel, classMaster, expBonus)
+	exp := soloBaseExp(mobExp, memberLevel, killerLevel, mobLevel, classMaster, expBonus, ExpEvents{})
 	if exp <= 0 || mult <= 0 {
 		return 0
 	}
@@ -95,13 +103,13 @@ func TrainingFieldPartyExpReward(mobExp int64, memberLevel, killerLevel, mobLeve
 
 // soloBaseExp is the event-independent head of the general-field pipeline:
 // everything up to and including the item exp bonus.
-func soloBaseExp(mobExp int64, memberLevel, killerLevel, mobLevel int32, classMaster uint8, expBonus int32) int64 {
-	isExp := ExpApply(mobExp, memberLevel, mobLevel)
+func soloBaseExp(mobExp int64, memberLevel, killerLevel, mobLevel int32, classMaster uint8, expBonus int32, ev ExpEvents) int64 {
+	isExp := celestialExpApply(ExpApply(mobExp, ExpApplyLevel(memberLevel, classMaster), mobLevel), mobExp, classMaster, ev)
 	if isExp <= 0 {
 		return 0
 	}
 	// eMob is the killer's GetExpApply (:405); solo it equals isExp.
-	eMob := ExpApply(mobExp, killerLevel, mobLevel)
+	eMob := celestialExpApply(ExpApply(mobExp, ExpApplyLevel(killerLevel, classMaster), mobLevel), mobExp, classMaster, ev)
 	myLevel := int64(memberLevel)
 	if classMaster != classMortal && classMaster != classArch {
 		myLevel += int64(MaxLevel) + 1
@@ -119,6 +127,16 @@ func soloBaseExp(mobExp int64, memberLevel, killerLevel, mobLevel int32, classMa
 		exp += exp * int64(expBonus) / 100
 	}
 	return exp
+}
+
+// ExpApplyLevel is the attacker level GetExpApply compares against the mob
+// (GetFunc.cpp:1049-1050): celestial tiers are always rated as MAX_LEVEL,
+// every other tier uses its own level.
+func ExpApplyLevel(killerLevel int32, classMaster uint8) int32 {
+	if isCelestialTier(classMaster) {
+		return MaxLevel
+	}
+	return killerLevel
 }
 
 func isCelestialTier(classMaster uint8) bool {

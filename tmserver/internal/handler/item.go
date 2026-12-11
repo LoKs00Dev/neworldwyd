@@ -13,13 +13,16 @@ import (
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/world"
 )
 
-// maxItemList bounds a valid item index (1 <= sIndex < MAX_ITEMLIST).
-//
-// UNVERIFIED: MAX_ITEMLIST (g_pItemList size) is not documented; placeholder.
-const maxItemList = 30000
+// maxItemList bounds a valid item index (1 <= sIndex < MAX_ITEMLIST): 6500 in
+// Basedef.h:199, and the client's ItemList.bin holds 6500 entries.
+const maxItemList = 6500
 
 // dropBlacklist holds the sIndex values that may not be dropped (quest/bound
 // items), exactly as in _MSG_DropItem.cpp:110-111 (handlers/_MSG_DropItem.md).
+// guildMedalCantBeDropped is _NN_Guild_Medal_Cant_Be_Droped (73), the refusal for
+// every blacklisted item (_MSG_DropItem.cpp:144).
+const guildMedalCantBeDropped = "Este item n\xe3o pode ser descartado."
+
 var dropBlacklist = func() map[int16]bool {
 	m := map[int16]bool{508: true, 509: true, 522: true, 446: true, 747: true, 3993: true, 3994: true}
 	for i := int16(526); i <= 537; i++ {
@@ -51,33 +54,47 @@ func (d *Dispatcher) dropItem(w *world.World, s *world.Session, _ protocol.Heade
 		return
 	}
 	if int(body.GridX) >= w.GridDim() || int(body.GridY) >= w.GridDim() {
-		d.notify(w, s, NoticeCantDropHere)
-		return
+		return // the legacy only logs it (_MSG_DropItem.cpp:45-50)
 	}
 	if !d.cfg.DropItem {
 		return // gameconfig "DropItem 0": the item stays in the bag
 	}
-	if int(body.SourType) == world.ItemPlaceEquip || int(body.SourType) != world.ItemPlaceCarry {
-		return // can't drop equipped directly; only CARRY in this batch
-	}
-	slot := int(body.SourPos)
-	if !carrySlotAccessible(e, slot) {
+	// GetEmptyItemGrid runs before the source checks (_MSG_DropItem.cpp:55-67).
+	if _, _, ok := d.emptyItemCell(w, int16(body.GridX), int16(body.GridY)); !ok {
+		d.notify(w, s, NoticeCantDropHere)
 		return
 	}
-	item := e.Carry[slot]
+	// Carry or cargo only; the client sends SourType 2 when dragging from the
+	// cargo window (TMFieldScene.cpp DropItem), the legacy accepts it (:69-96).
+	place, slot := int(body.SourType), int(body.SourPos)
+	if place != world.ItemPlaceCarry && place != world.ItemPlaceCargo {
+		return
+	}
+	src := d.itemSlot(w, s, e, place, slot)
+	if src == nil {
+		return
+	}
+	item := *src
 	if item.Empty() || item.Index < 1 || int(item.Index) >= maxItemList {
 		return
 	}
 	if dropBlacklist[item.Index] {
-		return // non-droppable
+		d.sendClientMessage(w, s, guildMedalCantBeDropped)
+		return
 	}
 
-	if d.dropToGround(w, item, int16(body.GridX), int16(body.GridY), int16(body.Rotate)) < 0 {
+	id := d.dropToGround(w, item, int16(body.GridX), int16(body.GridY), int16(body.Rotate))
+	if id < 0 {
 		d.sendClientMessage(w, s, "Can't create object(item)") // _MSG_DropItem.cpp:117, item stays
 		return
 	}
-	e.Carry[slot] = world.Item{} // clear source
-	w.Send(s, protocol.MsgCNFDropItem, slotPayload(slot))
+	*src = world.Item{} // clear source
+	// MSG_CNFDropItem has the MSG_DropItem layout; the client reads SourType and
+	// SourPos to pick the grid it empties (OnPacketCNFDropItem). Grid is the cell
+	// GetEmptyItemGrid chose (:128-140).
+	gi := w.GroundItem(id)
+	cnf := protocol.MsgDropItemBody{SourType: body.SourType, SourPos: body.SourPos, Rotate: body.Rotate, GridX: uint16(gi.X), GridY: uint16(gi.Y)}
+	w.SendTo(s, protocol.Header{Type: protocol.MsgCNFDropItem, ID: 0}, cnf.Encode())
 }
 
 // getItem handles _MSG_GetItem (0x0270), handlers/_MSG_GetItem.md: pick a floor
@@ -111,7 +128,7 @@ func (d *Dispatcher) getItem(w *world.World, s *world.Session, _ protocol.Header
 
 	gi := w.GroundItem(id)
 	if gi == nil || gi.Mode == 0 || gi.Static {
-		w.Send(s, protocol.MsgDecayItem, uint32Payload(uint32(body.ItemID)))
+		w.SendTo(s, protocol.Header{Type: protocol.MsgDecayItem, ID: protocol.IDScene}, uint32Payload(uint32(body.ItemID)))
 		return
 	}
 	if abs(int(e.X)-int(gi.X)) > 3 || abs(int(e.Y)-int(gi.Y)) > 3 {
@@ -125,14 +142,33 @@ func (d *Dispatcher) getItem(w *world.World, s *world.Session, _ protocol.Header
 		return
 	}
 
+	if idx := gi.Item.Index; idx >= 490 && idx < 500 {
+		d.noticeAll(w, fmt.Sprintf(ssdSGetS, e.Name, d.itemNames[int(idx)])) // _SSD_S_get_S, _MSG_GetItem.cpp:129-132
+	}
+	// The client names the cell it clicked; a stale one gets a DecayItem (:174-178).
+	if gi.X != int16(body.GridX) || gi.Y != int16(body.GridY) {
+		w.SendTo(s, protocol.Header{Type: protocol.MsgDecayItem, ID: protocol.IDScene}, uint32Payload(uint32(body.ItemID)))
+		return
+	}
+
 	slot := int(body.DestPos)
-	if !carrySlotAccessible(e, slot) || !e.Carry[slot].Empty() {
-		return // inventory full/locked/occupied → leave on floor
+	if !carrySlotAccessible(e, slot) {
+		return // locked/out of range → leave on floor
+	}
+	if !e.Carry[slot].Empty() {
+		// Parity quirk (:213-220): the legacy resends the slot BEFORE the target.
+		if slot > 0 {
+			d.sendSlot(w, s, world.ItemPlaceCarry, slot-1, e.Carry[slot-1])
+		}
+		return
 	}
 	e.Carry[slot] = gi.Item
-	w.Send(s, protocol.MsgCNFGetItem, slotPayload(slot))
+	w.SendTo(s, protocol.Header{Type: protocol.MsgCNFGetItem, ID: protocol.IDScene}, protocol.EncodeCNFGetItemBody(body.DestType, body.DestPos))
 	d.removeFromGround(w, gi) // atomic claim point; DecayItem to the cell's viewers
+	d.sendSlot(w, s, world.ItemPlaceCarry, slot, e.Carry[slot])
 }
+
+const ssdSGetS = "%s ganhou %s." // _SSD_S_get_S (198)
 
 // deleteItem handles _MSG_DeleteItem (0x02E4, Basedef.h:2371): destroy a carry
 // item. Like _MSG_DropItem, moving an item mid-trade cancels the trade instead of
@@ -692,7 +728,7 @@ func (d *Dispatcher) useQuest256Ticket(w *world.World, s *world.Session, e *worl
 		return true
 	}
 	if e.ClassMaster != classMasterMortal && e.ClassMaster != classMasterArch {
-		d.notify(w, s, NoticeReqNotMet)
+		d.sendClientMessage(w, s, msgLevelLimit2) // the NPC leg says _NN_Level_Limit2 (_MSG_Quest.cpp:296-300)
 		w.Send(s, protocol.MsgSendItem, protocol.EncodeSendItemBody(protocol.ItemPlaceCarry, src, itemToSel(e.Carry[src])))
 		return true
 	}
@@ -884,10 +920,10 @@ func (d *Dispatcher) equipItem(w *world.World, s *world.Session, e *world.Entity
 	if dst < 0 || dst >= world.MaxEquip {
 		return
 	}
-	if !d.canEquipSlot(e.Carry[src].Index, dst) {
+	if !d.canEquipSlot(e.Carry[src].Index, dst) || !d.canWear(e, e.Carry[src], dst) {
 		return // wrong slot for this item (e.g. a consumable into the body slot)
 	}
-	if !d.meetsEquipReq(e, e.Carry[src]) {
+	if !d.meetsEquipReq(e, e.Carry[src], dst) {
 		d.notify(w, s, NoticeReqNotMet) // level/attributes too low for this item
 		return
 	}
@@ -1021,14 +1057,12 @@ func (d *Dispatcher) usePortalScroll(w *world.World, s *world.Session, e *world.
 //
 // The gate matches legacy exactly — class tier only, no citizenship check: tiers
 // N/M (0,1) require ClassMaster Arch or Mortal; tier A (>=2) requires a celestial
-// tier. On a class mismatch the legacy code re-sends the slot and returns without
-// consuming; we do the same (plus a NoticeReqNotMet, as the other ticket handlers
-// do).
+// tier. On a class mismatch the legacy code only re-sends the slot and returns
+// without consuming or any message (_MSG_UseItem.cpp:4206-4215); we do the same.
 func (d *Dispatcher) useEntradaTerritorio(w *world.World, s *world.Session, e *world.Entity, src int) {
 	territorio := int(e.Carry[src].Index) - itemEntradaTerritorioBase
 
 	reject := func() {
-		d.notify(w, s, NoticeReqNotMet)
 		w.Send(s, protocol.MsgSendItem, protocol.EncodeSendItemBody(protocol.ItemPlaceCarry, src, itemToSel(e.Carry[src])))
 	}
 	if territorio <= 1 {
@@ -1878,7 +1912,7 @@ func (d *Dispatcher) canEquipSlot(idx int16, dst int) bool {
 // code forces Lvl/Str/Int/Dex/Con to 0 before comparing, an outright bypass —
 // not a different level basis. Arch characters created via kingArch would
 // otherwise fail these checks at their fresh, low post-creation level (issue #209).
-func (d *Dispatcher) meetsEquipReq(e *world.Entity, it world.Item) bool {
+func (d *Dispatcher) meetsEquipReq(e *world.Entity, it world.Item, dst int) bool {
 	if e.ClassMaster != classMasterMortal {
 		return true
 	}
@@ -1886,8 +1920,15 @@ func (d *Dispatcher) meetsEquipReq(e *world.Entity, it world.Item) bool {
 	if !ok {
 		return true
 	}
-	return e.Level >= int32(r.Lvl) &&
-		e.Str >= r.Str && e.Int >= r.Int && e.Dex >= r.Dex && e.Con >= r.Con
+	rate := 100
+	// A weapon of type >1 in the left hand needs 30% more (Basedef.cpp:5030-5048;
+	// its 150% branch is unreachable after the %=10).
+	if dst == weaponSlotL && d.itemAbility(it, efWType)%10 > 1 {
+		rate = 130
+	}
+	scaled := func(v int16) int16 { return int16(int(v) * rate / 100) }
+	return e.Level >= int32(int(r.Lvl)*rate/100) &&
+		e.Str >= scaled(r.Str) && e.Int >= scaled(r.Int) && e.Dex >= scaled(r.Dex) && e.Con >= scaled(r.Con)
 }
 
 // equipVisual derives the 16 visible equipment codes and refine/ancient overlay
@@ -2660,6 +2701,10 @@ func (d *Dispatcher) computeScore(e *world.Entity) protocol.ScoreData {
 	for i := range sc.Resist {
 		sc.Resist[i] = int8(effectiveResist(e, i))
 	}
+	// No guild tag in the Battle Royale arena (SendFunc.cpp:1283-1296).
+	if world.IsPlayer(e.ID) && d.royaleHides(e.X, e.Y) {
+		sc.Guild, sc.GuildLevel = 0, 0
+	}
 	return sc
 }
 
@@ -2741,9 +2786,10 @@ func (d *Dispatcher) sendScoreSelf(w *world.World, s *world.Session, e *world.En
 // STRUCT_SCORE/UpdateScore does NOT carry these, so this packet is the only
 // refresh path. It is the full struct (not coin-only) because the original
 // always sends all fields; a partial refresh would zero the client's state.
-// Hold is not modeled yet (0).
+// Hold is the death EXP debt (extra.Hold, SendFunc.cpp:1334).
 func (d *Dispatcher) sendEtc(w *world.World, s *world.Session, e *world.Entity) {
 	w.Send(s, protocol.MsgUpdateEtc, protocol.EncodeUpdateEtc(protocol.UpdateEtcData{
+		Hold:         uint32(e.ExpHold),
 		Exp:          e.Exp,
 		Learn:        int64(e.LearnedSkill),
 		ScoreBonus:   e.ScoreBonus,
@@ -2811,8 +2857,8 @@ func (d *Dispatcher) tradingItem(w *world.World, s *world.Session, _ protocol.He
 	// Equip rules: the item that would land in an equip slot must fit that slot (nPos)
 	// AND meet the level/attribute requirement. On a swap the src item moves into the
 	// dst slot (and vice-versa).
-	if dstPlace == world.ItemPlaceEquip && !src.Empty() && (!d.canEquipSlot(src.Index, dstSlot) || !d.meetsEquipReq(e, *src)) ||
-		srcPlace == world.ItemPlaceEquip && !dst.Empty() && (!d.canEquipSlot(dst.Index, srcSlot) || !d.meetsEquipReq(e, *dst)) {
+	if dstPlace == world.ItemPlaceEquip && !src.Empty() && (!d.canEquipSlot(src.Index, dstSlot) || !d.canWear(e, *src, dstSlot) || !d.meetsEquipReq(e, *src, dstSlot)) ||
+		srcPlace == world.ItemPlaceEquip && !dst.Empty() && (!d.canEquipSlot(dst.Index, srcSlot) || !d.canWear(e, *dst, srcSlot) || !d.meetsEquipReq(e, *dst, srcSlot)) {
 		d.notify(w, s, NoticeReqNotMet)
 		return
 	}
@@ -2916,10 +2962,6 @@ func abs(v int) int {
 	}
 	return v
 }
-
-// slotPayload is a placeholder S→C body carrying an affected slot index.
-// UNVERIFIED: real _MSG_CNFDropItem/_MSG_CNFGetItem layouts (deferred to capture).
-func slotPayload(slot int) []byte { return uint32Payload(uint32(slot)) }
 
 func uint32Payload(v uint32) []byte {
 	var b [4]byte

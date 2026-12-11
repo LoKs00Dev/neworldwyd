@@ -165,6 +165,7 @@ type CharacterState struct {
 	Guilty     uint8
 	CurKill    uint8
 	TotKill    uint16
+	ExpHold    int64 // MobExtra.Hold: EXP owed after deaths (see Entity.ExpHold)
 	Str        int16
 	Int        int16
 	Dex        int16
@@ -304,6 +305,7 @@ type CharacterSave struct {
 	Guilty      uint8
 	CurKill     uint8
 	TotKill     uint16
+	ExpHold     int64
 	BaseSpecial [4]int16
 	SkillBar    [4]uint8
 	ShortSkill  [16]uint8

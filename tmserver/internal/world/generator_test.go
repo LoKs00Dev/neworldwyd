@@ -269,6 +269,22 @@ func TestGenerateMobNegativeCapSpawnsStaticMerchant(t *testing.T) {
 	}
 }
 
+// TestGenerateMobRelocationPointerWithBadRangeSpawnsNothing: NPCGener 993/994
+// (MinuteGenerate 500, Segment1 866/999 and 1114/1252) never spawn in the
+// legacy, which bails out on "end index < start index" (Server.cpp:3464-3468).
+func TestGenerateMobRelocationPointerWithBadRangeSpawnsNothing(t *testing.T) {
+	w := New(Config{GridDim: 4096}, slogDiscard(), nil, nil)
+	g := &Generator{
+		MinuteGenerate: 500, MinGroup: 0, MaxGroup: 0, MaxNumMob: 1,
+		SegX: [5]int16{866}, SegY: [5]int16{999},
+		LeaderTmpl: genMerchantTemplate(23),
+	}
+	w.RegisterGenerators([]*Generator{g})
+	if ids := w.GenerateMob(0); len(ids) != 0 || g.CurrentNumMob != 0 {
+		t.Fatalf("relocation pointer spawned %d mobs (current %d), want none", len(ids), g.CurrentNumMob)
+	}
+}
+
 func TestRebuildGeneratorsFixesDriftedCounter(t *testing.T) {
 	w := New(Config{GridDim: 64}, slogDiscard(), nil, nil)
 	gens := make([]*Generator, MaxUser+1)

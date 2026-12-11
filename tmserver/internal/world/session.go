@@ -130,6 +130,9 @@ type Session struct {
 	LastWhisperFrom string          // who last whispered to this player; "/r" replies there (legacy LastChat)
 	PartyChat       bool            // true blocks the party channel (partychat)
 	GuildChat       bool            // true blocks the guild channel (guildchat)
+	KingChat        bool            // true blocks the kingdom channel (kingdomchat)
+	Chatting        bool            // "chatting" toggle; the legacy never reads it
+	LastShout       uint32          // ms of the last "@"/"@@" line (CUser.Message), 0 = none
 	MuteChat        bool            // GM mute (CUser.MuteChat): blocks speech; per connection, cleared on reconnect
 	GuildDisable    bool            // hide guild tag (guildon/guildoff)
 	TradeMode       int             // non-zero while in auto-trade (blocks attacks)
@@ -143,6 +146,7 @@ type Session struct {
 	PotionTick        uint32    // CUser.PotionTime: server clock of the last accepted potion
 	LastAttack        int       // SkillIndex of the last attack
 	LastIllusionTick  uint32    // ClientTick of the last Huntress Ilusao movement
+	LastMove          protocol.Type // CUser.LastMove: Type of the last move that changed the destination
 	ReqHp             int32     // CUser.ReqHp: server-owned HP target for regen/potions
 	ReqMp             int32     // CUser.ReqMp: server-owned MP target for regen/potions
 	CriticalProgress  uint16    // CUser.cProgress used by BASE_GetDoubleCritical
@@ -297,7 +301,7 @@ type Entity struct {
 	// shared by reference — no copy). Retained so the mob can be re-spawned at its
 	// SpawnX/SpawnY after it dies (world/respawn.go). nil for players.
 	Template     []byte
-	NoRespawn    bool  // one-shot spawn (/gm +create)
+	NoRespawn    bool // one-shot spawn (/gm +create)
 	Merchant     uint8 // bit-packed: spawn city in bits 6-7 (lote2-movimento.md ChangeCity)
 	NonCombatNPC bool  // true for town/service NPCs protected from player damage
 	MobsOnly     bool  // fights only mobs, never players (Nightmare guards)
@@ -373,6 +377,10 @@ type Entity struct {
 	// clients can render them) — no gameplay effect modeled. Persisted.
 	CurKill uint8
 	TotKill uint16
+	// ExpHold is MobExtra.Hold: a death adds the EXP loss here instead of
+	// taking it from Exp, and kill EXP pays it off before reaching Exp
+	// (MobKilled.cpp:557-571, 3248-3256). Persisted.
+	ExpHold int64
 
 	Str        int16 // CurrentScore attributes (base + equipment, kept live by refreshScore)
 	Int        int16

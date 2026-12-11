@@ -16,8 +16,12 @@ func (d *Dispatcher) reqShopList(w *world.World, s *world.Session, _ protocol.He
 	}
 	target := int(binary.LittleEndian.Uint16(payload[0:2]))
 	npc := w.Entity(target)
-	if npc == nil || npc.Mode == world.MobEmpty || npc.NPCType() == 0 {
-		return // not a merchant
+	if npc == nil || npc.Mode == world.MobEmpty {
+		return
+	}
+	if npc.NPCType() == 0 { // _MSG_REQShopList.cpp:40-44
+		d.sendClientMessage(w, s, "Voc\xea n\xe3o \xe9 um comerciante.") // _NN_He_Is_Not_Merchant (115)
+		return
 	}
 	// Merchant==2 is the cargo guard (Guarda-Carga): it opens the account
 	// warehouse, not a buy/sell list. UNVERIFIED: the Merchant==2 tagging of the
@@ -284,10 +288,10 @@ func (d *Dispatcher) sell(w *world.World, s *world.Session, _ protocol.Header, p
 	w.SendTo(s, protocol.Header{Type: protocol.MsgSell, ID: protocol.IDScene}, payload)
 	// Clear the sold slot on the client (sIndex 0) + refresh gold.
 	w.Send(s, protocol.MsgSendItem, protocol.EncodeSendItemBody(myType, myPos, protocol.SelItem{}))
-	switch myType {
-	case protocol.ItemPlaceEquip:
+	switch {
+	case myType == protocol.ItemPlaceEquip:
 		d.refreshEquip(w, s, e) // SendEquip + the lost gear's stats (_MSG_Sell.cpp:231)
-	case protocol.ItemPlaceCargo:
+	case myType == protocol.ItemPlaceCargo:
 		w.SaveCargoThen(s, func(*world.World, *world.Session) {})
 	}
 	d.sendEtc(w, s, e)

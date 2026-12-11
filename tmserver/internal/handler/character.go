@@ -3,6 +3,7 @@ package handler
 import (
 	"context"
 	"encoding/binary"
+	"strings"
 	"time"
 
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/content"
@@ -26,19 +27,19 @@ func (d *Dispatcher) createCharacter(w *world.World, s *world.Session, _ protoco
 	var body protocol.MsgCreateCharacterBody
 	if err := body.Decode(payload); err != nil {
 		d.log.Warn("create char: decode failed", "conn", s.Conn, "len", len(payload), "err", err)
-		w.Send(s, protocol.MsgNewCharacterFail, nil)
+		w.SendTo(s, protocol.Header{Type: protocol.MsgNewCharacterFail, ID: 0}, nil)
 		return
 	}
 	name := cstr(body.MobName[:])
 	d.log.Info("create char", "conn", s.Conn, "slot", body.Slot, "class", body.MobClass,
 		"name", name, "mode", s.Mode, "want_mode", world.UserSelChar)
 	if s.Mode != world.UserSelChar {
-		w.Send(s, protocol.MsgNewCharacterFail, nil)
+		w.SendTo(s, protocol.Header{Type: protocol.MsgNewCharacterFail, ID: 0}, nil)
 		return
 	}
 	if !validCharName(name) {
 		d.log.Warn("create char: invalid name", "conn", s.Conn, "name", name)
-		w.Send(s, protocol.MsgNewCharacterFail, nil)
+		w.SendTo(s, protocol.Header{Type: protocol.MsgNewCharacterFail, ID: 0}, nil)
 		return
 	}
 
@@ -54,7 +55,7 @@ func (d *Dispatcher) createCharacter(w *world.World, s *world.Session, _ protoco
 			return func(w *world.World, s *world.Session) {
 				s.Mode = world.UserSelChar
 				d.log.Warn("create char: dbServer rejected", "conn", s.Conn, "ok", ok, "err", err)
-				w.Send(s, protocol.MsgNewCharacterFail, nil)
+				w.SendTo(s, protocol.Header{Type: protocol.MsgNewCharacterFail, ID: 0}, nil)
 			}
 		}
 		// Success: re-fetch the list and resend the full SELCHAR (the original
@@ -64,7 +65,7 @@ func (d *Dispatcher) createCharacter(w *world.World, s *world.Session, _ protoco
 			s.Mode = world.UserSelChar
 			if lerr != nil {
 				d.log.Warn("create char: list after create failed", "conn", s.Conn, "err", lerr)
-				w.Send(s, protocol.MsgNewCharacterFail, nil)
+				w.SendTo(s, protocol.Header{Type: protocol.MsgNewCharacterFail, ID: 0}, nil)
 				return
 			}
 			d.log.Info("create char: OK", "conn", s.Conn, "name", name, "slot", slot, "total", len(chars))
@@ -102,7 +103,7 @@ func (d *Dispatcher) deleteCharacter(w *world.World, s *world.Session, _ protoco
 			// character could not be created.
 			return func(w *world.World, s *world.Session) {
 				s.Mode = world.UserSelChar
-				w.Send(s, protocol.MsgDeleteCharacterFail, nil)
+				w.SendTo(s, protocol.Header{Type: protocol.MsgDeleteCharacterFail, ID: 0}, nil)
 			}
 		}
 		// Success: re-fetch the list and resend the full SELCHAR, same as
@@ -115,7 +116,7 @@ func (d *Dispatcher) deleteCharacter(w *world.World, s *world.Session, _ protoco
 			s.Mode = world.UserSelChar
 			if lerr != nil {
 				d.log.Warn("delete char: list after delete failed", "conn", s.Conn, "err", lerr)
-				w.Send(s, protocol.MsgNewCharacterFail, nil)
+				w.SendTo(s, protocol.Header{Type: protocol.MsgNewCharacterFail, ID: 0}, nil)
 				return
 			}
 			respBody := protocol.EncodeCNFNewCharacterBody(d.selCharsFrom(chars))
@@ -189,7 +190,7 @@ func (d *Dispatcher) completeCharacterLogin(w *world.World, s *world.Session, st
 	if err != nil {
 		d.log.Error("load character failed", "conn", s.Conn, "slot", s.Slot, "err", err)
 		s.Mode = world.UserSelChar
-		w.Send(s, protocol.MsgCharacterLoginFail, nil)
+		w.SendTo(s, protocol.Header{Type: protocol.MsgCharacterLoginFail, ID: 0}, nil)
 		return
 	}
 	// Drop any timed items (e.g. an expired 30-day Perzen mount) before injecting
@@ -197,6 +198,8 @@ func (d *Dispatcher) completeCharacterLogin(w *world.World, s *world.Session, st
 	now := time.Now().Unix()
 	dropExpired(st.Equip[:], now)
 	dropExpired(st.Carry[:], now)
+	d.normalizeWeaponDamage(st.Equip[:])
+	d.normalizeWeaponDamage(st.Carry[:len(st.Carry)-1])
 	if d.eventDelete {
 		deleteEventItems(st.Carry[:len(st.Carry)-1])
 	}
@@ -296,6 +299,7 @@ func (d *Dispatcher) completeCharacterLogin(w *world.World, s *world.Session, st
 		// — pre-migration rows and zero-valued test fixtures both read back 0, so
 		// treat that as neutral, the same convention as ClassMaster == 0 above.
 		e.PKPoint, e.Guilty, e.CurKill, e.TotKill = st.PKPoint, st.Guilty, st.CurKill, st.TotKill
+		e.ExpHold = st.ExpHold
 		if e.PKPoint == 0 {
 			e.PKPoint = pkPointNeutral
 		}
@@ -366,6 +370,7 @@ func (d *Dispatcher) completeCharacterLogin(w *world.World, s *world.Session, st
 		// refreshScore, so a persisted transform (affect 16) renders its beast mesh.
 		e.EquipVisual, e.EquipAnct = equipVisual(e)
 	}
+	s.CrackError = 0 // NumError = 0 on entering the world (ProcessDBMessage.cpp:859)
 	s.Mode = world.UserPlay
 	// The persisted skill block rides the login snapshot (mask/points/bar/Special);
 	// the live Special (base + equip) is on the Entity after refreshScore-on-login
@@ -423,7 +428,7 @@ func (d *Dispatcher) completeCharacterLogin(w *world.World, s *world.Session, st
 		}
 		d.sendLoginAffects(w, s)
 		d.dailyQuestLogin(w, s, time.Now())
-		d.sendKefraNotice(w, s)
+		d.sendLoginNotices(w, s)
 		return
 	}
 	d.log.Info("char login: sending CNFCharacterLogin (fallback, no template)",
@@ -472,7 +477,7 @@ func (d *Dispatcher) completeCharacterLogin(w *world.World, s *world.Session, st
 	}
 	d.sendLoginAffects(w, s)
 	d.dailyQuestLogin(w, s, time.Now())
-	d.sendKefraNotice(w, s)
+	d.sendLoginNotices(w, s)
 }
 
 // loginBaseScore is the persisted STRUCT_SCORE that rides the login snapshot as
@@ -653,6 +658,10 @@ func (d *Dispatcher) createMobFrom(e *world.Entity, createType uint16) protocol.
 		if e.Clan == summonClan {
 			data.Ac = 0
 		}
+	}
+	// Battle Royale hides who is who in the arena (GetFunc.cpp:1186-1192).
+	if d.royaleHides(e.X, e.Y) {
+		data.Name, data.Guild, data.Equip[15] = royaleMask, 0, 0
 	}
 	return data
 }
@@ -961,6 +970,22 @@ func firstEmptyCarry(carry *[world.MaxCarry]world.Item) int {
 	return firstEmptyCarrySlot(carry[:], carryLimit(carry[:]))
 }
 
+// impersonatesStaff refuses names that pass for the server team (user request,
+// not a legacy rule). up is the upper-cased name.
+func impersonatesStaff(up string) bool {
+	switch up {
+	case "MOD", "DEV", "OWNER", "DONO", "SERVER", "SERVIDOR", "SYSTEM", "SISTEMA":
+		return true
+	}
+	for _, part := range []string{"ADMIN", "MODERADOR", "SUPORTE", "SUPPORT", "STAFF", "GAMEMASTER"} {
+		if strings.Contains(up, part) {
+			return true
+		}
+	}
+	return strings.HasPrefix(up, "GM") || strings.HasPrefix(up, "ADM") ||
+		strings.HasSuffix(up, "_GM") || strings.HasSuffix(up, "-GM")
+}
+
 // validCharName approximates BASE_CheckValidString.
 //
 // UNVERIFIED: the exact allowed character set / profanity rules are not in the
@@ -968,6 +993,16 @@ func firstEmptyCarry(carry *[world.MaxCarry]world.Item) int {
 // ASCII letters, digits and underscore as a conservative placeholder.
 func validCharName(name string) bool {
 	if len(name) == 0 || len(name) > 15 {
+		return false
+	}
+	// Chat-command and Windows device names are refused (DBSrv/CFileDB.cpp:900-918).
+	switch up := strings.ToUpper(name); {
+	case up == "KING", up == "KINGDOM", up == "GRITAR", up == "RELO":
+		return false
+	case len(up) == 4 && (up[:3] == "COM" || up[:3] == "LPT") && up[3] >= '0' && up[3] <= '9':
+		return false
+	}
+	if impersonatesStaff(strings.ToUpper(name)) {
 		return false
 	}
 	for _, r := range name {

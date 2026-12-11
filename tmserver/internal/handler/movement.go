@@ -25,9 +25,7 @@ const (
 // uses) and runs the GridMulticast view reconciliation (moveMulticast), which
 // forwards the raw frame — preserving its Type — to old∪new view windows.
 //
-// UNVERIFIED / deferred (not reproduced here): Speed clamp vs AttackRun&0xF
-// (legacy clamps and continues), the >VIEWGRID jump correction (GetAction +
-// crack(1,5)) and the occupied-target-cell reroute (GetEmptyMobGrid/BASE_GetRoute).
+// Not reproduced: the occupied-target-cell reroute (GetEmptyMobGrid/BASE_GetRoute).
 func (d *Dispatcher) action(w *world.World, s *world.Session, h protocol.Header, payload []byte) {
 	if s.Mode != world.UserPlay {
 		return // SendHpMode in the original; no world effect
@@ -86,6 +84,28 @@ func (d *Dispatcher) action(w *world.World, s *world.Session, h protocol.Header,
 		return
 	}
 
+	// Movement guards of _MSG_Action.cpp:138-175. The legacy also counts a crack
+	// error on each; that is skipped by the owner's choice (10/12): here
+	// CrackErrorLimit sends the player to selection, and the legacy limit never did.
+	if h.Type == protocol.MsgAction2 && s.LastMove == protocol.MsgAction2 {
+		return // a second stop in a row (:138-145)
+	}
+	if limit := int32(attackRunOf(e) & 0x0F); body.Speed > limit {
+		// Faster than the server's own move tier: relay at the tier (:147-155).
+		body.Speed = limit
+		payload = append([]byte(nil), payload...)
+		binary.LittleEndian.PutUint32(payload[8:12], uint32(limit))
+	}
+	if farMove(body.TargetX, body.TargetY, e.X, e.Y, moveViewGrid) {
+		// Past twice the view grid the client is put back where the server has
+		// it (GetAction + Action3 with Speed 6, :160-171).
+		if farMove(body.TargetX, body.TargetY, e.X, e.Y, 2*moveViewGrid) {
+			back := protocol.MsgActionBody{PosX: e.X, PosY: e.Y, Effect: 1, Speed: 6, TargetX: e.X, TargetY: e.Y}
+			w.SendTo(s, protocol.Header{Type: protocol.MsgAction3, ID: uint16(s.Conn)}, back.Encode())
+		}
+		return
+	}
+
 	// Bounds: the destination must be inside the world grid (legacy drops
 	// TargetX/Y <= 0 or >= 4096 silently; we keep the crack accounting).
 	dim := int16(w.GridDim())
@@ -107,6 +127,7 @@ func (d *Dispatcher) action(w *world.World, s *world.Session, h protocol.Header,
 	if body.TargetX == e.X && body.TargetY == e.Y {
 		return
 	}
+	s.LastMove = h.Type // :236, set only when the destination changes
 	// Inside the destination-changed branch, like the legacy level lock.
 	if d.newbieZoneGuard(w, s, e, body.TargetX, body.TargetY) {
 		return
@@ -115,6 +136,9 @@ func (d *Dispatcher) action(w *world.World, s *world.Session, h protocol.Header,
 		return
 	}
 	if d.coliseumLevelGuard(w, s, e, body.TargetX, body.TargetY) {
+		return
+	}
+	if d.royaleLevelGuard(w, s, e, body.TargetX, body.TargetY) {
 		return
 	}
 
@@ -138,6 +162,14 @@ func (d *Dispatcher) action(w *world.World, s *world.Session, h protocol.Header,
 }
 
 func outOfBounds(v, dim int16) bool { return v < 0 || v >= dim }
+
+// moveViewGrid is VIEWGRIDX/Y (Basedef.h:155), the farthest a single move may go.
+const moveViewGrid = 33
+
+// farMove reports whether (tx,ty) lies more than r cells from (x,y) on either axis.
+func farMove(tx, ty, x, y, r int16) bool {
+	return tx < x-r || tx > x+r || ty < y-r || ty > y+r
+}
 
 func (d *Dispatcher) consumeIllusion(w *world.World, s *world.Session, e *world.Entity, tick uint32) bool {
 	if e.Class != 3 || e.LearnedSkill&2 == 0 {
@@ -207,24 +239,21 @@ func (d *Dispatcher) motion(w *world.World, s *world.Session, _ protocol.Header,
 	w.BroadcastInView(s.Conn, protocol.MsgMotion, payload)
 }
 
-// changeCity handles _MSG_ChangeCity (0x0291): set the spawn city, bit-packed
-// into MOB.Merchant bits 6-7 (lote2-movimento.md). The documented bit layout is
-// preserved; villageAt (BASE_GetVillage) is a placeholder.
+// changeCity handles _MSG_ChangeCity (0x0291): the client sends it on entering a
+// town (TMFieldScene.cpp, Parm < 4 only) and the legacy stores the server-side
+// BASE_GetVillage of the player in MOB.Merchant bits 6-7 (_MSG_ChangeCity.cpp).
+// The Go keeps that city in LastCity, which moves and teleports also refresh.
 func (d *Dispatcher) changeCity(w *world.World, s *world.Session, _ protocol.Header, _ []byte) {
 	e := w.Entity(s.Conn)
 	if e == nil {
 		return
 	}
-	if city := villageAt(e.X, e.Y); city >= 0 && city <= 4 {
-		e.Merchant = (e.Merchant & 0x3F) | uint8(city<<6)
+	if city := world.Village(e.X, e.Y); city >= 0 && city <= 3 {
+		e.LastCity = int16(city)
 	}
 }
 
-// villageAt maps a position to a village id 0..4, or -1.
-//
-// UNVERIFIED: BASE_GetVillage is not in the source (lote2-movimento.md). This is
-// a placeholder that returns -1 (no village) until the region table is captured.
-func villageAt(int16, int16) int { return -1 }
+const msgOnlyByWaterScroll = "Requer o uso do Pergaminho da \xc1gua para entrar na Zona Elemental." // _NN_Only_By_Water_Scroll (228)
 
 // reqTeleport handles _MSG_ReqTeleport (0x0290): the client stepped on a teleport
 // tile (the packet is header-only). The destination + cost come from the player's
@@ -236,6 +265,11 @@ func (d *Dispatcher) reqTeleport(w *world.World, s *world.Session, _ protocol.He
 	}
 	e := w.Entity(s.Conn)
 	if e == nil || e.HP <= 0 {
+		return
+	}
+	// The Zona Elemental entrance only opens with a water scroll (_MSG_ReqTeleport.cpp:26-30).
+	if e.X/4 == 491 && e.Y/4 == 443 {
+		d.sendClientMessage(w, s, msgOnlyByWaterScroll)
 		return
 	}
 	// GetFunc.cpp:1007: the city opens only after the boss is defeated.

@@ -94,10 +94,10 @@ func (d *Dispatcher) kingdomKingKilled(w *world.World, mob *world.Entity) {
 	switch mob.GenIndex {
 	case kingHarabardGen:
 		d.events.kingdom1 = 1
-		d.noticeArea(w, kingdom1Room, "[Reino] O Rei Harabard foi derrotado.")
+		d.noticeArea(w, kingdom1Room, "Reiniciar reino Hekalotia para guerreiro do rei Harbalade.") // _NN_King1_Killed, MobKilled.cpp:1797
 	case kingGlantuarGen:
 		d.events.kingdom2 = 1
-		d.noticeArea(w, kingdom2Room, "[Reino] O Rei Glantuar foi derrotado.")
+		d.noticeArea(w, kingdom2Room, "Reiniciar reino Akelonia para guerreiro do rei Glentowat.") // _NN_King2_Killed, :1802
 	}
 }
 
@@ -114,10 +114,10 @@ func (d *Dispatcher) advanceKingdomClear(w *world.World, state *uint8, box areaB
 // noticeArea is the best available SendNoticeArea equivalent. The exact legacy
 // localized strings are UNVERIFIED; delivery scope and transition are exact.
 func (d *Dispatcher) noticeArea(w *world.World, box areaBox, message string) {
-	body := protocol.EncodeMessageChatBody(message)
+	// SendNoticeArea is a SendClientMessage panel per player (SendFunc.cpp:247-257).
 	w.ForEachPlaying(-1, func(s *world.Session, e *world.Entity) {
 		if box.contains(e.X, e.Y) {
-			w.SendTo(s, protocol.Header{Type: protocol.MsgMessageChat, ID: 0}, body)
+			d.sendClientMessage(w, s, message)
 		}
 	})
 }

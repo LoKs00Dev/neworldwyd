@@ -111,6 +111,7 @@ type Character struct {
 	Guilty             uint8  // KILL_MARK slot: PvP "red nick" decay counter
 	CurKill            uint8  // current PvP kill streak (MobName[13])
 	TotKill            uint16 // lifetime PvP kills (MobName[14..15])
+	ExpHold            int64  // MobExtra.Hold: EXP owed after deaths, paid by kill EXP first
 	SkillBar           [4]uint8
 	ShortSkill         [16]uint8
 	// DailyQuest is stored on the account; nil on save leaves it untouched.

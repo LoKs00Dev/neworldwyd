@@ -1,7 +1,6 @@
 package handler
 
 import (
-	"fmt"
 	"time"
 
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/combat"
@@ -74,6 +73,12 @@ func (d *Dispatcher) Tick(w *world.World) {
 	})
 
 	w.ForEachMob(func(id int, e *world.Entity) {
+		if e.HP > 0 && !runsMobAI(e) && patrolNPCs[e.Name] {
+			if d.playerNear(e.X, e.Y, roamRadius) {
+				d.mobRoam(w, id, e)
+			}
+			return
+		}
 		if !runsMobAI(e) || e.HP <= 0 {
 			return // town/service NPCs don't fight; dead mobs do nothing
 		}
@@ -134,9 +139,11 @@ func (d *Dispatcher) Tick(w *world.World) {
 	if d.tickCount%minTimerTickPeriod == 0 {
 		d.reserveGuildMedal(w)
 		d.relockGates(w)
+		d.tickBattleRoyale(w)
 		d.tickColiseum(w)
 		d.tickCastleWar(w)
 	}
+	d.tickRoyaleWalls(w)
 	d.decayGroundItems(w)
 	d.tickCityTaxSave(w)
 	d.tickCastle(w)
@@ -879,10 +886,10 @@ func (d *Dispatcher) mobHitPlayerAfter(w *world.World, id int, e, target *world.
 				loss = target.Exp
 			}
 			if loss > 0 {
-				target.Exp -= loss
+				d.bankDeathExp(target, loss)
 				d.sendEtc(w, victimSession, target)
-				d.sendChatText(w, victimSession, fmt.Sprintf("Voce perdeu %d pontos de experiencia", loss))
 			}
+			d.sendDeathExpNotice(w, victimSession, target, loss)
 		}
 		d.wearAttackFairy(w, victimSession, target)
 		dropCurrentTarget(e, target.ID)
@@ -909,8 +916,12 @@ func (d *Dispatcher) mobRoam(w *world.World, id int, e *world.Entity) {
 	if isKefraBoss(e) {
 		return
 	}
+	// GetNextPos only blocks the step (CMob.cpp:1191-1204): route waits and the
+	// route-3 despawn (vine) still run.
+	canWalk := !fixedFace(e) && !speedZero(e)
+	from := e.SegProgress
 	if e.RouteType == 0 || e.RouteType == 5 || !hasWaypoints(e) {
-		if e.X != e.SegmentX || e.Y != e.SegmentY {
+		if canWalk && (e.X != e.SegmentX || e.Y != e.SegmentY) {
 			d.stepToward(w, id, e, e.SegmentX, e.SegmentY) // return home
 		}
 		return
@@ -943,7 +954,12 @@ func (d *Dispatcher) mobRoam(w *world.World, id int, e *world.Entity) {
 			return // route ended (RouteType 0/3): the mob became stationary
 		}
 	}
-	if !d.stepToward(w, id, e, e.SegmentX, e.SegmentY) {
+	if canWalk && d.stepToward(w, id, e, e.SegmentX, e.SegmentY) {
+		// The line belongs to the segment just left (ProcessSecMinTimer.cpp:1950-1955).
+		if gen := w.GeneratorAt(int(e.GenIndex)); gen != nil && e.SegProgress != from && from >= 0 && from < 4 {
+			sendMobChat(w, id, gen.SegmentAction[from])
+		}
+	} else {
 		// Couldn't move toward the waypoint (blocked/stuck): skip to the next one,
 		// as the original does when GetNextPos can't advance (CMob.cpp:221-227).
 		setSegment(e)
@@ -1040,9 +1056,11 @@ func setSegment(e *world.Entity) int {
 // target sits on — X drawn before Y, so at most two rand calls in that order
 // (parity). Route-walking the retreat (BASE_GetRoute) is deferred with the rest
 // of pathfinding; if the chosen cell is occupied the mob holds position this
-// tick. The AttackRun&0xF gate (a mob flagged to never reposition) is not
-// modeled — UNVERIFIED which templates carry it.
+// tick. A speed-0 mob never retreats and consumes no rand (CMob.cpp:894).
 func (d *Dispatcher) mobRetreat(w *world.World, id int, e, target *world.Entity) {
+	if speedZero(e) {
+		return
+	}
 	nx, ny := e.X, e.Y
 	if target.X > e.X {
 		nx -= int16(1 + w.Rand().Intn(2))
@@ -1108,6 +1126,13 @@ var distanceTable = [7][7]uint8{
 // loaded the walk aims at the target's NW-adjacent cell — GetTargetPos always
 // chases (tx-1, ty-1), CMob.cpp:1034.
 func (d *Dispatcher) mobStep(w *world.World, id int, e, target *world.Entity) {
+	if fixedFace(e) {
+		return
+	}
+	if speedZero(e) {
+		d.mobJump(w, id, e, target.X-1, target.Y-1)
+		return
+	}
 	tx, ty := target.X, target.Y
 	if d.heights != nil {
 		tx, ty = tx-1, ty-1
@@ -1152,6 +1177,36 @@ func (d *Dispatcher) stepToward(w *world.World, id int, e *world.Entity, tx, ty 
 	body := protocol.MsgActionBody{PosX: oldX, PosY: oldY, Speed: 2, TargetX: nx, TargetY: ny}
 	d.moveMulticast(w, id, oldX, oldY, protocol.MsgAction, body.Encode())
 	return true
+}
+
+// patrolNPCs are the service-NPC templates that still walk their route. The legacy
+// walks every NPC with one; by the user's choice shopkeepers stay where placed.
+var patrolNPCs = map[string]bool{
+	"Patrulha": true, "Patrulha_": true, "Patrulha__": true, "Jardineiro": true, "Merc_Zakum": true,
+}
+
+// speedZero is the legacy AttackRun&15 == 0 test: towers, cannons, kings.
+func speedZero(e *world.Entity) bool { return e.AttackRun&0x0F == 0 }
+
+// fixedFace reports the faces that never chase or patrol (CMob.cpp:1010, 1191).
+func fixedFace(e *world.Entity) bool { return e.Equip[0].Index == 219 || e.Equip[0].Index == 220 }
+
+// mobJump is the speed-0 chase: GetTargetPos sets Next to the target's cell
+// (minus one) with no route (CMob.cpp:1017-1024), then GetEmptyMobGrid and a
+// MSG_Action move the mob there at once (ProcessSecMinTimer.cpp:2443-2461).
+func (d *Dispatcher) mobJump(w *world.World, id int, e *world.Entity, tx, ty int16) {
+	nx, ny, ok := tx, ty, true
+	if occ, taken := w.EntityAt(tx, ty); taken && occ != id {
+		nx, ny, ok = w.EmptyCellNear(tx, ty)
+	}
+	if !ok || (nx == e.X && ny == e.Y) {
+		return
+	}
+	oldX, oldY := e.X, e.Y
+	w.SetEntityPos(id, nx, ny)
+
+	body := protocol.MsgActionBody{PosX: oldX, PosY: oldY, Speed: 1, TargetX: nx, TargetY: ny} // BASE_GetSpeed floor
+	d.moveMulticast(w, id, oldX, oldY, protocol.MsgAction, body.Encode())
 }
 
 // step returns the unit move (-1/0/+1) toward a delta, for an 8-direction step.

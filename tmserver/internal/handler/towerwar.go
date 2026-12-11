@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/protocol"
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/world"
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/worldevents"
 )
@@ -19,19 +18,16 @@ func (d *Dispatcher) tickTowerWar(w *world.World) {
 	}
 	switch d.events.tower.Step(d.now(), d.expEvents.NewbieEvent) {
 	case worldevents.TowerAnnounce:
-		d.towerNotice(w, "[Torre] A guerra da torre comecara em breve.")
+		d.noticeAll(w, fmt.Sprintf(msgChannelWarBegin, 5)) // CWarTower.cpp:48-49
 	case worldevents.TowerStart:
 		d.clearTowerArea(w)
 		d.spawnTower(w)
-		d.towerNotice(w, "[Torre] A guerra da torre comecou.")
+		d.noticeAll(w, msgBaseWarStart) // :60
 	case worldevents.TowerEnd:
+		// The legacy end only pays the owner 100 fame, with no notice (:65-105).
 		d.clearTowerArea(w)
 		if owner := d.events.towerOwner; owner != 0 {
-			name := fmt.Sprintf("guilda %d", owner)
 			if info, ok := w.GuildInfo(owner); ok {
-				if info.Name != "" {
-					name = info.Name
-				}
 				if info.Fame > 2_000_000_000-100 {
 					info.Fame = 2_000_000_000
 				} else {
@@ -39,7 +35,6 @@ func (d *Dispatcher) tickTowerWar(w *world.World) {
 				}
 				d.setGuildFame(w, owner, info.Fame)
 			}
-			d.towerNotice(w, fmt.Sprintf("[Torre] %s venceu a guerra da torre.", name))
 		}
 	}
 }
@@ -81,7 +76,7 @@ func (d *Dispatcher) towerKilled(w *world.World, reward, mob *world.Entity) bool
 		return true
 	}
 	d.events.towerOwner = owner
-	d.towerNotice(w, fmt.Sprintf("[Torre] A guilda %d capturou a torre.", owner))
+	d.noticeAll(w, fmt.Sprintf(msgTowerDestroyed, reward.Name, d.guildDisplayName(w, owner))) // :126-127
 	d.clearTowerArea(w)
 	d.spawnTower(w)
 	d.persistTowerOwner(w, owner)
@@ -103,12 +98,12 @@ func (d *Dispatcher) persistTowerOwner(w *world.World, owner uint16) {
 	})
 }
 
-func (d *Dispatcher) towerNotice(w *world.World, message string) {
-	body := protocol.EncodeMessageChatBody(message)
-	w.ForEachPlaying(-1, func(s *world.Session, _ *world.Entity) {
-		w.SendTo(s, protocol.Header{Type: protocol.MsgMessageChat, ID: 0}, body)
-	})
-}
+// Tower war SendNotice lines (Language.txt, Windows-1252).
+const (
+	msgBaseWarStart    = "Guerra entre Canais foi iniciada."                  // _DN_BASEWORSTART (425)
+	msgChannelWarBegin = "A Guerra de Torres ser\xe1 iniciada em %d minutos." // _DN_CHANNELWAR_BEGIN (501)
+	msgTowerDestroyed  = "O jogador %s da Guild %s destruiu a Torre."         // _SS_BASEWORKILLTOWER (536)
+)
 
 func (d *Dispatcher) towerAttackAllowed(attacker, target *world.Entity) bool {
 	if target.GenIndex != towerGenerator || d.events.tower.Phase() == worldevents.TowerIdle {

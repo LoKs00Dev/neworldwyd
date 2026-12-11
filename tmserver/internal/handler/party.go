@@ -10,12 +10,13 @@ import (
 // config; _NN_Party_Level_Limit also says 200); /gm +partydif.
 const defaultPartyDif = 200
 
-// Party refusals (Language.txt 91/119/120/121/215), Windows-1252 bytes.
+// Party refusals (Language.txt 91/119/120/121/122/215), Windows-1252 bytes.
 const (
 	msgNotConnected        = "O jogador n\xe3o est\xe1 conectado."                                              // _NN_Not_Connected
 	msgOtherPartysMember   = "Este jogador j\xe1 \xe9 membro de um grupo."                                      // _NN_Other_Partys_Member
 	msgHaveOwnPartyAlready = "Este jogador j\xe1 criou um grupo."                                               // _NN_Have_Own_Party_Already
 	msgDroppedPartyFirst   = "N\xe3o pode ingressar no grupo pois voc\xea j\xe1 possui um."                     // _NN_Dropped_Current_Party_First
+	msgPartysFull          = "O grupo est\xe1 cheio."                                                           // _NN_Partys_Full
 	msgPartyLevelLimit     = "Grupo \xe9 poss\xedvel somente para jogadores com diferen\xe7a de 200 n\xedveis." // _NN_Party_Level_Limit
 )
 
@@ -80,6 +81,9 @@ func (d *Dispatcher) sendReqParty(w *world.World, s *world.Session, _ protocol.H
 		d.sendClientMessage(w, s, msgPartyLevelLimit)
 		return
 	}
+	if d.royaleHides(e.X, e.Y) { // no parties in the arena (_MSG_SendReqParty.cpp:74)
+		return
+	}
 	te.LastReqParty = s.Conn // anti-forge gate for AcceptParty
 	out := d.reqPartyBody(e, s.Conn)
 	w.SendTo(other, protocol.Header{Type: protocol.MsgSendReqParty, ID: protocol.IDScene}, out.Encode())
@@ -90,6 +94,9 @@ func (d *Dispatcher) sendReqParty(w *world.World, s *world.Session, _ protocol.H
 func (d *Dispatcher) acceptParty(w *world.World, s *world.Session, _ protocol.Header, payload []byte) {
 	e := w.Entity(s.Conn)
 	if e == nil || s.Mode != world.UserPlay {
+		return
+	}
+	if d.royaleHides(e.X, e.Y) { // _MSG_AcceptParty.cpp:98
 		return
 	}
 	var body protocol.MsgAcceptPartyBody
@@ -106,18 +113,28 @@ func (d *Dispatcher) acceptParty(w *world.World, s *world.Session, _ protocol.He
 		return
 	}
 	leaderSess, le := w.Session(leaderConn), w.Entity(leaderConn)
-	if leaderSess == nil || leaderSess.Mode != world.UserPlay || le == nil {
+	// Refusals tell the invitee, in the legacy order (_MSG_AcceptParty.cpp:31-149).
+	if leaderSess == nil || leaderSess.Mode != world.UserPlay || le == nil || cstr(body.MobName[:]) != le.Name {
+		d.sendClientMessage(w, s, msgNotConnected)
 		return
 	}
-	if cstr(body.MobName[:]) != le.Name {
-		return
+	refusal := ""
+	switch {
+	case le.Leader != 0:
+		refusal = msgOtherPartysMember
+	case isInParty(e):
+		refusal = msgDroppedPartyFirst
+	case !partyLevelOK(le, e, d.partyDif):
+		refusal = msgPartyLevelLimit
 	}
-	if isInParty(e) || le.Leader != 0 || !partyLevelOK(le, e, d.partyDif) {
+	if refusal != "" {
+		d.sendClientMessage(w, s, refusal)
 		return
 	}
 	slot, ok := addMember(le, s.Conn)
 	if !ok {
-		return // party full
+		d.sendClientMessage(w, s, msgPartysFull)
+		return
 	}
 	e.Leader = leaderConn
 	e.LastReqParty = 0

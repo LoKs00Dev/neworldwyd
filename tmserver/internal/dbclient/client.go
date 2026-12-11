@@ -802,6 +802,7 @@ func characterStateFromProto(c *dbv1.Character) (world.CharacterState, error) {
 		PKPoint:            uint8(c.GetPkPoint()),
 		Guilty:             uint8(c.GetGuilty()),
 		CurKill:            uint8(c.GetCurKill()),
+		ExpHold:            c.GetExpHold(),
 		TotKill:            uint16(c.GetTotKill()),
 		Str:                int16(c.GetStr()),
 		Int:                int16(c.GetInt()),
@@ -962,6 +963,7 @@ func characterSaveToProto(s world.CharacterSave) *dbv1.Character {
 		PkPoint:            int32(s.PKPoint),
 		Guilty:             int32(s.Guilty),
 		CurKill:            int32(s.CurKill),
+		ExpHold:            s.ExpHold,
 		TotKill:            uint32(s.TotKill),
 		HasBaseScore:       true, // the world always knows the base it simulates
 		BaseStr:            int32(s.BaseStr),
