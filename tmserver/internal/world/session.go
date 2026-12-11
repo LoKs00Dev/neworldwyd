@@ -143,14 +143,14 @@ type Session struct {
 	// CurrentTarget is CMob.CurrentTarget for a player: the last monster it hit and
 	// left alive (_MSG_Attack.cpp:1678). The attack fairies fire at it (fairy.go).
 	CurrentTarget     int
-	PotionTick        uint32    // CUser.PotionTime: server clock of the last accepted potion
-	LastAttack        int       // SkillIndex of the last attack
-	LastIllusionTick  uint32    // ClientTick of the last Huntress Ilusao movement
+	PotionTick        uint32        // CUser.PotionTime: server clock of the last accepted potion
+	LastAttack        int           // SkillIndex of the last attack
+	LastIllusionTick  uint32        // ClientTick of the last Huntress Ilusao movement
 	LastMove          protocol.Type // CUser.LastMove: Type of the last move that changed the destination
-	ReqHp             int32     // CUser.ReqHp: server-owned HP target for regen/potions
-	ReqMp             int32     // CUser.ReqMp: server-owned MP target for regen/potions
-	CriticalProgress  uint16    // CUser.cProgress used by BASE_GetDoubleCritical
-	ShortSkill        [16]uint8 // client hotbar layout (CUser.CharShortSkill, _MSG_SetShortSkill)
+	ReqHp             int32         // CUser.ReqHp: server-owned HP target for regen/potions
+	ReqMp             int32         // CUser.ReqMp: server-owned MP target for regen/potions
+	CriticalProgress  uint16        // CUser.cProgress used by BASE_GetDoubleCritical
+	ShortSkill        [16]uint8     // client hotbar layout (CUser.CharShortSkill, _MSG_SetShortSkill)
 	DailyQuest        *DailyQuest
 	LoginSpawnX       int16 // last server-injected login spawn, for movement diagnostics
 	LoginSpawnY       int16
@@ -301,7 +301,7 @@ type Entity struct {
 	// shared by reference — no copy). Retained so the mob can be re-spawned at its
 	// SpawnX/SpawnY after it dies (world/respawn.go). nil for players.
 	Template     []byte
-	NoRespawn    bool // one-shot spawn (/gm +create)
+	NoRespawn    bool  // one-shot spawn (/gm +create)
 	Merchant     uint8 // bit-packed: spawn city in bits 6-7 (lote2-movimento.md ChangeCity)
 	NonCombatNPC bool  // true for town/service NPCs protected from player damage
 	MobsOnly     bool  // fights only mobs, never players (Nightmare guards)

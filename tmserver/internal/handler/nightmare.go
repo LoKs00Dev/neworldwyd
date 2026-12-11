@@ -212,7 +212,7 @@ func (d *Dispatcher) useNightmareScroll(w *world.World, s *world.Session, e *wor
 		return
 	}
 	if kind == 2 && e.NightmareEntries <= 0 {
-		reject("Entrada n\xe3o permitida. Cheque sua quantidade de entradas com o comando /nt") // _MSG_UseItem.cpp:2780
+		reject("Entrada n\xe3o permitida. Cheque sua quantidade de entradas com o comando /nt") //nolint:misspell // Portuguese client text, _MSG_UseItem.cpp:2780
 		return
 	}
 	group := e.Carry[src].Index == int16(3324+kind)

@@ -1096,7 +1096,7 @@ func (d *Dispatcher) blackOracle(w *world.World, s *world.Session, e, npc *world
 // Terra Mistica (AMU_MISTICO) lines, Language.txt in Windows-1252.
 const (
 	msgWatchingTownMission = "Quest: Voc\xea possui uma miss\xe3o de guarda."                          // _NN_Get_Watching_Town_Mission (3)
-	msgMonsterAttacking    = "As tropas do sudeste est\xe3o em apuros. Eles precisam de ajuda."        // _NN_Monster_Attaking_Us_Help (69)
+	msgMonsterAttacking    = "As tropas do sudeste est\xe3o em apuros. Eles precisam de ajuda."        //nolint:misspell // _NN_Monster_Attaking_Us_Help (69)
 	msgHurryHelping        = "R\xe1pido, ajude os cidad\xe3os."                                        // _NN_Hurry_Helping_them (153)
 	msgPartyOnly           = "Junte suas tropas e ajude o ex\xe9rcito de settler a sudoeste de Azran." // _NN_Party_Only (154)
 )

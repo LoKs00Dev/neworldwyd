@@ -82,7 +82,7 @@ func TestDeathSaveSkipsPenalties(t *testing.T) {
 				victim.Carry[0] = world.Item{Index: itemResurrectScroll}
 				before := killer.TotKill
 				down(d, w, ks, killer, victim)
-				expLost, kills, hp = 5_000_000-victim.Exp, uint16(killer.TotKill-before), victim.HP
+				expLost, kills, hp = 5_000_000-victim.Exp, killer.TotKill-before, victim.HP
 			})
 			if expLost != 0 || kills != 0 || hp <= 0 {
 				t.Errorf("expLost = %d, kills = %d, HP = %d; want 0, 0, >0", expLost, kills, hp)

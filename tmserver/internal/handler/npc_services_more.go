@@ -145,9 +145,9 @@ const (
 	mestreHabyTicket   = 3336 // replaces the sapphire price
 	// defaultStatSapphire is gameconfig.txt "statsapphire"; /gm +statsapphire.
 	defaultStatSapphire = 30
-	statResetPerAttr   = 100
-	mestreHabyAffect   = 44 // SetAffect(conn, 44, 20, 20)
-	mestreHabyAffectTL = 20
+	statResetPerAttr    = 100
+	mestreHabyAffect    = 44 // SetAffect(conn, 44, 20, 20)
+	mestreHabyAffectTL  = 20
 )
 
 const (

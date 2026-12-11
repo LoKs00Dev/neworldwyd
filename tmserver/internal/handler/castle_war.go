@@ -23,12 +23,12 @@ const (
 	altarChargeTicks  = 22  // CastleStatus > 22 RegenMob passes takes the altar
 	regenMobTicks     = 8   // RegenMob runs every 8 s
 
-	msgCastleWillOpen  = "Guerra de Castelos iniciar\xe1 em 5 minutos."            // _DN_Castle_will_be_open
-	msgCastleOpened    = "Guerra de Castelos foi iniciada."                        // _DN_Castle_opened
-	msgCastleWillClose = "Guerra de Castelos ser\xe1 finalizada em 5 minutos."     // _DN_Castle_will_be_closed
-	msgCastleClosed    = "Guerra de Castelos foi finalizada."                      // _DN_Castle_closed
-	msgAltarCharging   = "%s est\xe1 tentando conquistar o altar de Thor."         // _SN_S_is_charging_castle
-	msgAltarCharged    = "%s conquistou o altar de Thor."                          // _SN_S_charge_castle
+	msgCastleWillOpen  = "Guerra de Castelos iniciar\xe1 em 5 minutos."        // _DN_Castle_will_be_open
+	msgCastleOpened    = "Guerra de Castelos foi iniciada."                    // _DN_Castle_opened
+	msgCastleWillClose = "Guerra de Castelos ser\xe1 finalizada em 5 minutos." // _DN_Castle_will_be_closed
+	msgCastleClosed    = "Guerra de Castelos foi finalizada."                  // _DN_Castle_closed
+	msgAltarCharging   = "%s est\xe1 tentando conquistar o altar de Thor."     // _SN_S_is_charging_castle
+	msgAltarCharged    = "%s conquistou o altar de Thor."                      // _SN_S_charge_castle
 )
 
 var (

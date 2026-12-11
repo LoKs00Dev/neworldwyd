@@ -65,11 +65,11 @@ func (d *Dispatcher) tickCastle(w *world.World) {
 		d.persistCastle(w, -1, -1, false, "")
 	}
 	if d.tickCount%weatherTickPeriod == 0 {
-		_, _, clear := d.events.castle.State()
+		_, _, cleared := d.events.castle.State()
 		if d.events.castle.TickMinute() {
 			d.cleanupCastle(w)
 			d.persistCastle(w, -1, -1, false, "")
-		} else if clear == 1 {
+		} else if cleared == 1 {
 			d.noticeArea(w, castleNoticeBox, msgCastleInitialize) // CCastleZakum.cpp:347-351
 		}
 	}
@@ -81,7 +81,7 @@ var castleNoticeBox = areaBox{2176, 1160, 2300, 1276}
 const (
 	msgCastleBossKilled = "%s derrotou Boss da Quest 2 Castelos.."         // _SN_CastleQuest_Killed (163)
 	msgCastleInitialize = "Quest 2 Castelos reiniciar\xe1 em 10 segundos." // _NN_CastleQuest_Initialize (164)
-	msgReceiveGold      = "Voc\xea recebeu %d Gold."                          // _DN_receive_D_gold (294)
+	msgReceiveGold      = "Voc\xea recebeu %d Gold."                       // _DN_receive_D_gold (294)
 )
 
 func (d *Dispatcher) castleMoveAllowed(conn int, x, y int16) bool {
