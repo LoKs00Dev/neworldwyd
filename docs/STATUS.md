@@ -9,11 +9,11 @@ Para ver o número atualizado a qualquer momento, rode `make port-status`.
 <!-- port-status:start -->
 | Módulo legado | Progresso | % | Linhas portadas |
 |---|---|---:|---:|
-| TMSrv | `[################....]` | 78.6% | 36886 / 46920 |
-| Raiz (Basedef, CPSock) | `[############........]` | 59.4% | 5344 / 8990 |
-| DBSrv | `[###.................]` | 13.8% | 878 / 6353 |
+| TMSrv | `[################....]` | 80.9% | 37951 / 46920 |
+| Raiz (Basedef, CPSock) | `[############........]` | 60.0% | 5390 / 8990 |
+| DBSrv | `[###.................]` | 17.0% | 1078 / 6353 |
 | BISrv | `[###.................]` | 15.1% | 23 / 152 |
-| **TOTAL** | `[##############......]` | **69.1%** | 43131 / 62415 |
+| **TOTAL** | `[##############......]` | **71.2%** | 44442 / 62415 |
 <!-- port-status:end -->
 
 DBSrv e BISrv ficam baixos por desenho: o banco em arquivos foi trocado por PostgreSQL e o billing
