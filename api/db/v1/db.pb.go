@@ -435,7 +435,9 @@ type CharacterSummary struct {
 	Con   int32 `protobuf:"varint,15,opt,name=con,proto3" json:"con,omitempty"`
 	// Equipped items shown on the character-selection model. Empty slots are
 	// omitted; tmServer falls back to the class BaseMob only when none are present.
-	Equip         []*Item `protobuf:"bytes,16,rep,name=equip,proto3" json:"equip,omitempty"`
+	Equip []*Item `protobuf:"bytes,16,rep,name=equip,proto3" json:"equip,omitempty"`
+	// MobExtra.ClassMaster: the selection screen swaps arch+ faces (DBGetSelChar).
+	ClassMaster   int32 `protobuf:"varint,17,opt,name=class_master,json=classMaster,proto3" json:"class_master,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -580,6 +582,13 @@ func (x *CharacterSummary) GetEquip() []*Item {
 		return x.Equip
 	}
 	return nil
+}
+
+func (x *CharacterSummary) GetClassMaster() int32 {
+	if x != nil {
+		return x.ClassMaster
+	}
+	return 0
 }
 
 type ListCharactersResponse struct {
@@ -7362,7 +7371,7 @@ const file_api_db_v1_db_proto_rawDesc = "" +
 	"\x04role\x18\x03 \x01(\tR\x04role\"6\n" +
 	"\x15ListCharactersRequest\x12\x1d\n" +
 	"\n" +
-	"account_id\x18\x01 \x01(\x03R\taccountId\"\xe0\x02\n" +
+	"account_id\x18\x01 \x01(\x03R\taccountId\"\x83\x03\n" +
 	"\x10CharacterSummary\x12\x12\n" +
 	"\x04slot\x18\x01 \x01(\x05R\x04slot\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x14\n" +
@@ -7380,7 +7389,8 @@ const file_api_db_v1_db_proto_rawDesc = "" +
 	"\x03int\x18\r \x01(\x05R\x03int\x12\x10\n" +
 	"\x03dex\x18\x0e \x01(\x05R\x03dex\x12\x10\n" +
 	"\x03con\x18\x0f \x01(\x05R\x03con\x12!\n" +
-	"\x05equip\x18\x10 \x03(\v2\v.db.v1.ItemR\x05equip\"Q\n" +
+	"\x05equip\x18\x10 \x03(\v2\v.db.v1.ItemR\x05equip\x12!\n" +
+	"\fclass_master\x18\x11 \x01(\x05R\vclassMaster\"Q\n" +
 	"\x16ListCharactersResponse\x127\n" +
 	"\n" +
 	"characters\x18\x01 \x03(\v2\x17.db.v1.CharacterSummaryR\n" +

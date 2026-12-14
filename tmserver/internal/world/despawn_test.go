@@ -34,5 +34,25 @@ func TestDespawnMob(t *testing.T) {
 	w.DespawnMob(1, 1)
 }
 
+// TestDespawnMobTellsOutOfViewSeenSession: a session that still knows the mob
+// (id in seen) but is out of view must get RemoveMob, because the id is cleared
+// from seen afterwards and the slot can be reused by a mob with another face.
+func TestDespawnMobTellsOutOfViewSeenSession(t *testing.T) {
+	w := New(Config{GridDim: 16}, slogDiscard(), nil, nil)
+	id := w.SpawnMob(make([]byte, structMobTemplateSize), 5, 6)
+	s := &Session{Conn: 1, Mode: UserPlay, out: newOutQueue(), closeCh: make(chan struct{})}
+	w.sessions[1] = s
+	w.MarkSeen(s, id)
+
+	w.DespawnMob(id, 1)
+
+	if s.outHighWater != 1 {
+		t.Fatalf("frames queued = %d, want 1 RemoveMob for the out-of-view session", s.outHighWater)
+	}
+	if _, ok := s.seen[id]; ok {
+		t.Error("id still in seen after despawn")
+	}
+}
+
 // structMobTemplateSize is the raw STRUCT_MOB length SpawnMob parses (mob.go).
 const structMobTemplateSize = 816

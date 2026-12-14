@@ -40,9 +40,9 @@ Percentual do servidor legado em C++ que já tem equivalente em Go:
 |---|---|---:|---:|
 | TMSrv | `[################....]` | 80.9% | 37951 / 46920 |
 | Raiz (Basedef, CPSock) | `[############........]` | 60.0% | 5390 / 8990 |
-| DBSrv | `[###.................]` | 17.0% | 1078 / 6353 |
+| DBSrv | `[###.................]` | 17.3% | 1099 / 6353 |
 | BISrv | `[###.................]` | 15.1% | 23 / 152 |
-| **TOTAL** | `[##############......]` | **71.2%** | 44442 / 62415 |
+| **TOTAL** | `[##############......]` | **71.2%** | 44463 / 62415 |
 <!-- port-status:end -->
 
 > DBSrv e BISrv aparecem baixos por desenho: o banco em arquivos virou PostgreSQL e o billing virou

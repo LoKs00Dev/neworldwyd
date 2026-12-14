@@ -76,21 +76,22 @@ func (c *Client) ListCharacters(ctx context.Context, accountID int64) ([]world.C
 	out := make([]world.CharSummary, 0, len(list.GetCharacters()))
 	for _, ch := range list.GetCharacters() {
 		summary := world.CharSummary{
-			Slot:    int(ch.GetSlot()),
-			Name:    ch.GetName(),
-			Class:   int(ch.GetClass()),
-			Level:   int(ch.GetLevel()),
-			Exp:     ch.GetExp(),
-			GuildID: uint16(ch.GetGuildId()),
-			Coin:    ch.GetCoin(),
-			MaxHp:   ch.GetMaxHp(),
-			Hp:      ch.GetHp(),
-			MaxMp:   ch.GetMaxMp(),
-			Mp:      ch.GetMp(),
-			Str:     int16(ch.GetStr()),
-			Int:     int16(ch.GetInt()),
-			Dex:     int16(ch.GetDex()),
-			Con:     int16(ch.GetCon()),
+			Slot:        int(ch.GetSlot()),
+			Name:        ch.GetName(),
+			Class:       int(ch.GetClass()),
+			Level:       int(ch.GetLevel()),
+			Exp:         ch.GetExp(),
+			GuildID:     uint16(ch.GetGuildId()),
+			Coin:        ch.GetCoin(),
+			MaxHp:       ch.GetMaxHp(),
+			Hp:          ch.GetHp(),
+			MaxMp:       ch.GetMaxMp(),
+			Mp:          ch.GetMp(),
+			Str:         int16(ch.GetStr()),
+			Int:         int16(ch.GetInt()),
+			Dex:         int16(ch.GetDex()),
+			Con:         int16(ch.GetCon()),
+			ClassMaster: uint8(ch.GetClassMaster()),
 		}
 		for _, it := range ch.GetEquip() {
 			slot := int(it.GetSlot())
@@ -292,7 +293,7 @@ func (c *Client) CapsuleInfo(ctx context.Context, capsuleID int32) (world.Capsul
 		SubClass:    ch.GetClass(),
 		LevelSub:    ch.GetLevel(),
 		Str:         ch.GetBaseStr(), Int: ch.GetBaseInt(), Dex: ch.GetBaseDex(), Con: ch.GetBaseCon(),
-		ScoreBonus: ch.GetScoreBonus(),
+		ScoreBonus: int32(ch.GetScoreBonus()),
 		// shortcut: SkillPoint (MOB.SkillBonus) is re-derived at login and not
 		// carried by the proto, so it shows 0; add the field if the tooltip needs it.
 		ArchQuest:      ch.GetArchCrystalStage(),

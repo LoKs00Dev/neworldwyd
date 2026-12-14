@@ -18,9 +18,11 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path"
 	"path/filepath"
 	"sort"
 	"strconv"
+	"strings"
 	"syscall"
 	"time"
 
@@ -405,7 +407,11 @@ func run(logger *slog.Logger) error {
 	// connection to the game port; keeping them apart avoids the client seeing an
 	// HTTP server on the game port.
 	if *statusAddr != "" {
-		go serveStatusHTTP(ctx, *statusAddr, statusFile, logger)
+		markDir := ""
+		if *contentDir != "" {
+			markDir = filepath.Join(*contentDir, "Common", "GuildMarks")
+		}
+		go serveStatusHTTP(ctx, *statusAddr, statusFile, markDir, logger)
 	}
 
 	// Populate the world with NPCs/monsters from NPCGener.txt (before Serve starts
@@ -653,12 +659,44 @@ func sampleNames(names map[string]struct{}, limit int) []string {
 	return out
 }
 
+// guildMarkID extracts the guild id from a client guild-mark file name
+// ("c" + 2-digit group + 2-digit channel + 4-digit guild + ".bmp").
+func guildMarkID(name string) (int, bool) {
+	if len(name) != 13 || name[0] != 'c' || !strings.HasSuffix(name, ".bmp") {
+		return 0, false
+	}
+	id, err := strconv.Atoi(name[5:9])
+	if err != nil || strings.Trim(name[1:9], "0123456789") != "" {
+		return 0, false
+	}
+	return id, true
+}
+
 // serveStatusHTTP runs the channel-status web server (serv00.htm). It answers any
 // path with the status page so the client's GET succeeds regardless of the exact
 // file it asks for. The body is read per request so it can be edited live.
-func serveStatusHTTP(ctx context.Context, addr, statusFile string, logger *slog.Logger) {
+func serveStatusHTTP(ctx context.Context, addr, statusFile, markDir string, logger *slog.Logger) {
 	defaultBody := []byte("4\r\n-1\r\n-1\r\n-1\r\n-1\r\n-1\r\n-1\r\n-1\r\n-1\r\n-1\r\n")
 	mux := http.NewServeMux()
+	// Guild marks: the client downloads "c<group 2><channel 2><guild 4>.bmp" (a 16x12
+	// 24-bit BMP, TMFieldScene.cpp:22731) from the URL of string 377 (_NN_GuildmarkURL).
+	// Files live in <content>/Common/GuildMarks/<guild id>.bmp; the group and channel
+	// digits are ignored so one file serves every channel.
+	mux.HandleFunc("/img/guilds/", func(w http.ResponseWriter, r *http.Request) {
+		id, ok := guildMarkID(path.Base(r.URL.Path))
+		if !ok || markDir == "" {
+			http.NotFound(w, r)
+			return
+		}
+		b, err := os.ReadFile(filepath.Join(markDir, strconv.Itoa(id)+".bmp"))
+		if err != nil {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "image/bmp")
+		_, _ = w.Write(b)
+		logger.Info("served guild mark (http)", "ip", r.RemoteAddr, "guild", id)
+	})
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		body := defaultBody
 		if statusFile != "" {

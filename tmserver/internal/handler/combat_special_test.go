@@ -1186,3 +1186,60 @@ func TestCastBuffDurationLeavesItemAffects(t *testing.T) {
 		t.Errorf("cast affect Time = %d ticks, want the 10min cap", got)
 	}
 }
+
+// TestClan6MobTakesNoDamage: Clan 6 is immune to melee and to skills whose
+// Special is below MAX_LEVEL (_MSG_Attack.cpp:1407).
+func TestClan6MobTakesNoDamage(t *testing.T) {
+	addr, stop, w := startServerSkillsTargetMob(t, skillCombatDB(1<<2), targetMobWithClan("Imune", 6, 0, 5000))
+	defer stop()
+	c := enterWorld(t, addr)
+	defer c.Close()
+
+	if dmg := attackEchoDamage(t, c, serverTime, world.MaxUser, -1, damMelee); dmg != 0 {
+		t.Errorf("clan 6 melee damage = %d, want 0", dmg)
+	}
+	if dmg := attackEchoDamage(t, c, serverTime+1000, world.MaxUser, 2, damSkill); dmg != 0 {
+		t.Errorf("clan 6 skill damage = %d, want 0", dmg)
+	}
+	if npc := w.Entity(world.MaxUser); npc == nil || npc.HP != 5000 {
+		t.Fatalf("clan 6 HP = %v, want 5000", npc)
+	}
+}
+
+// TestSameGuildTargetTakesNoDamage: leader == mobleader || Guild == MobGuild
+// zeroes the hit (_MSG_Attack.cpp:1328-1330).
+func TestSameGuildTargetTakesNoDamage(t *testing.T) {
+	db := skillCombatDB(0)
+	db.loadResult.GuildID = 7
+	addr, stop, w := startServerSkillsTargetMob(t, db, targetMobWithClan("Aliado", 0, 0, 5000))
+	defer stop()
+	c := enterWorld(t, addr)
+	defer c.Close()
+	w.Entity(world.MaxUser).Guild = 7
+
+	if dmg := attackEchoDamage(t, c, serverTime, world.MaxUser, -1, damMelee); dmg != 0 {
+		t.Errorf("same-guild melee damage = %d, want 0", dmg)
+	}
+}
+
+// TestCombatMaster: melee mastery is Special[2]/20 (max 15) for a TK with bit 14,
+// else 0 (_MSG_Attack.cpp:258-269); Entity.Master from the DB is ignored.
+func TestCombatMaster(t *testing.T) {
+	e := &world.Entity{Class: 0, Master: 9}
+	e.Special[2] = 400
+	if got := combatMaster(e); got != 0 {
+		t.Errorf("no bit 14: got %d, want 0", got)
+	}
+	e.LearnedSkill = 1 << 14
+	if got := combatMaster(e); got != 15 {
+		t.Errorf("TK Special 400: got %d, want 15 (clamp)", got)
+	}
+	e.Special[2] = 85
+	if got := combatMaster(e); got != 4 {
+		t.Errorf("TK Special 85: got %d, want 4", got)
+	}
+	e.Class = 1
+	if got := combatMaster(e); got != 0 {
+		t.Errorf("non-TK: got %d, want 0", got)
+	}
+}

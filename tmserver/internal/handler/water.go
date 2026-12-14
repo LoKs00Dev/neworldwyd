@@ -1,8 +1,6 @@
 package handler
 
 import (
-	"fmt"
-
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/level"
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/protocol"
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/world"
@@ -85,6 +83,9 @@ func sendWaterTime(w *world.World, s *world.Session, left int) {
 	w.SendTo(s, protocol.Header{Type: protocol.MsgStartTime, ID: protocol.IDScene}, protocol.EncodeStandardParm(int32(left*2)))
 }
 
+// msgSomeoneIsOnQuest is _NN_Someone_is_on_quest (295, Language.txt, cp1252).
+const msgSomeoneIsOnQuest = "Outros jogadores j\xe1 est\xe3o realizando esta quest."
+
 func (d *Dispatcher) waterRefuse(w *world.World, s *world.Session, e *world.Entity, src int, message string) {
 	d.log.Info("water scroll refused", "conn", s.Conn, "name", e.Name, "x", e.X, "y", e.Y, "leader", e.Leader, "reason", message)
 	if message == "" {
@@ -114,14 +115,13 @@ func (d *Dispatcher) useWaterScroll(w *world.World, s *world.Session, e *world.E
 		}
 	})
 	state := &d.waterRooms[tier][min(room, 8)]
-	if occupants != 0 || state.left != 0 {
-		message := "Esta sala est\xe1 em uso. Aguarde o t\xe9rmino da atividade."
-		if occupants > 0 {
-			message = fmt.Sprintf("%s e mais %d jogador(es) est\xe3o nesta sala.", name, occupants-1)
-		}
-		// Diagnostic for "room in use" with nobody inside (29/11).
-		d.log.Info("water room busy", "tier", tier, "room", room, "occupants", occupants, "state_left", state.left, "cleared", state.cleared)
-		d.waterRefuse(w, s, e, src, message)
+	// The legacy refuses only when someone is inside (GetUserInArea >= 1,
+	// _MSG_UseItem.cpp:1771-1779, _NN_Someone_is_on_quest). A running timer with an
+	// empty room never blocked: it was overwritten and the room regenerated. The Go
+	// used to also refuse on the timer, with texts that are not in Language.txt.
+	if occupants != 0 {
+		d.log.Info("water room busy", "tier", tier, "room", room, "occupants", occupants, "by", name, "state_left", state.left)
+		d.waterRefuse(w, s, e, src, msgSomeoneIsOnQuest)
 		return
 	}
 	dest := waterPositions[tier][min(room, 8)]
@@ -238,6 +238,36 @@ func (d *Dispatcher) guardWaterRooms(w *world.World) {
 					return
 				}
 			}
+		}
+	})
+}
+
+// waterMobRoom reports the water tier and room (boss generators 8-11 share room
+// 8) a mob was spawned for.
+func waterMobRoom(m *world.Entity) (tier, room int, ok bool) {
+	for t, base := range waterGeneratorBase {
+		if i := int(m.GenIndex) - base; i >= 0 && i <= 11 {
+			return t, min(i, 8), true
+		}
+	}
+	return 0, 0, false
+}
+
+// engageWaterRoom: a single hit on any water-room mob marks the attacker as the
+// target of every living mob of that room (owner request, 12/12), so followers
+// that would otherwise idle charge at whoever struck first. Server-side rule, not
+// in the legacy.
+func (d *Dispatcher) engageWaterRoom(w *world.World, attacker, hit *world.Entity) {
+	tier, room, ok := waterMobRoom(hit)
+	if !ok {
+		return
+	}
+	w.ForEachMob(func(id int, m *world.Entity) {
+		if id == hit.ID || m.HP <= 0 {
+			return
+		}
+		if t, r, in := waterMobRoom(m); in && t == tier && r == room {
+			setBattle(w, id, m, attacker)
 		}
 	})
 }

@@ -158,6 +158,15 @@ func (d *Dispatcher) refineItem(w *world.World, s *world.Session, e *world.Entit
 		return
 	}
 
+	// Celestial/sub-celestial capes refine only through the Odin recipe 11
+	// (_MSG_CombineItemOdin.cpp:653); the dust path is closed to them. This is a
+	// deliberate divergence from the legacy, which lets the dusts refine any cape
+	// (user decision 12/12).
+	if place == world.ItemPlaceEquip && slot == capeEquipSlot && isCelestialMaster(e.ClassMaster) {
+		d.refineDustReject(w, s, e, src, refineMessageCantMore)
+		return
+	}
+
 	level := refine.Level(*dst)
 	// Ori cannot touch an item already at +6 or above (:203).
 	if vol == volDustOri && level >= oriMaxSanc {

@@ -248,11 +248,10 @@ func (d *Dispatcher) attack(w *world.World, s *world.Session, h protocol.Header,
 		pvpHit := world.IsPlayer(tid) && tid != s.Conn
 		// PvP gate: combat damage (melee or an aggressive skill) requires the
 		// attacker to opt into PK mode (K key, _MSG_PKMode). The legacy server
-		// leaves this to the client; we keep it as an anti-cheat guard, which
-		// the unmodified client never notices because it already refuses to
-		// attack without K. Do not use world.Village as a town safe-zone
-		// approximation here: the coarse city rectangles caused issue #67 by
-		// zeroing PvP damage near every spawn point.
+		// leaves this to the client; we keep it as a deliberate server-side guard
+		// (user decision: K must stay required). Do not use world.Village as a
+		// town safe-zone approximation here: the coarse city rectangles caused
+		// issue #67 by zeroing PvP damage near every spawn point.
 		if pvpHit && combatHit && !e.PKMode && !d.dueling(w, s.Conn, tid) && !d.towerPvP(e, target) {
 			writeDamage(payload, i, 0)
 			continue
@@ -315,13 +314,28 @@ func (d *Dispatcher) attack(w *world.World, s *world.Session, h protocol.Header,
 				TargetAC:       int(effectiveAC(target)),
 				TargetIsPlayer: world.IsPlayer(tid),
 				DoubleCritical: doubleCritical,
-				Master:         e.Master,
+				Master:         combatMaster(e),
 				UseSkill:       false,
 				SkillIndex:     skillnum,
 				ParryRate:      d.parryRate(e, target),
 				TargetRsvBlock: target.Rsv&world.RsvBlock != 0,
 			})
 			dmg = d.applyAirBladeProc(w, e, target, h.Type, &body, payload, dmg)
+		}
+		// Same party leader or same guild never hurts (_MSG_Attack.cpp:1328-1330).
+		if dmg > 0 && tid != s.Conn && d.skillAlly(w, e, target) {
+			dmg = 0
+		}
+		// Clan 6 is immune unless the skill Level (Special; 0 on melee) reaches
+		// MAX_LEVEL (_MSG_Attack.cpp:1407).
+		if dmg > 0 && target.Clan == 6 {
+			lvl := 0
+			if skillHit {
+				lvl = cast.special
+			}
+			if lvl < legacyMaxLevel {
+				dmg = 0
+			}
 		}
 		if dmg > 0 {
 			dmg = applyHuntressForceDamage(e, target, tid, dmg)
@@ -372,7 +386,9 @@ func (d *Dispatcher) attack(w *world.World, s *world.Session, h protocol.Header,
 			// guild war area (attacker's position, issue #421).
 			if pvpHit && combatHit && !d.dueling(w, s.Conn, tid) && !world.PvPZone(e.X, e.Y) && int(target.PKPoint) > 10 {
 				d.markGuilty(w, s, e)
-				d.markGuilty(w, w.Session(tid), target)
+				// Only the attacker is stamped (user decision 12/12). The legacy also marks
+				// the victim (_MSG_Attack.cpp:1385-1389); here the victim is stamped only
+				// when it turns PK on and hits back.
 			}
 		} else if dmg < 0 && cast.isSkill && cast.spell.InstanceType == 6 {
 			// Heal: a negative Dam is the healed amount; clamp to the target's max.
@@ -390,6 +406,7 @@ func (d *Dispatcher) attack(w *world.World, s *world.Session, h protocol.Header,
 		// PartyList propagation, setGroupBattle). Provocation happens even on a
 		// blocked hit, matching the original AddEnemyList-on-attack.
 		if !world.IsPlayer(tid) {
+			d.engageWaterRoom(w, e, target)
 			if target.HP == 0 {
 				killed = append(killed, target)
 			} else if !target.MobsOnly {
@@ -415,6 +432,10 @@ func (d *Dispatcher) attack(w *world.World, s *world.Session, h protocol.Header,
 	// experience. CurrentExp is how the client refreshes its exp bar — there is no
 	// separate exp packet (MSG_UpdateScore carries no exp).
 	writeAttackerStatus(payload, e.HP, e.MP, e.Exp, body.ReqMp)
+	// Espectral (learned bit 29) flags every attack (_MSG_Attack.cpp:1731).
+	if e.LearnedSkill&(1<<29) != 0 && len(payload) >= protocol.MsgAttackDamOffset {
+		payload[36] |= 8
+	}
 
 	// Broadcast the server-authoritative result with HEADER.ID = ESCENE_FIELD, exactly
 	// as the original (_MSG_Attack.cpp:25 `m->ID = ESCENE_FIELD`). This matters for the
@@ -425,10 +446,13 @@ func (d *Dispatcher) attack(w *world.World, s *world.Session, h protocol.Header,
 	// The original GridMulticast (around the target) includes the attacker, so we both
 	// echo to the attacker and send to the in-view players.
 	hdr := protocol.Header{Type: protocol.MsgAttack, ID: protocol.IDScene}
-	w.SendTo(s, hdr, payload)
-	w.ForEachInView(s.Conn, func(vs *world.Session, _ *world.Entity) {
-		w.SendTo(vs, hdr, payload)
-	})
+	// Skill 102 is never multicast (_MSG_Attack.cpp:1741).
+	if skillnum != 102 {
+		w.SendTo(s, hdr, payload)
+		w.ForEachInView(s.Conn, func(vs *world.Session, _ *world.Entity) {
+			w.SendTo(vs, hdr, payload)
+		})
+	}
 	if cast.isSkill && skillnum == 30 {
 		d.sendSetHpMp(w, s, e) // one sync after every Julgamento hit (_MSG_Attack.cpp:1749)
 	}
@@ -504,17 +528,18 @@ func (d *Dispatcher) validateCast(w *world.World, s *world.Session, e *world.Ent
 	}
 	// Skill mitigation mastery: only a TK with bit 14 learned gets Special[2]/20
 	// (clamped 0..15); everyone else casts with 0 (_MSG_Attack.cpp:258-268).
-	if e.Class == 0 && e.LearnedSkill&(1<<14) != 0 {
-		m := int(e.Special[2]) / 20
-		if m < 0 {
-			m = 0
-		}
-		if m > 15 {
-			m = 15
-		}
-		cast.master = m
-	}
+	cast.master = combatMaster(e)
 	return cast, true
+}
+
+// combatMaster is the legacy `master` of every attack, melee included: only a TK
+// with bit 14 learned gets Special[2]/20, clamped 0..15 (_MSG_Attack.cpp:258-269).
+// Entity.Master is never filled from the DB, so it must not feed the formulas.
+func combatMaster(e *world.Entity) int {
+	if e.Class != 0 || e.LearnedSkill&(1<<14) == 0 {
+		return 0
+	}
+	return min(max(int(e.Special[2])/20, 0), 15)
 }
 
 func learnedSkillBit(skillnum int) int32 {
@@ -722,7 +747,11 @@ func (d *Dispatcher) resolveSkillHit(w *world.World, e, target *world.Entity, ti
 	// CurrentWeather scales InstanceType 2/3/5 output (_MSG_Attack.cpp:520,594,972
 	// → BASE_GetSkillDamage). Weather 0 is neutral, so this is a no-op until a
 	// roll or a GM override moves it (weather.go).
-	raw := combat.SkillBaseDamage(skillnum, sp, caster, int(d.currentWeather()), int(d.weaponDamage(e)))
+	weather := int(d.currentWeather())
+	if e.X/128 < 12 && e.Y/128 > 25 {
+		weather = 0 // no weather underground (_MSG_Attack.cpp:505-512)
+	}
+	raw := combat.SkillBaseDamage(skillnum, sp, caster, weather, int(d.weaponDamage(e)))
 
 	switch {
 	case sp.InstanceType >= 1 && sp.InstanceType <= 5:
@@ -1325,7 +1354,7 @@ func (d *Dispatcher) applyAirBladeProc(w *world.World, attacker, target *world.E
 		return dmg
 	}
 	skillDam := effectiveSpecial(attacker, 3) + int(effectiveStr(attacker))
-	skillDam = combat.Damage(w.Rand(), skillDam, int(effectiveAC(target)), attacker.Master)
+	skillDam = combat.Damage(w.Rand(), skillDam, int(effectiveAC(target)), combatMaster(attacker))
 	if skillDam > 0 {
 		skillDam /= 2
 	}

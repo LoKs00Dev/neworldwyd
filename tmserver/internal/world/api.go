@@ -219,9 +219,27 @@ func (w *World) DespawnMob(id int, removeType int32) {
 		return
 	}
 	body := protocol.EncodeRemoveMobBody(removeType)
+	hdr := protocol.Header{Type: protocol.MsgRemoveMob, ID: uint16(id)}
+	sent := map[*Session]struct{}{}
 	w.ForEachInView(id, func(vs *Session, _ *Entity) {
-		w.enqueue(vs, protocol.Header{Type: protocol.MsgRemoveMob, ID: uint16(id)}, body)
+		sent[vs] = struct{}{}
+		w.enqueue(vs, hdr, body)
 	})
+	// clearSeenAll below forgets the id for EVERY session, so any session that
+	// still knows the mob but is no longer in view must be told too; otherwise its
+	// client keeps a ghost with the old face/equipment and the reused slot id
+	// shows the new mob with the wrong look.
+	for _, s := range w.sessions {
+		if s == nil || s.seen == nil {
+			continue
+		}
+		if _, ok := s.seen[id]; !ok {
+			continue
+		}
+		if _, done := sent[s]; !done {
+			w.enqueue(s, hdr, body)
+		}
+	}
 	// Generator population accounting on death (DeleteMob decrements
 	// CurrentNumMob, Server.cpp:7825-7831, clamped at 0).
 	gen := w.GeneratorAt(int(e.GenIndex))

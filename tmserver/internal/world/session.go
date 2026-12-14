@@ -307,15 +307,18 @@ type Entity struct {
 	MobsOnly     bool  // fights only mobs, never players (Nightmare guards)
 	Grade        uint8 // NPC sub-type for Merchant==100 quest NPCs (EF_GRADE0 of Equip[0])
 
-	Class       uint8    // character class (0=TK 1=FM 2=BM 3=HT); drives the visual model
-	AttackRun   uint8    // CurrentScore.AttackRun speed byte — mobs: template value (set at spawn); players: derived live (handler attackRunOf)
-	Route       [24]byte // last walk route from _MSG_Action (pMob.Route, MAX_ROUTE=24)
-	LastCity    int16    // last city visited (0..3); login spawn = its default area
-	Clan        uint8    // clan/race
-	Guild       uint16   // guild id (0 = none)
-	GuildLevel  uint8    // 0 = member … 9 = leader
-	Citizen     uint8    // MobExtra.Citizen; city allegiance and guild creation metadata
-	ClassMaster uint8    // party tier (MobExtra.ClassMaster)
+	Class      uint8    // character class (0=TK 1=FM 2=BM 3=HT); drives the visual model
+	AttackRun  uint8    // CurrentScore.AttackRun speed byte — mobs: template value (set at spawn); players: derived live (handler attackRunOf)
+	Route      [24]byte // last walk route from _MSG_Action (pMob.Route, MAX_ROUTE=24)
+	LastCity   int16    // last city visited (0..3); login spawn = its default area
+	Clan       uint8    // clan/race
+	Guild      uint16   // guild id (0 = none)
+	GuildLevel uint8    // 0 = member … 9 = leader
+	// GuildHidden mirrors Session.GuildDisable (/guildoff): the guild is zeroed in
+	// the CreateMob and score the clients get (GetFunc.cpp:1116, SendFunc.cpp:1281).
+	GuildHidden bool
+	Citizen     uint8 // MobExtra.Citizen; city allegiance and guild creation metadata
+	ClassMaster uint8 // party tier (MobExtra.ClassMaster)
 	// Celestial quest gate flags (MobExtra.QuestInfo.Celestial, Basedef.h:659-678).
 	// CelLv40/CelLv90 unlock the Celestial level 40/90 caps (CheckGetLevel gate,
 	// CMob.cpp:1107); CelCircle marks the Cythera Arcana quest done (/arcana). Persisted.

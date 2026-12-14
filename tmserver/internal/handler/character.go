@@ -659,6 +659,11 @@ func (d *Dispatcher) createMobFrom(e *world.Entity, createType uint16) protocol.
 			data.Ac = 0
 		}
 	}
+	// /guildoff: the guild vanishes from what the clients see (GetFunc.cpp:1116-1120),
+	// which is what lets the client attack a guildmate in a PvP zone.
+	if e.GuildHidden {
+		data.Guild, data.GuildMemberType = 0, 0
+	}
 	// Battle Royale hides who is who in the arena (GetFunc.cpp:1186-1192).
 	if d.royaleHides(e.X, e.Y) {
 		data.Name, data.Guild, data.Equip[15] = royaleMask, 0, 0
@@ -947,7 +952,9 @@ func (d *Dispatcher) grantStarterCarry(carry *[world.MaxCarry]world.Item, class 
 		return
 	}
 	for _, it := range protocol.MobCarry(tmpl) {
-		if it.Index == 0 {
+		// The Esfera da Sorte (A) and the Baú de Experiência come with the account
+		// cargo now, not with every character (webserver/internal/account).
+		if it.Index == 0 || it.Index == 4130 || it.Index == 4144 {
 			continue
 		}
 		dst := firstEmptyCarry(carry)

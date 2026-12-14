@@ -58,6 +58,24 @@ const (
 	minPassLen = 4
 )
 
+// Starter cargo, once per account (owner request, 11/12): the Esfera da Sorte (A)
+// and ten Baús de Experiência, untradable. The class templates used to hand both
+// to every new character (grantStarterCarry skips them now).
+const (
+	itemEsferaSorteA = 4130
+	itemBauExp       = 4144
+	effNoTrade       = 127 // EF_NOTRADE
+	starterBauCount  = 10
+)
+
+func starterCargo() []domain.Item {
+	items := []domain.Item{{Slot: 0, Index: itemEsferaSorteA, Eff1: effNoTrade, EffV1: 1}}
+	for i := 1; i <= starterBauCount; i++ {
+		items = append(items, domain.Item{Slot: i, Index: itemBauExp, Eff1: effNoTrade, EffV1: 1})
+	}
+	return items
+}
+
 // Create registers a new account. The name is canonicalized to lowercase; the
 // password is stored only as an argon2id hash (never plaintext). Email is
 // optional but, when present, must parse as an address.
@@ -88,6 +106,7 @@ func (s *Service) Create(ctx context.Context, name, password, email string) (Cre
 		Name:     canonical,
 		PassHash: passHash,
 		Email:    email,
+		Cargo:    starterCargo(),
 	})
 	if err != nil {
 		if isUniqueViolation(err) {

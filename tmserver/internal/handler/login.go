@@ -174,6 +174,20 @@ func (d *Dispatcher) cargoWire(st *world.CargoState) (int32, [128]protocol.SelIt
 	return st.Coin, items
 }
 
+// selectScreenFace is DBGetSelChar (DBSrv/CFileDB.cpp:2643-2644): the arch faces
+// 22-25 and 32 show as the mortal face 21, or MortalFace + 7 above mortal. The
+// DB keeps no MortalFace; the arch face is MortalFace + 5 + class (CFileDB.cpp:1576).
+func selectScreenFace(face uint16, class int, classMaster uint8) uint16 {
+	switch face {
+	case 22, 23, 24, 25, 32:
+		if classMaster == 2 || classMaster == 0 { // MORTAL (0 = row older than ClassMaster)
+			return 21
+		}
+		return face - 5 - uint16(class) + 7
+	}
+	return face
+}
+
 // selCharsFrom maps the dbServer character summaries to protocol.SelChar rows for
 // the byte-exact STRUCT_SELCHAR (MSG_CNFAccountLogin / MSG_CNFNewCharacter). The
 // summary carries the real score (gold, HP/MP, attributes) so the selection
@@ -203,6 +217,7 @@ func (d *Dispatcher) selCharsFrom(chars []world.CharSummary) []protocol.SelChar 
 		} else if tmpl, ok := d.baseMobs[c.Class]; ok && len(tmpl) == content.BaseMobSize {
 			sc.Equip = protocol.MobEquip(tmpl)
 		}
+		sc.Equip[0].Index = selectScreenFace(sc.Equip[0].Index, c.Class, c.ClassMaster)
 		out = append(out, sc)
 	}
 	return out

@@ -165,6 +165,7 @@ const (
 	MsgRemoveMob          Type = 0x0165 // 357  despawn
 	MsgPKInfo             Type = 0x0166 // 358  S→C PK/war state of a player (MSG_STANDARDPARM, Basedef.h:1954)
 	MsgSetClan            Type = 0x0193 // 403  S→C a player's Clan changed (MSG_STANDARDPARM, Basedef.h:1736)
+	MsgGuildDisable       Type = 0x03A4 // 932  S→C /guildoff state (MSG_STANDARDPARM, Basedef.h:2543)
 	MsgPKMode             Type = 0x0399 // 921  C→S PlayerKiller toggle (K key; MSG_STANDARDPARM, Basedef.h:2164)
 	MsgSendItem           Type = 0x0182 // 386  update one slot
 	MsgUpdateCarry        Type = 0x0185 // 389  S→C full Carry[64] + Coin snapshot

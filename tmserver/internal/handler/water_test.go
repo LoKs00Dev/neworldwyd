@@ -234,8 +234,10 @@ func TestWaterAdmissionAndExpiry(t *testing.T) {
 		}
 		w.SetEntityPos(1, 1965, 1773)
 		d.useWaterScroll(w, s, e, 0, 131)
-		if itemAmount(e.Carry[0]) != 2 {
-			t.Error("active empty room admitted another run")
+		// Legacy: only a player inside refuses; a running timer over an empty
+		// room is overwritten (_MSG_UseItem.cpp:1771-1790).
+		if itemAmount(e.Carry[0]) != 1 {
+			t.Error("active empty room refused a new run")
 		}
 		// An empty room still expires and removes surviving mobs.
 		for range 30 {
@@ -245,8 +247,9 @@ func TestWaterAdmissionAndExpiry(t *testing.T) {
 		if g.CurrentNumMob != 0 || d.waterRooms[0][0].left != 0 {
 			t.Error("expiry left mobs/state")
 		}
+		w.SetEntityPos(1, 1965, 1773) // the expiry recalled the player to town
 		d.useWaterScroll(w, s, e, 0, 131)
-		if itemAmount(e.Carry[0]) != 1 {
+		if e.Carry[0].Index != 0 {
 			t.Error("expired room cannot be reused")
 		}
 		p = waterPositions[0][0]
@@ -440,4 +443,45 @@ func TestWaterReleaseContent(t *testing.T) {
 	if level.WaterNormal != 0 || level.WaterMystic != 1 || level.WaterArcane != 2 {
 		t.Fatal("water tier mapping")
 	}
+}
+
+// TestEngageWaterRoom: one hit on any mob of a water room makes every living mob
+// of that room target the attacker; mobs of other rooms stay idle.
+func TestEngageWaterRoom(t *testing.T) {
+	addr, d, w := startWaterServer(t)
+	a := enterWorldAs(t, addr, "tester")
+	defer a.Close()
+	drainWaterClient(a)
+	runInLoop(t, w, func() {
+		leader := w.Entity(1)
+		w.SetEntityPos(1, 1965, 1773)
+		leader.Carry[0] = world.Item{Index: 3173}
+		d.useWaterScroll(w, w.Session(1), leader, 0, 131)
+		var room, other []*world.Entity
+		w.ForEachMob(func(_ int, e *world.Entity) {
+			if int(e.GenIndex) == waterGeneratorBase[0] {
+				room = append(room, e)
+			} else if int(e.GenIndex) == waterGeneratorBase[1] {
+				other = append(other, e)
+			}
+		})
+		if len(room) < 2 {
+			t.Fatalf("room mobs = %d, want >= 2", len(room))
+		}
+		for _, m := range room {
+			m.Mode, m.Target = world.MobPeace, 0
+			clearEnemyList(m)
+		}
+		d.engageWaterRoom(w, leader, room[0])
+		for _, m := range room[1:] {
+			if m.Mode != world.MobCombat || m.Target != 1 {
+				t.Errorf("room mob %d: mode=%v target=%d, want combat/1", m.ID, m.Mode, m.Target)
+			}
+		}
+		for _, m := range other {
+			if m.Mode == world.MobCombat {
+				t.Errorf("mob of another tier engaged: %d", m.ID)
+			}
+		}
+	})
 }

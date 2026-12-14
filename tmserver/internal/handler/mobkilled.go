@@ -102,12 +102,16 @@ func (d *Dispatcher) mobKilled(w *world.World, killer, mob *world.Entity) {
 	// Gold drop → reward target's coin (clamped). The new total is pushed to the target's
 	// client (MSG_UpdateEtc); otherwise the gain isn't visible until relog.
 	if gold := loot.GoldDrop(w.Rand(), int(mob.Level), int(mob.Coin)); gold > 0 {
-		reward.Coin += int32(gold)
-		if reward.Coin > coinCap {
-			reward.Coin = coinCap
-		}
-		if ks != nil {
-			d.sendEtc(w, ks, reward)
+		// Over 2G the gold is refused with a notice, not capped (MobKilled.cpp:2706-2715).
+		if int64(reward.Coin)+int64(gold) > coinCap {
+			if ks != nil {
+				d.notify(w, ks, NoticeCantGetMore2G)
+			}
+		} else {
+			reward.Coin += int32(gold)
+			if ks != nil {
+				d.sendEtc(w, ks, reward)
+			}
 		}
 	}
 
@@ -439,6 +443,14 @@ func archExpLocked(e *world.Entity) bool {
 	return e.ClassMaster == classMasterArch && ((e.Level >= 354 && e.ArchLv355 == 0) || (e.Level >= 369 && e.ArchLv370 == 0))
 }
 
+// celestialLevelLocked is the CheckGetLevel gate at levels 39/89 (CMob.cpp:1107):
+// only ClassMaster CELESTIAL waits for /destravar40 and /destravar90. CELESTIALCS
+// and SCELESTIAL pass freely in the legacy.
+func celestialLevelLocked(e *world.Entity) bool {
+	return e.ClassMaster == classMasterCelestial &&
+		((e.Level == 39 && e.CelLv40 == 0) || (e.Level == 89 && e.CelLv90 == 0))
+}
+
 // isCelestialTier reports whether the tier rides the Celestial curve (g_pNextLevel_2)
 // and cap (MAX_CLEVEL): CELESTIAL/CELESTIALCS/SCELESTIAL (CMob.cpp:1085).
 func isCelestialTier(classMaster uint8) bool {
@@ -481,7 +493,7 @@ func (d *Dispatcher) levelUps(w *world.World, s *world.Session, e *world.Entity,
 		// Celestial quest gates: the 40/90 caps stay locked until /destravar40 and
 		// /destravar90 set the flags. At the gate CheckGetLevel returns 0 without
 		// leveling (CMob.cpp:1107), so stop the loop here.
-		if celestial && ((e.Level == 39 && e.CelLv40 == 0) || (e.Level == 89 && e.CelLv90 == 0)) {
+		if celestialLevelLocked(e) {
 			break
 		}
 		e.Level++
@@ -557,6 +569,15 @@ func (d *Dispatcher) levelUps(w *world.World, s *world.Session, e *world.Entity,
 	// purpose: it can emit a CreateMob that recolors the nick, which must land
 	// after the score/etc refresh above, not in the middle of it.
 	d.grantLevelUpPKPoint(w, s, e, gained)
+	// A Mortal climbs to the Perdão maximum step by step, reaching it at displayed
+	// level 35, where it also gets the full scroll effect once.
+	if e.ClassMaster == classMasterMortal {
+		if e.Level-gained < perdaoMortalLevel && e.Level >= perdaoMortalLevel {
+			d.applyPerdao(w, s, e)
+		} else if e.Level < perdaoMortalLevel {
+			d.rampMortalPKPoint(w, s, e)
+		}
+	}
 	return true
 }
 
@@ -645,7 +666,7 @@ func (d *Dispatcher) expQuarterBonus(w *world.World, s *world.Session, e *world.
 	if e.Level >= level.MaxLevelForTier(cm) || archExpLocked(e) {
 		return
 	}
-	if isCelestialTier(cm) && ((e.Level == 39 && e.CelLv40 == 0) || (e.Level == 89 && e.CelLv90 == 0)) {
+	if celestialLevelLocked(e) {
 		return
 	}
 	seg := expQuarter(e.Exp, e.Level, cm)

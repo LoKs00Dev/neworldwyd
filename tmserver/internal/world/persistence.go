@@ -39,22 +39,23 @@ const (
 // per-slot data the selection screen previews, including the score (level, gold,
 // HP/MP, attributes) so the slot shows the real character, not placeholders.
 type CharSummary struct {
-	Slot    int
-	Name    string
-	Class   int
-	Level   int
-	Exp     int64
-	GuildID uint16
-	Coin    int32
-	MaxHp   int32
-	Hp      int32
-	MaxMp   int32
-	Mp      int32
-	Str     int16
-	Int     int16
-	Dex     int16
-	Con     int16
-	Equip   [MaxEquip]Item
+	Slot        int
+	Name        string
+	Class       int
+	Level       int
+	Exp         int64
+	GuildID     uint16
+	Coin        int32
+	MaxHp       int32
+	Hp          int32
+	MaxMp       int32
+	Mp          int32
+	Str         int16
+	Int         int16
+	Dex         int16
+	Con         int16
+	ClassMaster uint8 // MobExtra.ClassMaster (select-screen face, DBGetSelChar)
+	Equip       [MaxEquip]Item
 }
 
 // LoginOutcome is the result of an account-login attempt. On success it also

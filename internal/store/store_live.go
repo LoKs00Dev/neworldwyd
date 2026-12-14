@@ -120,7 +120,7 @@ func (s *Store) ListCharacters(ctx context.Context, accountID int64) ([]domain.C
 	}
 	rows, err := s.pool.Query(ctx,
 		`SELECT id, slot, name, class, guild_id, level, exp, coin,
-		        max_hp, hp, max_mp, mp, str, int, dex, con
+		        max_hp, hp, max_mp, mp, str, int, dex, con, class_master
 		   FROM character WHERE account_id = $1 ORDER BY slot`, accountID)
 	if err != nil {
 		return nil, fmt.Errorf("store: list characters: %w", err)
@@ -133,7 +133,7 @@ func (s *Store) ListCharacters(ctx context.Context, accountID int64) ([]domain.C
 		var charID int64
 		var ch domain.Character
 		if err := rows.Scan(&charID, &ch.Slot, &ch.Name, &ch.Class, &ch.GuildID, &ch.Level, &ch.Exp, &ch.Coin,
-			&ch.MaxHp, &ch.Hp, &ch.MaxMp, &ch.Mp, &ch.Str, &ch.Int, &ch.Dex, &ch.Con); err != nil {
+			&ch.MaxHp, &ch.Hp, &ch.MaxMp, &ch.Mp, &ch.Str, &ch.Int, &ch.Dex, &ch.Con, &ch.ClassMaster); err != nil {
 			return nil, fmt.Errorf("store: scan character summary: %w", err)
 		}
 		charIDs = append(charIDs, charID)

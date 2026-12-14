@@ -59,10 +59,10 @@ func (d *Dispatcher) messageChat(w *world.World, s *world.Session, _ protocol.He
 		} else {
 			d.sendClientMessage(w, s, "Chatting : On")
 		}
-	case "guildon":
-		s.GuildDisable = false
-	case "guildoff":
-		s.GuildDisable = true
+	case "guildon", "guildoff":
+		if e := w.Entity(s.Conn); e != nil {
+			d.setGuildDisable(w, s, e, firstToken(text) == "guildoff")
+		}
 	case "guildtax":
 		d.guildTax(w, s, text)
 	default:

@@ -216,6 +216,21 @@ func TestMobKilledDropsTemplateGold(t *testing.T) {
 	}
 }
 
+// TestMobKilledGoldRefusedOver2G: the legacy refuses the gold (no cap, no
+// partial pay) when it would pass 2G (MobKilled.cpp:2706-2715).
+func TestMobKilledGoldRefusedOver2G(t *testing.T) {
+	d, w, killer := mobKilledWorld(t)
+	gremlin := expMobTemplate(4, 0, 0)
+	binary.LittleEndian.PutUint32(gremlin[28:], 50)
+	killer.Coin = coinCap - 1
+	for i := 0; i < 60; i++ {
+		d.mobKilled(w, killer, w.Entity(w.SpawnMob(gremlin, 6, 5)))
+	}
+	if killer.Coin != coinCap-1 {
+		t.Fatalf("Coin = %d, want unchanged %d", killer.Coin, coinCap-1)
+	}
+}
+
 func TestMobKilledDeliversCommonDropToCarry(t *testing.T) {
 	d, w, killer := mobKilledWorld(t)
 	want := world.Item{Index: 777, Effects: [3]world.Effect{
@@ -677,5 +692,30 @@ func TestLevelUpFillsEffectiveMaxHP(t *testing.T) {
 	}
 	if want := effectiveMaxMP(e); e.MP != want {
 		t.Errorf("MP after level-up = %d, want effective max %d", e.MP, want)
+	}
+}
+
+// TestCelestialLevelLocked: only CELESTIAL waits for /destravar40|90 at 39/89;
+// CELESTIALCS and SCELESTIAL pass (CMob.cpp:1107).
+func TestCelestialLevelLocked(t *testing.T) {
+	for _, tt := range []struct {
+		cm    uint8
+		lvl   int32
+		l40   uint8
+		l90   uint8
+		locks bool
+	}{
+		{classMasterCelestial, 39, 0, 0, true},
+		{classMasterCelestial, 39, 1, 0, false},
+		{classMasterCelestial, 89, 1, 0, true},
+		{classMasterCelestial, 89, 0, 1, false},
+		{classMasterCelestial, 50, 0, 0, false},
+		{classMasterCelestialCS, 39, 0, 0, false},
+		{classMasterSCelestial, 89, 0, 0, false},
+	} {
+		e := &world.Entity{ClassMaster: tt.cm, Level: tt.lvl, CelLv40: tt.l40, CelLv90: tt.l90}
+		if got := celestialLevelLocked(e); got != tt.locks {
+			t.Errorf("%+v: locked = %v, want %v", tt, got, tt.locks)
+		}
 	}
 }

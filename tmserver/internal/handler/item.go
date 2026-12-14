@@ -2688,6 +2688,9 @@ func (d *Dispatcher) computeScore(e *world.Entity) protocol.ScoreData {
 		GuildLevel: uint16(e.GuildLevel),
 		Magic:      effectiveMagic(e),
 	}
+	if e.GuildHidden { // SendFunc.cpp:1281: sm_vus.Guild = 0
+		sc.Guild = 0
+	}
 	// Buff icon array (SendScore → GetAffect): the client renders/refreshes the
 	// buff bar from this, so every score push keeps the icons in sync.
 	for i := range e.Affect {

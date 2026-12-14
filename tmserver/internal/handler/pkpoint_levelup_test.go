@@ -33,13 +33,18 @@ func TestLevelUpGrantsPKPoint(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			d, w, e := mobKilledWorld(t) // mortal, level 1
+			// Start past the Mortal Perdão ramp (stored level 34) so only the legacy
+			// +1/level payback is under test.
+			const base = 40
+			e.Level = base
 			e.PKPoint, e.Guilty = c.pkPoint, c.guilty
-			e.Exp = level.NextLevelExp(c.toLevel - 1)
+			want := base + c.toLevel - 1
+			e.Exp = level.NextLevelExp(want - 1)
 
 			d.applyLevelUps(w, nil, e)
 
-			if e.Level != c.toLevel {
-				t.Fatalf("level = %d, want %d (%d levels gained)", e.Level, c.toLevel, c.wantLevels)
+			if e.Level != want {
+				t.Fatalf("level = %d, want %d (%d levels gained)", e.Level, want, c.wantLevels)
 			}
 			if e.PKPoint != c.wantPoint {
 				t.Errorf("PKPoint = %d, want %d", e.PKPoint, c.wantPoint)
@@ -70,7 +75,7 @@ func pkLevelUpDB(pkPoint uint8) *fakeDB {
 		"mod": {id: 20, pass: "secret", role: "moderator", chars: []world.CharSummary{{Slot: 0, Name: "Mod"}}},
 	}}
 	db.loads = map[int64]world.CharacterState{
-		20: {Slot: 0, Name: "Mod", Class: 0, Level: 10, X: 5, Y: 5, HP: 1000, MaxHP: 1000, PKPoint: pkPoint},
+		20: {Slot: 0, Name: "Mod", Class: 0, Level: 50, X: 5, Y: 5, HP: 1000, MaxHP: 1000, PKPoint: pkPoint},
 	}
 	return db
 }
@@ -87,7 +92,7 @@ func TestLevelUpPKPointNotifiesAndRecolorsNick(t *testing.T) {
 	defer c.Close()
 	drainRaw(t, c)
 
-	gmFrame(t, c, "setlevel 15") // 5 levels, but only 1 point of room left
+	gmFrame(t, c, "setlevel 55") // 5 levels, but only 1 point of room left
 
 	chatLines, sawWhiteNick := []string{}, false
 	for i := 0; i < 40; i++ {
@@ -130,7 +135,7 @@ func TestLevelUpPKPointSilentAtNeutral(t *testing.T) {
 	defer c.Close()
 	drainRaw(t, c)
 
-	gmFrame(t, c, "setlevel 15")
+	gmFrame(t, c, "setlevel 55")
 
 	for i := 0; i < 40; i++ {
 		ty, payload, ok := readMaybeRaw(t, c)

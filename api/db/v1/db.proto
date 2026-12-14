@@ -148,6 +148,8 @@ message CharacterSummary {
   // Equipped items shown on the character-selection model. Empty slots are
   // omitted; tmServer falls back to the class BaseMob only when none are present.
   repeated Item equip = 16;
+  // MobExtra.ClassMaster: the selection screen swaps arch+ faces (DBGetSelChar).
+  int32 class_master = 17;
 }
 
 message ListCharactersResponse { repeated CharacterSummary characters = 1; }

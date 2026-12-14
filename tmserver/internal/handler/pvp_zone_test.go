@@ -176,8 +176,9 @@ func TestPvPGuiltyOnlyInField(t *testing.T) {
 				_, te := w.SessionByName("Target")
 				aGuilty, tGuilty = pkGuilty(ae), pkGuilty(te)
 			})
-			if aGuilty != tc.wantGuilty || tGuilty != tc.wantGuilty {
-				t.Errorf("guilty attacker=%v target=%v, want %v", aGuilty, tGuilty, tc.wantGuilty)
+			// Only the attacker is stamped; being hit never marks the target.
+			if aGuilty != tc.wantGuilty || tGuilty {
+				t.Errorf("guilty attacker=%v target=%v, want %v/false", aGuilty, tGuilty, tc.wantGuilty)
 			}
 		})
 	}

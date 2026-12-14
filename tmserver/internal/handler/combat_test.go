@@ -212,7 +212,7 @@ func TestAttackPlayerWithPKModeSetsGuilty(t *testing.T) {
 	}
 }
 
-// TestAttackMarksBothSidesGuilty is the issue #210 behavior change: legacy sets
+// TestAttackMarksBothSidesGuilty (name kept) now pins ONLY the attacker as chaotic; the legacy set
 // Guilty on BOTH SetGuilty(conn,8) and SetGuilty(idx,8) (_MSG_Attack.cpp "PK -
 // War - Miss"), not just the attacker — the prior Go model only ever touched the
 // attacker's flat GuiltyUntil timer. Both combatants' /cp must read chaotic
@@ -242,9 +242,10 @@ func TestAttackMarksBothSidesGuilty(t *testing.T) {
 	if text, ok := readChaosPointsText(t, attacker); !ok || !strings.HasPrefix(text, want) {
 		t.Errorf("attacker /cp = %q ok=%v, want prefix %q", text, ok, want)
 	}
+	// The victim keeps its Chaos Points until it hits back (user decision 12/12).
 	whisperFrame(t, target, "cp", "")
-	if text, ok := readChaosPointsText(t, target); !ok || !strings.HasPrefix(text, want) {
-		t.Errorf("victim /cp = %q ok=%v, want prefix %q", text, ok, want)
+	if text, ok := readChaosPointsText(t, target); !ok || strings.HasPrefix(text, want) {
+		t.Errorf("victim /cp = %q ok=%v, want it NOT chaotic", text, ok)
 	}
 }
 
@@ -387,8 +388,15 @@ func TestAttackTooFastDropped(t *testing.T) {
 	}
 	// Second attack only 300ms later (< 800ms cadence) ⇒ dropped, no broadcast.
 	attackFrame(t, attacker, serverTime+300, 2, 0)
-	if ty, _, ok := readMaybe(t, target); ok {
-		t.Errorf("target received %#x; too-fast attack should be dropped", ty)
+	// The first hit's HP push may still be queued; only a second MsgAttack is wrong.
+	for {
+		ty, _, ok := readMaybe(t, target)
+		if !ok {
+			break
+		}
+		if ty == protocol.MsgAttack {
+			t.Errorf("target received %#x; too-fast attack should be dropped", ty)
+		}
 	}
 }
 
