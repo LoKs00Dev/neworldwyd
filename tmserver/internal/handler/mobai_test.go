@@ -1389,3 +1389,31 @@ func TestMobIgnoresPlayerInCity(t *testing.T) {
 		}
 	}
 }
+
+// TestGenerateMobsRerollsLongInterval: a block at 3800+ re-draws its interval and,
+// with the dungeon event on, scatters 5-9 prize items on one DungeonPos cell
+// (ProcessSecMinTimer.cpp:2758-2785); event off keeps the floor empty.
+func TestGenerateMobsRerollsLongInterval(t *testing.T) {
+	for _, off := range []bool{false, true} {
+		log := slog.New(slog.NewTextHandler(io.Discard, nil))
+		d := New(Config{Log: log})
+		d.noDungeonEvent = off
+		clock := &atomic.Uint32{}
+		w := world.New(world.Config{GridDim: 4096, Now: clock.Load}, log, nil, d.Handle)
+		g := &world.Generator{
+			MinuteGenerate: 3800, MaxNumMob: 1,
+			SegX: [5]int16{20}, SegY: [5]int16{20}, LeaderTmpl: aggressiveMob(),
+		}
+		w.RegisterGenerators([]*world.Generator{g})
+		d.tickCount = 60 * 3800 // minute 3800 % 3800 == 0 == idx % 3800
+		d.generateMobs(w)
+		if g.MinuteGenerate < 3800 || g.MinuteGenerate >= 4800 {
+			t.Fatalf("off=%v: MinuteGenerate = %d, want [3800,4800)", off, g.MinuteGenerate)
+		}
+		n := 0
+		w.ForEachGroundItem(func(*world.GroundItem) { n++ })
+		if off && n != 0 || !off && (n < 5 || n > 9) {
+			t.Fatalf("off=%v: %d ground items, want 0 when off, else 5-9", off, n)
+		}
+	}
+}

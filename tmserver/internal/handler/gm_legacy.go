@@ -399,6 +399,19 @@ func (d *Dispatcher) legacyGMSet(w *world.World, s *world.Session, e *world.Enti
 		d.log.Info("gm drop rate", "conn", s.Conn, "percent", v)
 		d.sendClientMessage(w, s, fmt.Sprintf("Taxa de drop do servidor: %d%%", v))
 		return true
+	case "gate", "destroygate", "cgate", "ngate", "ogate", "closearmia", "openarmia", "mgate":
+		return d.gmGateCommand(w, s, field, num)
+	case "dungeonevent": // +set dungeonevent <0|1> (imple.cpp:1041)
+		d.noDungeonEvent = v == 0
+		if v != 0 {
+			d.sendClientMessage(w, s, "SET DUNGEON EVENT ON")
+		} else {
+			d.sendClientMessage(w, s, "SET DUNGEON EVENT OFF")
+		}
+		return true
+	case "evzone", "evpct":
+		d.gmEventScope(w, s, field, f)
+		return true
 	case "evstart", "evend", "evitem", "evrate", "evindex", "evnotice", "evon", "evdelete":
 		d.gmSetEvent(w, s, field, v)
 		return true

@@ -226,6 +226,7 @@ type Dispatcher struct {
 	fieldExp            int64                        // training-grounds EXP multiplier (0 = off)
 	expRatePct          int                          // server-wide monster EXP rate (0 = 100)
 	dropRatePct         int                          // server-wide mob item drop chance (0 = 100)
+	noDungeonEvent      bool                         // +set dungeonevent 0 (DUNGEONEVENT defaults to 1, Server.cpp:621)
 	fameSaving          map[uint16]bool              // guilds with a fame save in flight
 	kefra               kefraRuntime                 // loop-owned weekly event I/O tracking
 	medalSerial         uint16                       // reserved Medalha do Mestre serial (0 = none)
@@ -248,6 +249,12 @@ type Dispatcher struct {
 	potionDelay int64
 	// eventDelete is +set evdelete: logins drop the event items.
 	eventDelete bool
+	// eventZone limits the event drop to mobs killed inside one city (1..5 =
+	// world.Village+1); 0 is the whole server. eventPctBP, when set, is the drop
+	// chance in 1/10000 (+set evpct) and replaces the 1/Rate roll. Neither is in
+	// the legacy; both live until restart.
+	eventZone  int
+	eventPctBP int
 	// itemGrids maps item index → EF_GRID, its inventory shape.
 	itemGrids      map[int]int
 	treasure       [8]treasureRow // g_pTreasure

@@ -128,7 +128,7 @@ func (d *Dispatcher) mobKilled(w *world.World, killer, mob *world.Entity) {
 
 	d.generatorKill(w, ks, reward, mob)
 
-	d.tryWorldEventDrop(w, reward, int(mob.Level))
+	d.tryWorldEventDrop(w, reward, mob)
 
 	// Item drop: each occupied loot slot rolls against its g_pDropRate odds.
 	for slot := 0; slot < len(mob.Carry); slot++ {

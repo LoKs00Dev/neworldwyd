@@ -6,6 +6,7 @@ import (
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/combat"
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/level"
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/protocol"
+	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/refine"
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/rng"
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/route"
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/world"
@@ -455,8 +456,7 @@ func enemySelectRange(e *world.Entity) int {
 // cadence), every block whose MinuteGenerate is positive fires on its phase —
 // `minute % MinuteGenerate == idx % MinuteGenerate` — topping its population
 // back up in whole groups. Not ported: the hardcoded skip of blocks
-// {0,1,2,5,6,7} (a Coliseum event hack) and the MinuteGenerate>=500
-// event-relocation repurposing.
+// {0,1,2,5,6,7} (a Coliseum event hack).
 func (d *Dispatcher) generateMobs(w *world.World) {
 	if d.tickCount%60 != 0 {
 		return
@@ -471,6 +471,43 @@ func (d *Dispatcher) generateMobs(w *world.World) {
 			continue
 		}
 		d.revealSpawned(w, w.GenerateMob(idx))
+		d.rerollMinuteGenerate(w, g)
+	}
+}
+
+// dungeonPos and dungeonItem are DungeonPos/DungeonItem (Basedef.cpp:587-623).
+var dungeonPos = [30][2]int16{
+	{244, 3822}, {380, 3810}, {352, 3780}, {349, 3748}, {456, 3736}, {562, 3802},
+	{592, 3770}, {612, 3795}, {748, 3732}, {740, 3776}, {424, 3892}, {478, 3928},
+	{432, 3944}, {402, 3876}, {492, 4076}, {448, 4078}, {996, 3988}, {922, 4062},
+	{802, 4000}, {774, 4048}, {710, 3988}, {660, 4076}, {788, 3860}, {876, 3892},
+	{964, 3821}, {956, 3732}, {1032, 3820}, {1104, 3737}, {1124, 3804}, {1132, 3756},
+}
+var dungeonItem = [10]int16{421, 422, 423, 419, 420, 685, 691, 696, 696, 696}
+
+// rerollMinuteGenerate re-draws a long-period block's interval after it fires
+// (ProcessSecMinTimer.cpp:2737-2785). Blocks at 3800+ also scatter 5-9 prize
+// items on a random DungeonPos cell while the dungeon event is on.
+func (d *Dispatcher) rerollMinuteGenerate(w *world.World, g *world.Generator) {
+	r := w.Rand()
+	switch m := g.MinuteGenerate; {
+	case m >= 3800:
+		g.MinuteGenerate = r.Intn(1000) + 3800
+		if d.noDungeonEvent {
+			return
+		}
+		pos := dungeonPos[r.Intn(30)]
+		for n := r.Intn(5) + 5; n > 0; n-- {
+			it := world.Item{Index: dungeonItem[r.Intn(10)]}
+			refine.ItemBonus(&it, 0, false, 0, d.bonusItem(it.Index), r.Rand)
+			d.dropToGround(w, it, pos[0], pos[1], int16(r.Intn(4)))
+		}
+	case m >= 2000:
+		g.MinuteGenerate = r.Intn(1800) + 2000
+	case m >= 1000:
+		g.MinuteGenerate = r.Intn(1000) + 1000
+	case m >= 500:
+		g.MinuteGenerate = r.Intn(500) + 500
 	}
 }
 

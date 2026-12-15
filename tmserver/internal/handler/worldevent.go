@@ -92,12 +92,20 @@ func (d *Dispatcher) applyWorldEventConfig(w *world.World, snap worldcfg.Snapsho
 	d.worldEventVersion = snap.Version
 }
 
-func (d *Dispatcher) tryWorldEventDrop(w *world.World, reward *world.Entity, mobLevel int) {
+func (d *Dispatcher) tryWorldEventDrop(w *world.World, reward, mob *world.Entity) {
+	mobLevel := int(mob.Level)
 	cfg := w.WorldEventConfig()
 	if !worldEventDropActive(cfg) {
 		return
 	}
-	if w.Rand().Intn(int(cfg.Rate)) != 0 {
+	if d.eventZone != 0 && world.Village(mob.X, mob.Y) != d.eventZone-1 {
+		return
+	}
+	if d.eventPctBP > 0 {
+		if w.Rand().Intn(10000) >= d.eventPctBP {
+			return
+		}
+	} else if w.Rand().Intn(int(cfg.Rate)) != 0 {
 		return
 	}
 	serial := cfg.CurrentIndex
