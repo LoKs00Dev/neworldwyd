@@ -17,8 +17,9 @@ const (
 // delay. It reports whether the state changed.
 func gmGateUpdate(gi *world.GroundItem, state int16) bool {
 	cur := gi.State
-	if !(cur == world.StateOpen && (state == gateStateClosed || state == world.StateLocked)) &&
-		!(state == world.StateOpen && (cur == gateStateClosed || cur == world.StateLocked)) {
+	closing := cur == world.StateOpen && (state == gateStateClosed || state == world.StateLocked)
+	opening := state == world.StateOpen && (cur == gateStateClosed || cur == world.StateLocked)
+	if !closing && !opening {
 		return false
 	}
 	gi.State, gi.Delay = state, 0
