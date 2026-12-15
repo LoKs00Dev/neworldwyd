@@ -22,3 +22,11 @@ func TestKefraGeneratorsNeverQueueRespawns(t *testing.T) {
 		}
 	}
 }
+
+func TestKefraGuardsFollowBossCycle(t *testing.T) {
+	for idx, want := range map[int]bool{395: false, 396: true, 400: true, 401: false, 3516: false, 3517: true, 3530: true, 3531: false} {
+		if got := IsKefraGenerator(idx); got != want {
+			t.Errorf("IsKefraGenerator(%d) = %v, want %v", idx, got, want)
+		}
+	}
+}

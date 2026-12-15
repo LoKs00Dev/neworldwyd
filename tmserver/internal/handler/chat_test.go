@@ -687,6 +687,7 @@ func TestCommandDestravar40(t *testing.T) {
 	defer c.Close()
 
 	whisperFrame(t, c, "destravar40", "")
+	expect(t, c, protocol.MsgMessagePanel) // _NN_Processing_Complete
 	ty, p, ok := readMaybe(t, c)
 	if !ok || ty != protocol.MsgCombineComplete {
 		t.Fatalf("got %#x ok=%v, want MsgCombineComplete", ty, ok)
@@ -731,8 +732,10 @@ func TestCommandDestravar90(t *testing.T) {
 
 	whisperFrame(t, c, "destravar90", "")
 	expect(t, c, protocol.MsgSendItem)        // Cythera Mistica into carry
+	expect(t, c, protocol.MsgMessagePanel)    // _NN_Processing_Complete
 	expect(t, c, protocol.MsgCombineComplete) // unlock signal
 	expect(t, c, protocol.MsgMotion)          // unlock emote
+	expect(t, c, protocol.MsgMessagePanel)    // _DN_Play_Quest "Lv90"
 
 	send(t, c, protocol.MsgCharacterLogout, nil)
 	expect(t, c, protocol.MsgCNFCharacterLogout)

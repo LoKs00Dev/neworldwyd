@@ -127,9 +127,9 @@ func (d *Dispatcher) saveKefra(w *world.World, now time.Time) {
 }
 
 func (d *Dispatcher) spawnKefraMobs(w *world.World) {
-	for idx := world.KefraBossGenIndex; idx <= 400; idx++ {
+	for idx := world.KefraBossGenIndex; idx <= world.KefraGuardLast; idx++ {
 		g := w.GeneratorAt(idx)
-		if g == nil || g.CurrentNumMob != 0 {
+		if !world.IsKefraGenerator(idx) || g == nil || g.CurrentNumMob != 0 {
 			continue
 		}
 		// A failed placement remains pending; retrying cannot duplicate a boss

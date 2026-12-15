@@ -696,9 +696,11 @@ func (d *Dispatcher) destravarCelestialFor(w *world.World, s *world.Session, e *
 		}
 		e.CelLv40 = 1
 	}
+	d.sendClientMessage(w, s, msgProcessingComplete) // _MSG_MessageWhisper.cpp:631,648
 	sendCombineComplete(w, s, celestialUnlockParm)
 	if ninety {
 		d.playUnlockEmote(w, s)
+		d.sendClientMessage(w, s, fmt.Sprintf(msgPlayQuest, "Lv90")) // :654-656
 	}
 	w.SaveCharacterThen(s, func(*world.World, *world.Session) {})
 	d.log.Info("celestial unlock", "conn", s.Conn, "name", e.Name, "ninety", ninety)

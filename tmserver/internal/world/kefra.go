@@ -9,8 +9,18 @@ import (
 // KefraState is the persisted weekly boss cycle, independent of client packets.
 type KefraState = domain.KefraState
 
-// IsKefraGenerator identifies the boss and four event-owned auxiliary recipes.
-func IsKefraGenerator(idx int) bool { return idx >= KefraBossGenIndex && idx <= 400 }
+// Guarda_Kefra generators (NPCGener blocks 3517-3530, local addition: absent from
+// the legacy source). They follow the boss cycle: spawned with it, replenished
+// while it lives, and no longer replaced once it is defeated.
+const (
+	KefraGuardFirst = 3517
+	KefraGuardLast  = 3530
+)
+
+// IsKefraGenerator identifies the boss, its four mage recipes and the guards.
+func IsKefraGenerator(idx int) bool {
+	return idx >= KefraBossGenIndex && idx <= 400 || idx >= KefraGuardFirst && idx <= KefraGuardLast
+}
 
 // KefraState returns the loop-owned cycle and whether its initial load completed.
 func (w *World) KefraState() (KefraState, bool) { return w.kefraState, w.kefraLoaded }
