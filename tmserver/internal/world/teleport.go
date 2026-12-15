@@ -32,7 +32,7 @@ var teleportTable = map[[2]int16]teleRoute{
 	{2468, 1716}: {2248, 1556, 0}, // Azran → Azran Field
 	{2364, 2284}: {144, 3788, 0},  // Armia Field → Dungeon 1
 	{144, 3788}:  {2364, 2284, 0}, // Dungeon 1 → Armia Field
-	{2668, 2156}: {148, 3774, 0},  // Armia Field → Dungeon 1 (alt)
+	{2668, 2156}: {148, 3774, 0},  // Armia Field → Dungeon 1 (alt); GetFunc.cpp:854 uses %2
 	{144, 3772}:  {2668, 2156, 0}, // Dungeon 1 → Armia Field (alt)
 	{1824, 1772}: {1172, 4080, 0}, // Azran Field → Underworld
 	{1172, 4080}: {1824, 1772, 0}, // Underworld → Azran Field
@@ -43,7 +43,27 @@ var teleportTable = map[[2]int16]teleRoute{
 	{1004, 4028}: {148, 3780, 0},  // Dungeon 2 → Dungeon 1
 	{408, 4072}:  {1004, 4064, 0}, // Dungeon 1 → Dungeon 2 (alt)
 	{1004, 4064}: {408, 4072, 0},  // Dungeon 2 → Dungeon 1 (alt)
+	// Remaining GetFunc.cpp:824-1030 routes. The RvR portal (1056,1724) and the
+	// Kefra ticket hall (2364,3892) live in handler/movement.go.
+	{1048, 1764}: {1100, 1712, 0}, // Noatum guild area → siege war area
+	{744, 3820}:  {1004, 3992, 0}, // Dungeon 1 → Dungeon 3
+	{1004, 3992}: {744, 3820, 0},  // Dungeon 3 → Dungeon 1
+	{680, 4076}:  {916, 3820, 0},  // Dungeon 2 → Dungeon 3
+	{916, 3820}:  {680, 4076, 0},  // Dungeon 3 → Dungeon 2
+	{876, 3872}:  {932, 3820, 0},  // Dungeon 2 → Dungeon 3 (alt)
+	{932, 3820}:  {876, 3872, 0},  // Dungeon 3 → Dungeon 2 (alt)
+	{188, 188}:   {2548, 1740, 0}, // War area → Azran
+	{1516, 3996}: {1304, 3816, 0}, // Underworld 1 → Underworld 2
+	{1304, 3816}: {1516, 3996, 0}, // Underworld 2 → Underworld 1
+	{2452, 1716}: {1969, 1711, 0}, // Azran 2nd teleport → Azran field
+	{2452, 1988}: {1989, 1755, 0}, // Erion teleport → Azran field
+	{1312, 1900}: {2366, 4073, 0}, // Deserto → Kefra
+	{2364, 4072}: {1314, 1900, 0}, // Kefra → Deserto
 }
+
+// spread2 lists the routes whose destination adds rand()%2 instead of %3
+// (GetFunc.cpp:854 Dungeon 1 alt, :1019-1029 Kefra <-> Deserto).
+var spread2 = map[[2]int16]bool{{2668, 2156}: true, {1312, 1900}: true, {2364, 4072}: true}
 
 // TeleportAccess is the per-player and world state some routes are gated on.
 type TeleportAccess struct {
@@ -74,11 +94,15 @@ func teleportDest(x, y int16, access TeleportAccess, random *rng.MSVC) (destX, d
 	if !found || (vale && !access.HasFairy) || (kefra && !access.KefraDefeated) {
 		return 0, 0, 0, false
 	}
-	spread := func() int { return rand.Intn(3) }
+	n := 3
+	if spread2[tile] {
+		n = 2
+	}
+	spread := func() int { return rand.Intn(n) }
 	// Keep existing route randomness unchanged; the Vale and Kefra branches are
 	// the ones newly ported from the legacy path and use the world's MSVC stream.
 	if random != nil && (vale || kefra) {
-		spread = func() int { return random.Intn(3) }
+		spread = func() int { return random.Intn(n) }
 	}
 	return r.dx + int16(spread()), r.dy + int16(spread()), r.cost, true
 }

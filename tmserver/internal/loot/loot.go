@@ -97,6 +97,17 @@ func EffectiveDropRate(slot, killerBonus, mobLevel int) int {
 	return droprate
 }
 
+// ScaleDropRate applies the server-wide drop rate (pct: 100 = unchanged, 200 =
+// twice as likely, 50 = half) to an effective per-slot divisor. Slots 8-11 keep
+// their hard-coded odds (potion/gold slots, slot 11 guaranteed). Not in the
+// legacy, which has no global drop multiplier besides the per-slot g_pDropBonus.
+func ScaleDropRate(slot, rate, pct int) int {
+	if pct <= 0 || pct == 100 || (slot >= 8 && slot <= 11) {
+		return rate
+	}
+	return min(max(rate*100/pct, 1), 32000)
+}
+
 // Drops rolls a single drop against an effective rate: drop iff rand()%rate == 0
 // (the odds-as-divisor pattern, like the gold gate).
 //

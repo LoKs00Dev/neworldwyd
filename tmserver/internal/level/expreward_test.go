@@ -191,3 +191,31 @@ func TestSoloExpReward_celestialRatedAtMaxLevel(t *testing.T) {
 		t.Errorf("ExpApplyLevel(0, celestial) = %d, want MaxLevel", got)
 	}
 }
+
+// TestKefraAliveHalvesEveryExpRoute: ExpEvents.KefraLive is the legacy name for
+// "defeated", so with it false the Kefra is alive and the EXP is halved on the
+// field, in the Nightmare and in the Water rooms (MobKilled.cpp `KefraLive == 0`
+// at :543,:688,:803,:952,:1101,:1223 and the field branch).
+func TestKefraAliveHalvesEveryExpRoute(t *testing.T) {
+	alive, dead := ExpEvents{}, ExpEvents{KefraLive: true}
+	routes := map[string]func(ExpEvents) int64{
+		"field":     func(ev ExpEvents) int64 { return SoloExpReward(8000, 100, 100, classMortal, 0, ev) },
+		"nightmare": func(ev ExpEvents) int64 { return NightmareExpReward(1, 8000, 100, 100, classMortal, 0, ev) },
+	}
+	for tier, name := range map[WaterTier]string{WaterNormal: "water-n", WaterMystic: "water-m", WaterArcane: "water-a"} {
+		tier := tier
+		routes[name] = func(ev ExpEvents) int64 {
+			return WaterExpReward(tier, 8000, 100, 100, classMortal, 1<<30, 0, ev)
+		}
+	}
+	for name, reward := range routes {
+		d, a := reward(dead), reward(alive)
+		if d <= 0 {
+			t.Errorf("%s: no reward with the Kefra defeated (%d); the case proves nothing", name, d)
+			continue
+		}
+		if diff := 2*a - d; diff < -2 || diff > 2 {
+			t.Errorf("%s: alive=%d defeated=%d, want alive == defeated/2", name, a, d)
+		}
+	}
+}

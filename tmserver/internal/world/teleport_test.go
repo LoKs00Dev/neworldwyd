@@ -41,6 +41,37 @@ func TestTeleportDestDungeon(t *testing.T) {
 	}
 }
 
+// TestTeleportDestRemainingLegacyRoutes covers the GetFunc.cpp:824-1030 routes
+// that the table used to omit; n is the rand()%N range of the destination.
+func TestTeleportDestRemainingLegacyRoutes(t *testing.T) {
+	routes := []struct{ x, y, dx, dy, n int16 }{
+		{1048, 1764, 1100, 1712, 3},
+		{744, 3820, 1004, 3992, 3},
+		{1004, 3992, 744, 3820, 3},
+		{680, 4076, 916, 3820, 3},
+		{916, 3820, 680, 4076, 3},
+		{876, 3872, 932, 3820, 3},
+		{932, 3820, 876, 3872, 3},
+		{188, 188, 2548, 1740, 3},
+		{1516, 3996, 1304, 3816, 3},
+		{1304, 3816, 1516, 3996, 3},
+		{2452, 1716, 1969, 1711, 3},
+		{2452, 1988, 1989, 1755, 3},
+		{1312, 1900, 2366, 4073, 2},
+		{2364, 4072, 1314, 1900, 2},
+		{2668, 2156, 148, 3774, 2},
+	}
+	for _, r := range routes {
+		for i := 0; i < 50; i++ {
+			dx, dy, cost, ok := TeleportDest(r.x+int16(i%4), r.y+int16(i%4))
+			if !ok || cost != 0 || dx < r.dx || dx >= r.dx+r.n || dy < r.dy || dy >= r.dy+r.n {
+				t.Fatalf("route %d,%d: got (%d,%d) cost=%d ok=%v; want (%d..+%d,%d..+%d) free",
+					r.x, r.y, dx, dy, cost, ok, r.dx, r.n-1, r.dy, r.n-1)
+			}
+		}
+	}
+}
+
 func TestTeleportDest(t *testing.T) {
 	// Armia teleport tile → Noatum, cost 700 (rounds the position to the tile and
 	// spreads the destination by +rand%3).

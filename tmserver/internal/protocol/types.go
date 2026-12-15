@@ -203,6 +203,7 @@ const (
 	MsgMobCounter         Type = 0x03BB // S→C quest kill counter (p3BB, Basedef.h:2624)
 	MsgDailyQuest         Type = 0x0D00 // S→C daily quest sheet (STRUCT_QUESTDIARIA, Basedef.h:1237)
 	MsgDailyQuestProgress Type = 0x0D01 // S→C daily quest progress (same body)
+	MsgDailyQuestSync     Type = 0x0D08 // S→C daily quest sheet sent at login (SendQuest, SendFunc.cpp:67)
 	MsgUpdateWeather      Type = 0x018B // 395  S→C global weather change (MSG_UpdateWeather, Basedef.h:2167)
 
 	// MsgMagicTrumpet is _MSG_MagicTrumpet (Basedef.h:1738, protocol-spec.md:685):

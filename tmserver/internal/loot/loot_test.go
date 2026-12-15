@@ -111,3 +111,21 @@ func TestGoldDropMSVC(t *testing.T) {
 		t.Errorf("GoldDrop(LCG) = %d, want 0 (41%%19 != 0)", got)
 	}
 }
+
+func TestScaleDropRate(t *testing.T) {
+	for _, tt := range []struct{ slot, rate, pct, want int }{
+		{0, 900, 100, 900},   // neutral
+		{0, 900, 0, 900},     // unset = neutral
+		{0, 900, 200, 450},   // twice as likely
+		{0, 900, 50, 1800},   // half as likely
+		{0, 3, 10000, 1},     // never below 1
+		{0, 20000, 1, 32000}, // capped like EffectiveDropRate
+		{8, 4, 200, 4},       // potion/gold slots keep their fixed odds
+		{11, 1, 50, 1},       // guaranteed slot stays guaranteed
+		{56, 1, 200, 1},
+	} {
+		if got := ScaleDropRate(tt.slot, tt.rate, tt.pct); got != tt.want {
+			t.Errorf("ScaleDropRate(%d,%d,%d) = %d, want %d", tt.slot, tt.rate, tt.pct, got, tt.want)
+		}
+	}
+}

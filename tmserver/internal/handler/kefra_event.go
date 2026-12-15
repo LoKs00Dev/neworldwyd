@@ -160,6 +160,7 @@ func (d *Dispatcher) kefraMobKilled(w *world.World, mob, killer *world.Entity) {
 		st.Defeated = true
 		st.Revision++
 		st.DefeatNotice = d.announceKefraDefeat(w, killer)
+		d.kefraBossLoot(w, mob, killer)
 		w.SetKefraState(st)
 		d.expEvents.KefraLive = true
 		d.saveKefra(w, d.now())
@@ -167,4 +168,27 @@ func (d *Dispatcher) kefraMobKilled(w *world.World, mob, killer *world.Entity) {
 	}
 	// MobKilled.cpp:2989 immediately replenishes these generators while alive.
 	d.revealSpawned(w, w.GenerateMob(int(mob.GenIndex)))
+}
+
+// kefraBossLoot ports MobKilled.cpp:1494-1509: for every mob standing in the
+// hall (x 2335-2394, y 3896-3954) the boss hands one random Carry[0..59] item
+// to the last hitter through PutItem. The shipped Kefra template has an empty
+// Carry, so nothing drops until loot is added to it.
+func (d *Dispatcher) kefraBossLoot(w *world.World, boss, killer *world.Entity) {
+	if killer != nil && !world.IsPlayer(killer.ID) {
+		killer = w.Entity(killer.Summoner)
+	}
+	if killer == nil || !world.IsPlayer(killer.ID) {
+		return
+	}
+	for x := int16(2335); x < 2395; x++ {
+		for y := int16(3896); y < 3955; y++ {
+			if id, ok := w.EntityAt(x, y); !ok || world.IsPlayer(id) {
+				continue
+			}
+			if it := boss.Carry[w.Rand().Intn(60)]; it.Index != 0 {
+				d.putMobDrop(w, killer, it)
+			}
+		}
+	}
 }

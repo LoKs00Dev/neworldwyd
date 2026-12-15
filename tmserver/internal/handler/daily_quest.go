@@ -36,6 +36,9 @@ func (d *Dispatcher) dailyQuestLogin(w *world.World, s *world.Session, now time.
 		}
 	}
 	def, ok := d.dailyQuests[int(q.Index)]
+	// SendQuest (SendFunc.cpp:67, called at ProcessDBMessage.cpp:1059): the sheet
+	// goes out on every login, even with no active quest (zeroed counters).
+	d.sendDailyQuest(w, s, protocol.MsgDailyQuestSync, def)
 	if !ok {
 		return
 	}
@@ -63,7 +66,7 @@ func (d *Dispatcher) dailyQuestRewardName(def content.DailyQuest) string {
 func (d *Dispatcher) sendDailyQuest(w *world.World, s *world.Session, t protocol.Type, def content.DailyQuest) {
 	q := s.DailyQuest
 	data := protocol.DailyQuestData{Index: q.Index, Count: q.Counts, Max: def.Qty}
-	if t == protocol.MsgDailyQuest { // the kill update leaves the rewards zeroed
+	if t != protocol.MsgDailyQuestProgress { // the kill update leaves the rewards zeroed
 		data.Items, data.Exp, data.Gold = int16(def.Effects[0][1]), int32(def.Exp), def.Gold
 	}
 	w.SendTo(s, protocol.Header{Type: t, ID: uint16(s.Conn)}, protocol.EncodeDailyQuest(data))

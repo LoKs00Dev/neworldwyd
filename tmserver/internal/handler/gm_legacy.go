@@ -349,6 +349,9 @@ func (d *Dispatcher) legacySummon(w *world.World, s *world.Session, e *world.Ent
 // maxExpRatePct caps "+set rate" (100x).
 const maxExpRatePct = 10000
 
+// maxDropRatePct caps "+set droprate" (100x).
+const maxDropRatePct = 10000
+
 // setExpRate changes the server-wide monster EXP rate, refusing values outside
 // 1..maxExpRatePct.
 // shortcut: lives until restart (then NWYD_EXP_RATE); persist it in
@@ -382,8 +385,25 @@ func (d *Dispatcher) legacyGMSet(w *world.World, s *world.Session, e *world.Enti
 		d.log.Info("gm exp rate", "conn", s.Conn, "percent", v)
 		d.sendClientMessage(w, s, fmt.Sprintf("Taxa de EXP do servidor: %d%%", v))
 		return true
+	case "droprate": // +set droprate <percent>: server-wide mob item drop chance (not in the legacy)
+		// shortcut: lives until restart (then NWYD_DROP_RATE).
+		if v < 1 || v > maxDropRatePct {
+			now := d.dropRatePct
+			if now == 0 {
+				now = 100
+			}
+			d.sendClientMessage(w, s, fmt.Sprintf("Taxa de drop atual: %d%%. Use +set droprate 1 a %d.", now, maxDropRatePct))
+			return true
+		}
+		d.dropRatePct = v
+		d.log.Info("gm drop rate", "conn", s.Conn, "percent", v)
+		d.sendClientMessage(w, s, fmt.Sprintf("Taxa de drop do servidor: %d%%", v))
+		return true
 	case "evstart", "evend", "evitem", "evrate", "evindex", "evnotice", "evon", "evdelete":
 		d.gmSetEvent(w, s, field, v)
+		return true
+	case "reloadfile": // +set reloadfile: re-read the rate files (imple.cpp:251)
+		d.reloadRates(w, s)
 		return true
 	case "double": // +set double <n>: DOUBLEMODE = n, nonzero doubles PvE EXP (imple.cpp:1024)
 		// shortcut: lives until restart or the next world_event_config change; the

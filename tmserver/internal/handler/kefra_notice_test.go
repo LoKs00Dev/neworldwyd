@@ -60,3 +60,36 @@ func expectText(t *testing.T, c net.Conn, want string) {
 	}
 	t.Fatalf("no message containing %q", want)
 }
+
+// The boss hands one random Carry item per mob in the hall to the last hitter
+// (MobKilled.cpp:1494-1509).
+func TestKefraBossLootGoesToKiller(t *testing.T) {
+	addr, d, w, _ := startKefraServer(t, perzenDB(0))
+	c := enterWorld(t, addr)
+	defer c.Close()
+	runInLoop(t, w, func() {
+		s, _ := w.SessionByName("Hero")
+		killer := w.Entity(s.Conn)
+		w.SpawnMob(npcTemplate(t, "Ajudante"), 2350, 3920)
+		boss := &world.Entity{}
+		for i := range boss.Carry {
+			boss.Carry[i] = world.Item{Index: 412}
+		}
+		before := 0
+		for _, it := range killer.Carry {
+			if it.Index == 412 {
+				before++
+			}
+		}
+		d.kefraBossLoot(w, boss, killer)
+		got := 0
+		for _, it := range killer.Carry {
+			if it.Index == 412 {
+				got++
+			}
+		}
+		if got != before+1 {
+			t.Errorf("loot items = %d, want %d", got, before+1)
+		}
+	})
+}

@@ -138,7 +138,7 @@ func (d *Dispatcher) mobKilled(w *world.World, killer, mob *world.Entity) {
 		if it.Index <= 390 || int(it.Index) >= maxItemList || it.Index == 454 {
 			continue
 		}
-		rate := loot.EffectiveDropRate(slot, int(reward.EquipDropBonus), int(mob.Level))
+		rate := loot.ScaleDropRate(slot, loot.EffectiveDropRate(slot, int(reward.EquipDropBonus), int(mob.Level)), d.effectiveDropRatePct())
 		if loot.Drops(w.Rand(), rate) {
 			// SetItemBonus(item, mob level, 0, DropBonus) (MobKilled.cpp:2867).
 			refine.ItemBonus(&it, int(mob.Level), false, int(reward.EquipDropBonus), d.bonusItem(it.Index), w.Rand().Rand)

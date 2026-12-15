@@ -52,7 +52,7 @@ func TestTowerAttackRules(t *testing.T) {
 	if !d.towerAttackAllowed(&world.Entity{}, target) {
 		t.Fatal("idle tower should use ordinary combat rules")
 	}
-	monday := time.Date(2026, time.August, 3, 20, 0, 0, 0, time.Local)
+	monday := time.Date(2026, time.August, 3, 22, 0, 0, 0, time.Local)
 	d.events.tower.Step(monday, true)
 	if d.towerAttackAllowed(&world.Entity{Guild: 0}, target) {
 		t.Fatal("guildless attacker was allowed during tower war")
@@ -67,7 +67,7 @@ func TestTowerAttackRules(t *testing.T) {
 
 func TestTowerAttackRulesAreIndependentFromKingdom(t *testing.T) {
 	d := New(Config{})
-	monday := time.Date(2026, time.August, 3, 20, 0, 0, 0, time.Local)
+	monday := time.Date(2026, time.August, 3, 22, 0, 0, 0, time.Local)
 	d.events.tower.Step(monday, true)
 	target := &world.Entity{GenIndex: towerGenerator, Guild: 10, Clan: clanHekalotia}
 

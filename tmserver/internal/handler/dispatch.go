@@ -58,6 +58,10 @@ type Config struct {
 	CompRate       *content.CompRate
 	QuestRates     *content.QuestRates
 
+	// ReloadRates re-reads SancRate/CompRate/QuestsRate for "+set reloadfile".
+	// Nil when no content tree is mounted.
+	ReloadRates func() (*RateSet, error)
+
 	// BaseMobs are the per-class STRUCT_MOB templates (class index → raw 816 bytes,
 	// content.LoadBaseMobs). Used to render a character on entering the world with
 	// its class's starter equipment/stats. When nil, the snapshot is built from the
@@ -135,6 +139,10 @@ type Config struct {
 	// (100 = unchanged; 0 means unset). GMs change it live with "+set rate".
 	ExpRatePct int
 
+	// DropRatePct scales the chance of every mob item drop (100 or 0 = unchanged,
+	// 200 = twice as likely). "+set droprate" changes it at runtime.
+	DropRatePct int
+
 	// Spells is the SkillData.csv catalog (g_pSpell). When nil, skill casting is
 	// rejected and skill learning is refused (no costs are knowable without it).
 	Spells *content.SkillData
@@ -194,6 +202,7 @@ type Dispatcher struct {
 	fails               map[string]int // wrong-password count per account (CheckFailAccount)
 	combineFamilies     map[protocol.Type]CombineFamily
 	odinCatalog         combine.Catalog
+	reloadRateSet       func() (*RateSet, error)
 	combineCatalog      combine.Catalog
 	compRate            *content.CompRate
 	questRates          *content.QuestRates
@@ -216,6 +225,7 @@ type Dispatcher struct {
 	expEvents           level.ExpEvents              // global EXP event flags
 	fieldExp            int64                        // training-grounds EXP multiplier (0 = off)
 	expRatePct          int                          // server-wide monster EXP rate (0 = 100)
+	dropRatePct         int                          // server-wide mob item drop chance (0 = 100)
 	fameSaving          map[uint16]bool              // guilds with a fame save in flight
 	kefra               kefraRuntime                 // loop-owned weekly event I/O tracking
 	medalSerial         uint16                       // reserved Medalha do Mestre serial (0 = none)
@@ -360,6 +370,7 @@ func New(cfg Config) *Dispatcher {
 		fails:            make(map[string]int),
 		combineFamilies:  cfg.CombineFamilies,
 		odinCatalog:      cfg.OdinCatalog,
+		reloadRateSet:    cfg.ReloadRates,
 		combineCatalog:   cfg.CombineCatalog,
 		compRate:         cfg.CompRate,
 		questRates:       cfg.QuestRates,
@@ -381,6 +392,7 @@ func New(cfg Config) *Dispatcher {
 		expEvents:        cfg.ExpEvents,
 		fieldExp:         cfg.TrainingFieldExp,
 		expRatePct:       cfg.ExpRatePct,
+		dropRatePct:      cfg.DropRatePct,
 		fameSaving:       map[uint16]bool{},
 		spells:           cfg.Spells,
 		heights:          cfg.Heights,
@@ -398,7 +410,9 @@ func New(cfg Config) *Dispatcher {
 		eventRNG:         rng.NewSeeded(cfg.EventRNGSeed),
 		events:           worldEventState{forceWeather: weatherAuto},
 	}
-	d.events.tower = worldevents.NewTower(20)
+	// gameconfig.txt ships "GTorreHour 22" (Server.cpp:1458 overrides the variable's
+	// built-in 20, Server.cpp:657); the Go port does not read the file, so mirror it.
+	d.events.tower = worldevents.NewTower(22)
 	for i := range d.guildZones {
 		d.guildZones[i] = world.GuildZone{Zone: i, CityTax: defaultCityTax}
 	}

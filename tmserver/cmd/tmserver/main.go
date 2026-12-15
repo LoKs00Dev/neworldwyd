@@ -125,6 +125,7 @@ func run(logger *slog.Logger) error {
 	trainingFieldExp := flag.Int("training-field-exp", envInt("NWYD_TRAINING_FIELD_EXP", 6), "EXP multiplier for training-grounds kills (AttributeMap 0x80 generators) by mortals below stored level 35; replaces the global event modifiers there. 0 = legacy reward")
 	celestialExp := flag.Int("celestial-exp", envInt("NWYD_CELESTIAL_EXP", 10), "EXP multiplier for kill EXP (solo, Water, Nightmare) received by CELESTIAL/CELESTIALCS/SCELESTIAL characters; Mortal/Arch unaffected. 0 or 1 = legacy reward")
 	celestialExpFloor := flag.Int("celestial-exp-floor", envInt("NWYD_CELESTIAL_EXP_FLOOR", 100), "minimum GetExpApply value for celestial tiers, as a percent of the mob template EXP; 100 removes the level-gap penalty for celestials. Lv39/Lv89 quest gates still give 0. 0 = legacy")
+	dropRate := flag.Int("drop-rate", envInt("NWYD_DROP_RATE", 100), "server-wide mob item drop chance in percent (100 = unchanged, 200 = twice as likely)")
 	expRate := flag.Int("exp-rate", envInt("NWYD_EXP_RATE", 100), "server-wide monster EXP in percent (100 = unchanged, 200 = double)")
 	logSends := flag.Bool("log-sends", envBool("NWYD_LOG_SENDS", false), "log every S→C frame (conn/type/id/len) — client-freeze diagnostics (investigacao-freeze-cliente.md); high volume, enable only while reproducing an incident")
 	maintenanceCountdown := flag.Duration("maintenance-countdown", 30*time.Second, "on SIGINT/SIGTERM, warn in-play players for this long before shutting down (skipped when nobody is online)")
@@ -168,6 +169,7 @@ func run(logger *slog.Logger) error {
 	var sancRate *content.SancRate
 	var compRate *content.CompRate
 	var questRates *content.QuestRates
+	var reloadRates func() (*handler.RateSet, error)
 	if *contentDir != "" {
 		c, err := loadContent(*contentDir, logger)
 		if err != nil {
@@ -189,6 +191,15 @@ func run(logger *slog.Logger) error {
 		sancRate = c.sanc
 		compRate = c.comp
 		questRates = c.quests
+		reloadRates = func() (*handler.RateSet, error) {
+			comp, sanc, quests, err := loadRates(*contentDir)
+			if err != nil {
+				return nil, err
+			}
+			cat := handler.NewCombineCatalog(items, comp)
+			return &handler.RateSet{Comp: comp, Sanc: sanc, Quests: quests, Catalog: cat,
+				Families: handler.DefaultCombineFamilies(cat)}, nil
+		}
 	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
@@ -350,11 +361,13 @@ func run(logger *slog.Logger) error {
 			CelestialExpMult: int64(*celestialExp), CelestialExpFloorPct: int64(*celestialExpFloor)},
 		TrainingFieldExp: int64(*trainingFieldExp),
 		ExpRatePct:       *expRate,
+		DropRatePct:      *dropRate,
 		CombineFamilies:  combineFamilies,
 		OdinCatalog:      odinCatalog,
 		CombineCatalog:   odinCatalog,
 		CompRate:         compRate,
 		QuestRates:       questRates,
+		ReloadRates:      reloadRates,
 		NpcConfig:        npcConfig,
 		WorldEvents:      worldEvents,
 		CastleQuests:     castleQuests,
@@ -716,20 +729,30 @@ func serveStatusHTTP(ctx context.Context, addr, statusFile, markDir string, logg
 	}
 }
 
+// loadRates reads the three Common/Settings rate files. It is shared by boot and
+// by "+set reloadfile", so a GM reload parses exactly what a restart would.
+func loadRates(dir string) (*content.CompRate, *content.SancRate, *content.QuestRates, error) {
+	comp, err := content.LoadCompRate(filepath.Join(dir, "Common", "Settings", "CompRate.txt"))
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	sanc, err := content.LoadSancRate(filepath.Join(dir, "Common", "Settings", "SancRate.txt"))
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	quests, err := content.LoadQuestRates(filepath.Join(dir, "Common", "Settings", "QuestsRate.txt"))
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	return comp, sanc, quests, nil
+}
+
 // loadContent loads and validates the Release/ content tree (Fase 5 loaders).
 // The rates and catalogs are required (a broken mount is a hard error); the maps
 // are large and optional (a warning when absent). It logs what was loaded so the
 // operator can confirm the mount is correct.
 func loadContent(dir string, logger *slog.Logger) (*loadedContent, error) {
-	comp, err := content.LoadCompRate(filepath.Join(dir, "Common", "Settings", "CompRate.txt"))
-	if err != nil {
-		return nil, err
-	}
-	sanc, err := content.LoadSancRate(filepath.Join(dir, "Common", "Settings", "SancRate.txt"))
-	if err != nil {
-		return nil, err
-	}
-	quests, err := content.LoadQuestRates(filepath.Join(dir, "Common", "Settings", "QuestsRate.txt"))
+	comp, sanc, quests, err := loadRates(dir)
 	if err != nil {
 		return nil, err
 	}
