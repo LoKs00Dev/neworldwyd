@@ -264,6 +264,7 @@ func (d *Dispatcher) completeCharacterLogin(w *world.World, s *world.Session, st
 		e.ResetAffects()
 		e.Tab, e.Snd = "", "" // pMob.Tab/Snd are per character, not per connection
 		e.Name = st.Name
+		e.GMTag = s.AccessLevel >= world.AccessAdmin
 		e.Class = uint8(st.Class)
 		e.LastCity = st.LastCity
 		e.SaveX, e.SaveY = st.SaveX, st.SaveY
@@ -587,14 +588,22 @@ func (d *Dispatcher) revealMobsInView(w *world.World, s *world.Session) {
 	})
 }
 
+// gmNameTag prefixes the field name of admin-account players.
+const gmNameTag = "[GM] "
+
 // createMobFrom builds MSG_CreateMob data from a world entity (player or NPC).
 // The visual equipment codes and glow overlays come from the entity's
 // EquipVisual/EquipAnct, set at login/spawn from the relevant STRUCT_MOB data.
 // createType: 0 normal, 2 "just entered".
 func (d *Dispatcher) createMobFrom(e *world.Entity, createType uint16) protocol.CreateMobData {
+	name := e.Name
+	if e.GMTag {
+		// The wire name holds 12 bytes (PackMobName), so a long nick is cut after the tag.
+		name = gmNameTag + name
+	}
 	data := protocol.CreateMobData{
 		MobID:           e.ID,
-		Name:            e.Name,
+		Name:            name,
 		PosX:            e.X,
 		PosY:            e.Y,
 		Guild:           e.Guild,

@@ -156,7 +156,6 @@ Digitados no chat como `/comando`. O cliente os manda como sussurro para o alvo 
 | `/kefra` | Vai até o Kefra: com ele vivo para na porta do chefe; derrotado, abre o continente desconhecido. |
 | `/rei`, `/king` | Teleporte do rei. |
 | `/reino`, `/kingdom` | Teleporte do reino (depende da capa). |
-| `/getout` | Abandona a cidadania da cidade. |
 | `/qst` | Estágio da quest dos cristais do Arch. |
 | `/time` | Hora do servidor. |
 | `/nt`, `/nig`, `/day` | Respostas internas pedidas pelo cliente (entradas no Pesadelo, hora, dia). |
@@ -166,11 +165,8 @@ Digitados no chat como `/comando`. O cliente os manda como sussurro para o alvo 
 | `/tab <texto>` | Define o texto da aba do seu personagem (até 25 caracteres). |
 | `/summon <nome>` | Foema com a skill de invocação puxa um membro do grupo até si. |
 | `/relo <nome>` | Teleporta você até um membro do grupo. |
-| `/buffs` | Limpa a barra de buffs. |
 | `/cp` | Mostra seus pontos de caos. |
 | `/gritar`, `/spk` | Usa a Trombeta Mágica. |
-| `/destravar40`, `/destravar90` | Libera os travamentos de nível do Celestial. |
-| `/arcana` | Entrega a quest Cythera Arcana (só Celestial): define o círculo e dá o item 3507 no Equip[1]. |
 | `/criar` (ou `/create`) | Cria guild. |
 | `/subcreate` | Cria subguild. |
 | `/index` | Mostra o índice da guild. |

@@ -447,9 +447,6 @@ func (d *Dispatcher) runCommand(w *world.World, s *world.Session, name string, a
 		return true
 	}
 	switch cmd {
-	case "getout":
-		d.getout(w, s)
-		return true
 	case "qst":
 		d.questInfo(w, s)
 		return true
@@ -499,12 +496,6 @@ func (d *Dispatcher) runCommand(w *world.World, s *world.Session, name string, a
 		d.teleportKingdom(w, s)
 		return true
 	}
-	if cmd == "buffs" {
-		d.clearBuffs(w, s)
-		// The legacy sends it once per affect slot (inside its loop); once is enough.
-		d.sendClientMessage(w, s, "Voc\xea limpou sua barra de buffs.") // _NN_BUFFS (552)
-		return true
-	}
 	if cmd == "criar" || cmd == "create" { // /criar (pedido do usuário); /create do legado continua
 		d.createGuild(w, s, args)
 		return true
@@ -537,18 +528,6 @@ func (d *Dispatcher) runCommand(w *world.World, s *world.Session, name string, a
 	}
 	if cmd == "sair" || cmd == "abandonar" {
 		d.leaveGuild(w, s)
-		return true
-	}
-	if cmd == "destravar40" {
-		d.destravarCelestial(w, s, false)
-		return true
-	}
-	if cmd == "destravar90" {
-		d.destravarCelestial(w, s, true)
-		return true
-	}
-	if cmd == "arcana" {
-		d.arcana(w, s)
 		return true
 	}
 	if cmd == "cp" {
@@ -657,23 +636,6 @@ const (
 	arcanaEquipSlot     = 1
 )
 
-// destravarCelestial handles /destravar40 (ninety=false) and /destravar90
-// (ninety=true): the Celestial level-40/90 unlock (_MSG_MessageWhisper.cpp:628/645).
-// It sets the QuestInfo.Celestial gate flag so CheckGetLevel lets the character pass
-// level 40/90 (CMob.cpp:1107), signals the client, and persists the flag. /destravar90
-// additionally hands out the Cythera Mistica (item 3502) and plays the unlock emote.
-//
-// The command is only effective for a Celestial — for anyone else it is a no-op
-// (there is no gate to unlock on the Mortal/Arch curve), matching the design in
-// celestial-system-plan.md. Re-running after the flag is already set is idempotent.
-func (d *Dispatcher) destravarCelestial(w *world.World, s *world.Session, ninety bool) {
-	e := w.Entity(s.Conn)
-	if e == nil {
-		return
-	}
-	d.destravarCelestialFor(w, s, e, ninety)
-}
-
 // destravarCelestialFor is destravarCelestial's body with the entity passed
 // explicitly, so other callers that already have one (e.g. combineOdin's
 // Destrave Lv40 recipe) don't need it registered in the world's connection
@@ -704,27 +666,6 @@ func (d *Dispatcher) destravarCelestialFor(w *world.World, s *world.Session, e *
 	}
 	w.SaveCharacterThen(s, func(*world.World, *world.Session) {})
 	d.log.Info("celestial unlock", "conn", s.Conn, "name", e.Name, "ninety", ninety)
-}
-
-// arcana handles /arcana: the Cythera Arcana quest turn-in (_MSG_MessageWhisper.cpp:676).
-// It sets QuestInfo.Circle, places the reward (item 3507) in Equip[1], signals the
-// client, plays the unlock emote, and persists. Only effective for a Celestial.
-func (d *Dispatcher) arcana(w *world.World, s *world.Session) {
-	e := w.Entity(s.Conn)
-	if e == nil || e.ClassMaster != classMasterCelestial {
-		d.log.Debug("arcana: not a celestial", "conn", s.Conn)
-		return
-	}
-	if e.CelCircle != 0 {
-		return
-	}
-	e.CelCircle = 1
-	e.Equip[arcanaEquipSlot] = world.Item{Index: arcanaItemIndex}
-	w.Send(s, protocol.MsgSendItem, protocol.EncodeSendItemBody(protocol.ItemPlaceEquip, arcanaEquipSlot, itemToSel(e.Equip[arcanaEquipSlot])))
-	sendCombineComplete(w, s, celestialUnlockParm)
-	d.playUnlockEmote(w, s)
-	w.SaveCharacterThen(s, func(*world.World, *world.Session) {})
-	d.log.Info("arcana quest", "conn", s.Conn, "name", e.Name)
 }
 
 // grantCarry places an item into the player's first free carry slot and pushes the

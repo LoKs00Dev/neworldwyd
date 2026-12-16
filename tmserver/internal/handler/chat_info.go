@@ -20,17 +20,6 @@ const (
 // 1..4) of /qst (:165-183).
 var qstContracts = [...]string{1: "Contrato de Elime", 2: "Contrato de Sylphed", 3: "Contrato de Thelion", 4: "Contrato de Noas"}
 
-// getout is /getout (:57-65): drop the city citizenship.
-func (d *Dispatcher) getout(w *world.World, s *world.Session) {
-	e := w.Entity(s.Conn)
-	if e == nil {
-		return
-	}
-	e.Citizen = 0
-	d.sendClientMessage(w, s, dnNoTownspeople)
-	d.log.Info("getout", "conn", s.Conn, "name", e.Name)
-}
-
 // questInfo is /qst: the Arch crystal-quest stage. A stage past 4 sends the
 // previous text buffer in the legacy (stale temp); here it sends nothing.
 func (d *Dispatcher) questInfo(w *world.World, s *world.Session) {

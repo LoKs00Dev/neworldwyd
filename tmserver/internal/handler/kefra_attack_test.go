@@ -37,6 +37,7 @@ func TestKefraBossTakesDamage(t *testing.T) {
 		t.Fatalf("generated %d", len(ids))
 	}
 	e := w.Entity(ids[0])
+	startHP := e.HP
 	t.Logf("kefra: id=%d hp=%d/%d clan=%d noncombat=%v ac=%d", ids[0], e.HP, e.MaxHP, e.Clan, e.NonCombatNPC, e.AC)
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan struct{})
@@ -59,8 +60,8 @@ func TestKefraBossTakesDamage(t *testing.T) {
 			t.Fatal(err)
 		}
 		t.Logf("attack echo: %+v hp=%d", got.Dam, w.Entity(ids[0]).HP)
-		if hp := w.Entity(ids[0]).HP; hp != 840 {
-			t.Fatalf("hp=%d, want 840: fairy 1937 must divide hit by 2000", hp)
+		if hp := w.Entity(ids[0]).HP; hp != startHP {
+			t.Fatalf("hp=%d, want %d: fairy 1937 must divide hit by 2000", hp, startHP)
 		}
 		if len(got.Dam) == 0 || got.Dam[0].Damage <= 0 {
 			t.Fatalf("no damage on Kefra: %+v", got.Dam)

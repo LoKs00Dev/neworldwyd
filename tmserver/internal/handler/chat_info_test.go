@@ -21,7 +21,6 @@ func TestInfoCommands(t *testing.T) {
 	}{
 		{name: "qst none", cmd: "qst", wantText: nnNoHaveQuest},
 		{name: "qst stage 3", cmd: "qst", stage: 3, wantText: fmt.Sprintf(dnPlayQuestFmt, "Contrato de Thelion")},
-		{name: "getout", cmd: "getout", citizen: 2, wantText: dnNoTownspeople},
 		{name: "time", cmd: "time", wantRe: `^\d{2}-\d{2}-\d{4} \d{2}:\d{2}:\d{2}`},
 	}
 	for _, tt := range tests {
@@ -40,14 +39,6 @@ func TestInfoCommands(t *testing.T) {
 			panel := expect(t, a, protocol.MsgMessagePanel)
 			if tt.wantRe != "" && !regexp.MustCompile(tt.wantRe).Match(panel) || !bytes.Contains(panel, []byte(tt.wantText)) {
 				t.Errorf("/%s panel = %q, want %q", tt.cmd, panel, tt.wantText)
-			}
-			if tt.cmd != "getout" {
-				return
-			}
-			send(t, a, protocol.MsgCharacterLogout, nil)
-			expect(t, a, protocol.MsgCNFCharacterLogout)
-			if save, n := db.lastSavedChar(); n == 0 || save.Citizen != 0 {
-				t.Errorf("logout save citizen = %d (saves %d), want 0", save.Citizen, n)
 			}
 		})
 	}
