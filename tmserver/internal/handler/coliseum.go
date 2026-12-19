@@ -104,7 +104,7 @@ const orcWarriorGen = 3
 func (d *Dispatcher) generatorKill(w *world.World, ks *world.Session, reward, mob *world.Entity) {
 	var item int16
 	if isKefraGuard(mob) {
-		d.kefraGuardDust(w, reward, mob)
+		d.kefraGuardDust(w, reward)
 		return
 	}
 	switch mob.GenIndex {

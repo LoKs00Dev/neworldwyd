@@ -222,7 +222,7 @@ func (d *Dispatcher) kefraRally(w *world.World, attacker, struck *world.Entity) 
 // separately) from a Guarda_Kefra. Local addition, not in the legacy.
 const kefraGuardDustPct = 30
 
-func (d *Dispatcher) kefraGuardDust(w *world.World, reward, mob *world.Entity) {
+func (d *Dispatcher) kefraGuardDust(w *world.World, reward *world.Entity) {
 	for _, item := range []int16{itemOriDust, itemLacDust} {
 		if w.Rand().Intn(100) >= kefraGuardDustPct {
 			continue
