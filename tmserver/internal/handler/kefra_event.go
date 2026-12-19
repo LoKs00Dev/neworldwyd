@@ -207,7 +207,7 @@ func isKefraGuard(e *world.Entity) bool {
 
 // kefraRally sends every living guard after a player who struck the boss or a guard.
 func (d *Dispatcher) kefraRally(w *world.World, attacker, struck *world.Entity) {
-	if !world.IsPlayer(attacker.ID) || !(isKefraBoss(struck) || isKefraGuard(struck)) {
+	if !world.IsPlayer(attacker.ID) || !isKefraBoss(struck) && !isKefraGuard(struck) {
 		return
 	}
 	w.ForEachMob(func(id int, m *world.Entity) {
