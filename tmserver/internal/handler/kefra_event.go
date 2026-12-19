@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/refine"
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/world"
 )
 
@@ -215,4 +216,19 @@ func (d *Dispatcher) kefraRally(w *world.World, attacker, struck *world.Entity) 
 			setBattle(w, id, m, attacker)
 		}
 	})
+}
+
+// kefraGuardDustPct is the chance, per kill, of each dust (Ori and Lac rolled
+// separately) from a Guarda_Kefra. Local addition, not in the legacy.
+const kefraGuardDustPct = 30
+
+func (d *Dispatcher) kefraGuardDust(w *world.World, reward, mob *world.Entity) {
+	for _, item := range []int16{itemOriDust, itemLacDust} {
+		if w.Rand().Intn(100) >= kefraGuardDustPct {
+			continue
+		}
+		it := world.Item{Index: item}
+		refine.ItemBonus(&it, 0, false, 0, d.bonusItem(item), w.Rand().Rand)
+		d.putMobDrop(w, reward, it)
+	}
 }

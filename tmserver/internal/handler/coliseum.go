@@ -103,6 +103,10 @@ const orcWarriorGen = 3
 // The legacy also has a generator-3 drop branch, dead behind the recall one.
 func (d *Dispatcher) generatorKill(w *world.World, ks *world.Session, reward, mob *world.Entity) {
 	var item int16
+	if isKefraGuard(mob) {
+		d.kefraGuardDust(w, reward, mob)
+		return
+	}
 	switch mob.GenIndex {
 	case orcWarriorGen:
 		if ks != nil {

@@ -181,3 +181,24 @@ func TestKefraGuardHallAndLeash(t *testing.T) {
 		t.Fatal("hall box or leash margin wrong")
 	}
 }
+
+func TestKefraGuardDustDrop(t *testing.T) {
+	const kills = 600
+	d, w, killer := mobKilledWorld(t)
+	got := map[int16]int{}
+	for range kills {
+		id := w.SpawnMobAt(world.MobSpawn{Template: expMobTemplate(1, 0, 0), X: 6, Y: 5, GenIndex: int16(world.KefraGuardFirst)})
+		d.mobKilled(w, killer, w.Entity(id))
+		for i := range killer.Carry {
+			if it := killer.Carry[i]; !it.Empty() {
+				got[it.Index]++
+				killer.Carry[i] = world.Item{}
+			}
+		}
+	}
+	for _, index := range []int16{itemOriDust, itemLacDust} {
+		if n := got[index]; n < kills*20/100 || n > kills*40/100 {
+			t.Errorf("item %d dropped %d/%d times, want about 30%%", index, n, kills)
+		}
+	}
+}

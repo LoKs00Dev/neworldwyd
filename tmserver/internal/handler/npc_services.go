@@ -167,5 +167,13 @@ func (d *Dispatcher) mountMaster(w *world.World, s *world.Session, e, npc *world
 	d.sendScore(w, s, e)
 	d.sendSlot(w, s, world.ItemPlaceEquip, mountEquipSlot, *mount)
 	d.refreshBabyMountSummon(w, s, e) // MountProcess(conn, 0)
+	d.sendEtcAndScore(w, s, e)
+}
+
+// sendEtcAndScore is sendEtc plus a full score push right behind it. Workaround, cause
+// not found: after a mount revive the client's own max HP shows (X<<16 | current HP),
+// e.g. "16946 / 84689458"; a fresh UpdateScore rewrites the client's CurrentScore.
+func (d *Dispatcher) sendEtcAndScore(w *world.World, s *world.Session, e *world.Entity) {
 	d.sendEtc(w, s, e)
+	d.sendScoreSelf(w, s, e)
 }
