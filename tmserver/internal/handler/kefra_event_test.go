@@ -197,8 +197,8 @@ func TestKefraGuardDustDrop(t *testing.T) {
 		}
 	}
 	for _, index := range []int16{itemOriDust, itemLacDust} {
-		if n := got[index]; n < kills*20/100 || n > kills*40/100 {
-			t.Errorf("item %d dropped %d/%d times, want about 30%%", index, n, kills)
+		if n := got[index]; n < kills*kefraGuardDustPct/200 || n > kills*kefraGuardDustPct*3/200 {
+			t.Errorf("item %d dropped %d/%d times, want about %d%%", index, n, kills, kefraGuardDustPct)
 		}
 	}
 }

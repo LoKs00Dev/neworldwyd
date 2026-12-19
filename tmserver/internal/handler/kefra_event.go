@@ -220,7 +220,7 @@ func (d *Dispatcher) kefraRally(w *world.World, attacker, struck *world.Entity) 
 
 // kefraGuardDustPct is the chance, per kill, of each dust (Ori and Lac rolled
 // separately) from a Guarda_Kefra. Local addition, not in the legacy.
-const kefraGuardDustPct = 30
+const kefraGuardDustPct = 10
 
 func (d *Dispatcher) kefraGuardDust(w *world.World, reward *world.Entity) {
 	for _, item := range []int16{itemOriDust, itemLacDust} {
