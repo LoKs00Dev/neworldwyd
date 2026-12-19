@@ -171,3 +171,13 @@ func TestKefraInitialFlag(t *testing.T) {
 		}
 	}
 }
+
+func TestKefraGuardHallAndLeash(t *testing.T) {
+	g := &world.Entity{GenIndex: int16(world.KefraGuardFirst)}
+	if !isKefraGuard(g) || isKefraGuard(&world.Entity{GenIndex: int16(world.KefraBossGenIndex)}) {
+		t.Fatal("isKefraGuard must match only blocks 3517-3530")
+	}
+	if !inKefraHall(2367, 3931, 0) || inKefraHall(2300, 3931, kefraGuardLeash) || !inKefraHall(2330, 3931, kefraGuardLeash) {
+		t.Fatal("hall box or leash margin wrong")
+	}
+}

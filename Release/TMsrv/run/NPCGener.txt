@@ -100177,406 +100177,462 @@
 // ********************************************
 #	[3517]
 	MinuteGenerate:	2
-	MaxNumMob:	1
-	MinGroup:	0
-	MaxGroup:	0
-	Leader:		Aranha_Dourada
-	Follower:	Aranha_Dourada
+	MaxNumMob:	3
+	MinGroup:	2
+	MaxGroup:	2
+	Leader:		Guarda_Kefra
+	Follower:	Guarda_Kefra
 	RouteType:	2
 	Formation:	0
-	StartX:		2358
-	StartY:		4020
-	StartRange:	3
-	StartWait:	9
-	Segment1X:	2358
-	Segment1Y:	4020
-	Segment1Range:	3
+	StartX:		2355
+	StartY:		3922
+	StartRange:	4
+	StartWait:	8
+	Segment1X:		2367
+	Segment1Y:		3903
+	Segment1Range:	4
 	Segment1Wait:	8
-	Segment2X:	2358
-	Segment2Y:	4020
-	Segment2Range:	3
+	Segment2X:		2367
+	Segment2Y:		3950
+	Segment2Range:	4
 	Segment2Wait:	8
-	DestX:		2358
-	DestY:		4020
-	DestRange:	3
-	DestWait:	10
+	Segment3X:		2352
+	Segment3Y:		3919
+	Segment3Range:	4
+	Segment3Wait:	8
+	DestX:		2345
+	DestY:		3909
+	DestRange:	4
+	DestWait:	8
 
 
 // Kefra
 // ********************************************
 #	[3518]
 	MinuteGenerate:	2
-	MaxNumMob:	1
-	MinGroup:	0
-	MaxGroup:	0
-	Leader:		Aranha_Dourada
-	Follower:	Aranha_Dourada
+	MaxNumMob:	3
+	MinGroup:	2
+	MaxGroup:	2
+	Leader:		Guarda_Kefra
+	Follower:	Guarda_Kefra
 	RouteType:	2
 	Formation:	0
-	StartX:		2374
-	StartY:		4018
-	StartRange:	3
-	StartWait:	9
-	Segment1X:	2374
-	Segment1Y:	4018
-	Segment1Range:	3
+	StartX:		2349
+	StartY:		3922
+	StartRange:	4
+	StartWait:	8
+	Segment1X:		2390
+	Segment1Y:		3950
+	Segment1Range:	4
 	Segment1Wait:	8
-	Segment2X:	2374
-	Segment2Y:	4018
-	Segment2Range:	3
+	Segment2X:		2367
+	Segment2Y:		3931
+	Segment2Range:	4
 	Segment2Wait:	8
-	DestX:		2374
-	DestY:		4018
-	DestRange:	3
-	DestWait:	10
+	Segment3X:		2350
+	Segment3Y:		3945
+	Segment3Range:	4
+	Segment3Wait:	8
+	DestX:		2390
+	DestY:		3931
+	DestRange:	4
+	DestWait:	8
 
 
 // Kefra
 // ********************************************
 #	[3519]
 	MinuteGenerate:	2
-	MaxNumMob:	1
-	MinGroup:	0
-	MaxGroup:	0
-	Leader:		Aranha_Dourada
-	Follower:	Aranha_Dourada
+	MaxNumMob:	3
+	MinGroup:	2
+	MaxGroup:	2
+	Leader:		Guarda_Kefra
+	Follower:	Guarda_Kefra
 	RouteType:	2
 	Formation:	0
-	StartX:		2385
-	StartY:		4039
-	StartRange:	3
-	StartWait:	9
-	Segment1X:	2385
-	Segment1Y:	4039
-	Segment1Range:	3
+	StartX:		2349
+	StartY:		3916
+	StartRange:	4
+	StartWait:	8
+	Segment1X:		2341
+	Segment1Y:		3931
+	Segment1Range:	4
 	Segment1Wait:	8
-	Segment2X:	2385
-	Segment2Y:	4039
-	Segment2Range:	3
+	Segment2X:		2380
+	Segment2Y:		3945
+	Segment2Range:	4
 	Segment2Wait:	8
-	DestX:		2385
-	DestY:		4039
-	DestRange:	3
-	DestWait:	10
+	Segment3X:		2386
+	Segment3Y:		3909
+	Segment3Range:	4
+	Segment3Wait:	8
+	DestX:		2341
+	DestY:		3950
+	DestRange:	4
+	DestWait:	8
 
 
 // Kefra
 // ********************************************
 #	[3520]
 	MinuteGenerate:	2
-	MaxNumMob:	1
-	MinGroup:	0
-	MaxGroup:	0
-	Leader:		Aranha_Dourada
-	Follower:	Aranha_Dourada
+	MaxNumMob:	3
+	MinGroup:	2
+	MaxGroup:	2
+	Leader:		Guarda_Kefra
+	Follower:	Guarda_Kefra
 	RouteType:	2
 	Formation:	0
-	StartX:		2389
-	StartY:		4054
-	StartRange:	3
-	StartWait:	9
-	Segment1X:	2389
-	Segment1Y:	4054
-	Segment1Range:	3
+	StartX:		2355
+	StartY:		3916
+	StartRange:	4
+	StartWait:	8
+	Segment1X:		2380
+	Segment1Y:		3919
+	Segment1Range:	4
 	Segment1Wait:	8
-	Segment2X:	2389
-	Segment2Y:	4054
-	Segment2Range:	3
+	Segment2X:		2367
+	Segment2Y:		3903
+	Segment2Range:	4
 	Segment2Wait:	8
-	DestX:		2389
-	DestY:		4054
-	DestRange:	3
-	DestWait:	10
+	Segment3X:		2367
+	Segment3Y:		3950
+	Segment3Range:	4
+	Segment3Wait:	8
+	DestX:		2352
+	DestY:		3919
+	DestRange:	4
+	DestWait:	8
 
 
 // Kefra
 // ********************************************
 #	[3521]
 	MinuteGenerate:	2
-	MaxNumMob:	1
-	MinGroup:	0
-	MaxGroup:	0
-	Leader:		Aranha_Dourada
-	Follower:	Aranha_Dourada
+	MaxNumMob:	3
+	MinGroup:	2
+	MaxGroup:	2
+	Leader:		Guarda_Kefra
+	Follower:	Guarda_Kefra
 	RouteType:	2
 	Formation:	0
-	StartX:		2384
-	StartY:		4066
-	StartRange:	3
-	StartWait:	9
-	Segment1X:	2384
-	Segment1Y:	4066
-	Segment1Range:	3
+	StartX:		2383
+	StartY:		3922
+	StartRange:	4
+	StartWait:	8
+	Segment1X:		2345
+	Segment1Y:		3909
+	Segment1Range:	4
 	Segment1Wait:	8
-	Segment2X:	2384
-	Segment2Y:	4066
-	Segment2Range:	3
+	Segment2X:		2390
+	Segment2Y:		3950
+	Segment2Range:	4
 	Segment2Wait:	8
-	DestX:		2384
-	DestY:		4066
-	DestRange:	3
-	DestWait:	10
+	Segment3X:		2367
+	Segment3Y:		3931
+	Segment3Range:	4
+	Segment3Wait:	8
+	DestX:		2350
+	DestY:		3945
+	DestRange:	4
+	DestWait:	8
 
 
 // Kefra
 // ********************************************
 #	[3522]
 	MinuteGenerate:	2
-	MaxNumMob:	1
-	MinGroup:	0
-	MaxGroup:	0
-	Leader:		Aranha_Dourada
-	Follower:	Aranha_Dourada
+	MaxNumMob:	3
+	MinGroup:	2
+	MaxGroup:	2
+	Leader:		Guarda_Kefra
+	Follower:	Guarda_Kefra
 	RouteType:	2
 	Formation:	0
-	StartX:		2404
-	StartY:		4040
-	StartRange:	3
-	StartWait:	9
-	Segment1X:	2404
-	Segment1Y:	4040
-	Segment1Range:	3
+	StartX:		2377
+	StartY:		3922
+	StartRange:	4
+	StartWait:	8
+	Segment1X:		2390
+	Segment1Y:		3931
+	Segment1Range:	4
 	Segment1Wait:	8
-	Segment2X:	2404
-	Segment2Y:	4040
-	Segment2Range:	3
+	Segment2X:		2341
+	Segment2Y:		3931
+	Segment2Range:	4
 	Segment2Wait:	8
-	DestX:		2404
-	DestY:		4040
-	DestRange:	3
-	DestWait:	10
+	Segment3X:		2380
+	Segment3Y:		3945
+	Segment3Range:	4
+	Segment3Wait:	8
+	DestX:		2386
+	DestY:		3909
+	DestRange:	4
+	DestWait:	8
 
 
 // Kefra
 // ********************************************
 #	[3523]
 	MinuteGenerate:	2
-	MaxNumMob:	1
-	MinGroup:	0
-	MaxGroup:	0
-	Leader:		Aranha_Dourada
-	Follower:	Aranha_Dourada
+	MaxNumMob:	3
+	MinGroup:	2
+	MaxGroup:	2
+	Leader:		Guarda_Kefra
+	Follower:	Guarda_Kefra
 	RouteType:	2
 	Formation:	0
-	StartX:		2394
-	StartY:		4025
-	StartRange:	3
-	StartWait:	9
-	Segment1X:	2394
-	Segment1Y:	4025
-	Segment1Range:	3
+	StartX:		2377
+	StartY:		3916
+	StartRange:	4
+	StartWait:	8
+	Segment1X:		2341
+	Segment1Y:		3950
+	Segment1Range:	4
 	Segment1Wait:	8
-	Segment2X:	2394
-	Segment2Y:	4025
-	Segment2Range:	3
+	Segment2X:		2380
+	Segment2Y:		3919
+	Segment2Range:	4
 	Segment2Wait:	8
-	DestX:		2394
-	DestY:		4025
-	DestRange:	3
-	DestWait:	10
+	Segment3X:		2367
+	Segment3Y:		3903
+	Segment3Range:	4
+	Segment3Wait:	8
+	DestX:		2367
+	DestY:		3950
+	DestRange:	4
+	DestWait:	8
 
 
 // Kefra
 // ********************************************
 #	[3524]
 	MinuteGenerate:	2
-	MaxNumMob:	1
-	MinGroup:	0
-	MaxGroup:	0
-	Leader:		Aranha_Dourada
-	Follower:	Aranha_Dourada
+	MaxNumMob:	3
+	MinGroup:	2
+	MaxGroup:	2
+	Leader:		Guarda_Kefra
+	Follower:	Guarda_Kefra
 	RouteType:	2
 	Formation:	0
-	StartX:		2377
-	StartY:		4012
-	StartRange:	3
-	StartWait:	9
-	Segment1X:	2377
-	Segment1Y:	4012
-	Segment1Range:	3
+	StartX:		2383
+	StartY:		3916
+	StartRange:	4
+	StartWait:	8
+	Segment1X:		2352
+	Segment1Y:		3919
+	Segment1Range:	4
 	Segment1Wait:	8
-	Segment2X:	2377
-	Segment2Y:	4012
-	Segment2Range:	3
+	Segment2X:		2345
+	Segment2Y:		3909
+	Segment2Range:	4
 	Segment2Wait:	8
-	DestX:		2377
-	DestY:		4012
-	DestRange:	3
-	DestWait:	10
+	Segment3X:		2390
+	Segment3Y:		3950
+	Segment3Range:	4
+	Segment3Wait:	8
+	DestX:		2367
+	DestY:		3931
+	DestRange:	4
+	DestWait:	8
 
 
 // Kefra
 // ********************************************
 #	[3525]
 	MinuteGenerate:	2
-	MaxNumMob:	1
-	MinGroup:	0
-	MaxGroup:	0
-	Leader:		Aranha_Dourada
-	Follower:	Aranha_Dourada
+	MaxNumMob:	3
+	MinGroup:	2
+	MaxGroup:	2
+	Leader:		Guarda_Kefra
+	Follower:	Guarda_Kefra
 	RouteType:	2
 	Formation:	0
-	StartX:		2348
-	StartY:		4035
-	StartRange:	3
-	StartWait:	9
-	Segment1X:	2348
-	Segment1Y:	4035
-	Segment1Range:	3
+	StartX:		2383
+	StartY:		3948
+	StartRange:	4
+	StartWait:	8
+	Segment1X:		2350
+	Segment1Y:		3945
+	Segment1Range:	4
 	Segment1Wait:	8
-	Segment2X:	2348
-	Segment2Y:	4035
-	Segment2Range:	3
+	Segment2X:		2390
+	Segment2Y:		3931
+	Segment2Range:	4
 	Segment2Wait:	8
-	DestX:		2348
-	DestY:		4035
-	DestRange:	3
-	DestWait:	10
+	Segment3X:		2341
+	Segment3Y:		3931
+	Segment3Range:	4
+	Segment3Wait:	8
+	DestX:		2380
+	DestY:		3945
+	DestRange:	4
+	DestWait:	8
 
 
 // Kefra
 // ********************************************
 #	[3526]
 	MinuteGenerate:	2
-	MaxNumMob:	1
-	MinGroup:	0
-	MaxGroup:	0
-	Leader:		Aranha_Dourada
-	Follower:	Aranha_Dourada
+	MaxNumMob:	3
+	MinGroup:	2
+	MaxGroup:	2
+	Leader:		Guarda_Kefra
+	Follower:	Guarda_Kefra
 	RouteType:	2
 	Formation:	0
-	StartX:		2331
-	StartY:		4042
-	StartRange:	3
-	StartWait:	9
-	Segment1X:	2331
-	Segment1Y:	4042
-	Segment1Range:	3
+	StartX:		2376
+	StartY:		3946
+	StartRange:	4
+	StartWait:	8
+	Segment1X:		2386
+	Segment1Y:		3909
+	Segment1Range:	4
 	Segment1Wait:	8
-	Segment2X:	2331
-	Segment2Y:	4042
-	Segment2Range:	3
+	Segment2X:		2341
+	Segment2Y:		3950
+	Segment2Range:	4
 	Segment2Wait:	8
-	DestX:		2331
-	DestY:		4042
-	DestRange:	3
-	DestWait:	10
+	Segment3X:		2380
+	Segment3Y:		3919
+	Segment3Range:	4
+	Segment3Wait:	8
+	DestX:		2367
+	DestY:		3903
+	DestRange:	4
+	DestWait:	8
 
 
 // Kefra
 // ********************************************
 #	[3527]
 	MinuteGenerate:	2
-	MaxNumMob:	1
-	MinGroup:	0
-	MaxGroup:	0
-	Leader:		Aranha_Dourada
-	Follower:	Aranha_Dourada
+	MaxNumMob:	3
+	MinGroup:	2
+	MaxGroup:	2
+	Leader:		Guarda_Kefra
+	Follower:	Guarda_Kefra
 	RouteType:	2
 	Formation:	0
-	StartX:		2337
-	StartY:		4023
-	StartRange:	3
-	StartWait:	9
-	Segment1X:	2337
-	Segment1Y:	4023
-	Segment1Range:	3
+	StartX:		2381
+	StartY:		3941
+	StartRange:	4
+	StartWait:	8
+	Segment1X:		2367
+	Segment1Y:		3950
+	Segment1Range:	4
 	Segment1Wait:	8
-	Segment2X:	2337
-	Segment2Y:	4023
-	Segment2Range:	3
+	Segment2X:		2352
+	Segment2Y:		3919
+	Segment2Range:	4
 	Segment2Wait:	8
-	DestX:		2337
-	DestY:		4023
-	DestRange:	3
-	DestWait:	10
+	Segment3X:		2345
+	Segment3Y:		3909
+	Segment3Range:	4
+	Segment3Wait:	8
+	DestX:		2390
+	DestY:		3950
+	DestRange:	4
+	DestWait:	8
 
 
 // Kefra
 // ********************************************
 #	[3528]
 	MinuteGenerate:	2
-	MaxNumMob:	1
-	MinGroup:	0
-	MaxGroup:	0
-	Leader:		Aranha_Dourada
-	Follower:	Aranha_Dourada
+	MaxNumMob:	3
+	MinGroup:	2
+	MaxGroup:	2
+	Leader:		Guarda_Kefra
+	Follower:	Guarda_Kefra
 	RouteType:	2
 	Formation:	0
-	StartX:		2347
-	StartY:		4065
-	StartRange:	3
-	StartWait:	9
-	Segment1X:	2347
-	Segment1Y:	4065
-	Segment1Range:	3
+	StartX:		2353
+	StartY:		3948
+	StartRange:	4
+	StartWait:	8
+	Segment1X:		2367
+	Segment1Y:		3931
+	Segment1Range:	4
 	Segment1Wait:	8
-	Segment2X:	2347
-	Segment2Y:	4065
-	Segment2Range:	3
+	Segment2X:		2350
+	Segment2Y:		3945
+	Segment2Range:	4
 	Segment2Wait:	8
-	DestX:		2347
-	DestY:		4065
-	DestRange:	3
-	DestWait:	10
+	Segment3X:		2390
+	Segment3Y:		3931
+	Segment3Range:	4
+	Segment3Wait:	8
+	DestX:		2341
+	DestY:		3931
+	DestRange:	4
+	DestWait:	8
 
 
 // Kefra
 // ********************************************
 #	[3529]
 	MinuteGenerate:	2
-	MaxNumMob:	1
-	MinGroup:	0
-	MaxGroup:	0
-	Leader:		Aranha_Dourada
-	Follower:	Aranha_Dourada
+	MaxNumMob:	2
+	MinGroup:	1
+	MaxGroup:	1
+	Leader:		Guarda_Kefra
+	Follower:	Guarda_Kefra
 	RouteType:	2
 	Formation:	0
-	StartX:		2337
-	StartY:		3994
-	StartRange:	3
-	StartWait:	9
-	Segment1X:	2337
-	Segment1Y:	3994
-	Segment1Range:	3
+	StartX:		2346
+	StartY:		3946
+	StartRange:	4
+	StartWait:	8
+	Segment1X:		2380
+	Segment1Y:		3945
+	Segment1Range:	4
 	Segment1Wait:	8
-	Segment2X:	2337
-	Segment2Y:	3994
-	Segment2Range:	3
+	Segment2X:		2386
+	Segment2Y:		3909
+	Segment2Range:	4
 	Segment2Wait:	8
-	DestX:		2337
-	DestY:		3994
-	DestRange:	3
-	DestWait:	10
+	Segment3X:		2341
+	Segment3Y:		3950
+	Segment3Range:	4
+	Segment3Wait:	8
+	DestX:		2380
+	DestY:		3919
+	DestRange:	4
+	DestWait:	8
 
 
 // Kefra
 // ********************************************
 #	[3530]
 	MinuteGenerate:	2
-	MaxNumMob:	1
-	MinGroup:	0
-	MaxGroup:	0
-	Leader:		Aranha_Dourada
-	Follower:	Aranha_Dourada
+	MaxNumMob:	2
+	MinGroup:	1
+	MaxGroup:	1
+	Leader:		Guarda_Kefra
+	Follower:	Guarda_Kefra
 	RouteType:	2
 	Formation:	0
-	StartX:		2405
-	StartY:		4009
-	StartRange:	3
-	StartWait:	9
-	Segment1X:	2405
-	Segment1Y:	4009
-	Segment1Range:	3
+	StartX:		2351
+	StartY:		3941
+	StartRange:	4
+	StartWait:	8
+	Segment1X:		2367
+	Segment1Y:		3903
+	Segment1Range:	4
 	Segment1Wait:	8
-	Segment2X:	2405
-	Segment2Y:	4009
-	Segment2Range:	3
+	Segment2X:		2367
+	Segment2Y:		3950
+	Segment2Range:	4
 	Segment2Wait:	8
-	DestX:		2405
-	DestY:		4009
-	DestRange:	3
-	DestWait:	10
+	Segment3X:		2352
+	Segment3Y:		3919
+	Segment3Range:	4
+	Segment3Wait:	8
+	DestX:		2345
+	DestY:		3909
+	DestRange:	4
+	DestWait:	8
 
 
 // Kefra
@@ -155954,7 +156010,7 @@
 // ********************************************
 #	[5992]
 	MinuteGenerate:	-1
-	MaxNumMob:	0
+	MaxNumMob:	1
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		ForeLearner
@@ -156017,7 +156073,7 @@
 // ********************************************
 #	[5995]
 	MinuteGenerate:	-1
-	MaxNumMob:	0
+	MaxNumMob:	1
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Torcedor
@@ -156038,7 +156094,7 @@
 // ********************************************
 #	[5996]
 	MinuteGenerate:	-1
-	MaxNumMob:	0
+	MaxNumMob:	1
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Torcedor_
@@ -156059,7 +156115,7 @@
 // ********************************************
 #	[5997]
 	MinuteGenerate:	-1
-	MaxNumMob:	0
+	MaxNumMob:	1
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Torcedor__
@@ -156080,7 +156136,7 @@
 // ********************************************
 #	[5998]
 	MinuteGenerate:	-1
-	MaxNumMob:	0
+	MaxNumMob:	1
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Torcedor___
@@ -156101,7 +156157,7 @@
 // ********************************************
 #	[5999]
 	MinuteGenerate:	-1
-	MaxNumMob:	0
+	MaxNumMob:	1
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Pescador
@@ -157379,7 +157435,7 @@
 // ********************************************
 #	[6062]
 	MinuteGenerate:	-1
-	MaxNumMob:	0
+	MaxNumMob:	1
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Cap_Rowena
@@ -157397,7 +157453,7 @@
 // ********************************************
 #	[6063]
 	MinuteGenerate:	-1
-	MaxNumMob:	0
+	MaxNumMob:	1
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		God_of_War
@@ -157756,7 +157812,7 @@
 // ********************************************
 #	[6081]
 	MinuteGenerate:	1
-	MaxNumMob:	0
+	MaxNumMob:	1
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Curandeiro
@@ -157818,7 +157874,7 @@
 // ********************************************
 #	[6084]
 	MinuteGenerate:	1
-	MaxNumMob:	0
+	MaxNumMob:	1
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Guarda_da_Sorte
@@ -158144,7 +158200,7 @@
 // ********************************************
 #	[6098]
 	MinuteGenerate:	1
-	MaxNumMob:	0
+	MaxNumMob:	1
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		AcessoriosErion
@@ -158164,7 +158220,7 @@
 // ********************************************
 #	[6099]
 	MinuteGenerate:	1
-	MaxNumMob:	0
+	MaxNumMob:	1
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Set_TK_Erion
@@ -158184,7 +158240,7 @@
 // ********************************************
 #	[6100]
 	MinuteGenerate:	1
-	MaxNumMob:	0
+	MaxNumMob:	1
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Set_BM_Erion
@@ -158204,7 +158260,7 @@
 // ********************************************
 #	[6101]
 	MinuteGenerate:	1
-	MaxNumMob:	0
+	MaxNumMob:	1
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Set_HT_Erion
@@ -158224,7 +158280,7 @@
 // ********************************************
 #	[6102]
 	MinuteGenerate:	1
-	MaxNumMob:	0
+	MaxNumMob:	1
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Set_FM_Erion
@@ -158244,7 +158300,7 @@
 // ********************************************
 #	[6103]
 	MinuteGenerate:	1
-	MaxNumMob:	0
+	MaxNumMob:	1
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Ferreiro_Azran
@@ -158264,7 +158320,7 @@
 // ********************************************
 #	[6104]
 	MinuteGenerate:	1
-	MaxNumMob:	0
+	MaxNumMob:	1
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Rainy_Azran
@@ -158284,7 +158340,7 @@
 // ********************************************
 #	[6105]
 	MinuteGenerate:	1
-	MaxNumMob:	0
+	MaxNumMob:	1
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Rapein_Azran
@@ -158304,7 +158360,7 @@
 // ********************************************
 #	[6106]
 	MinuteGenerate:	1
-	MaxNumMob:	0
+	MaxNumMob:	1
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Arnod_Azran
@@ -158324,7 +158380,7 @@
 // ********************************************
 #	[6107]
 	MinuteGenerate:	1
-	MaxNumMob:	0
+	MaxNumMob:	1
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		ArmaMortalAzran
@@ -158344,7 +158400,7 @@
 // ********************************************
 #	[6108]
 	MinuteGenerate:	1
-	MaxNumMob:	0
+	MaxNumMob:	1
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		ArmaArchAzran
@@ -158384,7 +158440,7 @@
 // ********************************************
 #	[6110]
 	MinuteGenerate:	1
-	MaxNumMob:	0
+	MaxNumMob:	1
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		DonatesBars

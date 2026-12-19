@@ -415,7 +415,7 @@ func (d *Dispatcher) completeCharacterLogin(w *world.World, s *world.Session, st
 		}
 		// Weather rides the login snapshot rather than a separate packet, exactly
 		// as the legacy does (sm.Weather = CurrentWeather, ProcessDBMessage.cpp:834).
-		body := protocol.EncodeCNFCharacterLoginRaw(tmpl, st.Name, st.Coin, st.Exp, equip, carry, loginX, loginY, saveX, saveY, s.Slot, s.Conn, uint16(d.currentWeather()), shortSkill, skill, loginPKPoint)
+		body := protocol.EncodeCNFCharacterLoginRaw(tmpl, d.loginDisplayName(w, s, st.Name), st.Coin, st.Exp, equip, carry, loginX, loginY, saveX, saveY, s.Slot, s.Conn, uint16(d.currentWeather()), shortSkill, skill, loginPKPoint)
 		// The template ships the class's starting score; overlay the character's
 		// own scores, as the legacy sends pMob[conn].MOB after GetCurrentScore.
 		if e := w.Entity(s.Conn); e != nil {
@@ -440,7 +440,7 @@ func (d *Dispatcher) completeCharacterLogin(w *world.World, s *world.Session, st
 		saveX, saveY = loginX, loginY
 	}
 	m := protocol.MobSnapshot{
-		Name:  st.Name,
+		Name:  d.loginDisplayName(w, s, st.Name),
 		Clan:  st.Clan,
 		Guild: st.GuildID,
 		Class: uint8(st.Class),
@@ -586,6 +586,15 @@ func (d *Dispatcher) revealMobsInView(w *world.World, s *world.Session) {
 				protocol.EncodeCreateMobBody(d.createMobFrom(me, 0)))
 		}
 	})
+}
+
+// loginDisplayName gives the own hero the same tagged name as the own CreateMob, so the HUD
+// name does not flip between "Name" and "[GM] Name".
+func (d *Dispatcher) loginDisplayName(w *world.World, s *world.Session, name string) string {
+	if e := w.Entity(s.Conn); e != nil && e.GMTag {
+		return gmNameTag + name
+	}
+	return name
 }
 
 // gmNameTag prefixes the field name of admin-account players.

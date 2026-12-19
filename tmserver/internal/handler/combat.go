@@ -411,6 +411,7 @@ func (d *Dispatcher) attack(w *world.World, s *world.Session, h protocol.Header,
 				killed = append(killed, target)
 			} else if !target.MobsOnly {
 				setGroupBattle(w, tid, target, e)
+				d.kefraRally(w, e, target)
 				s.CurrentTarget = tid
 				// The attacker's summons join their owner's fight (the legacy
 				// EnemyList propagation; summon.go).

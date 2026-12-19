@@ -778,6 +778,9 @@ func validTarget(w *world.World, e, target *world.Entity) bool {
 	if world.Village(target.X, target.Y) >= 0 {
 		return false // target stepped into a safe city — break off (no chasing into town)
 	}
+	if isKefraGuard(e) {
+		return inKefraHall(target.X, target.Y, kefraGuardLeash)
+	}
 	return chebyshev(e.SegmentX, e.SegmentY, target.X, target.Y) <= leashRadius
 }
 

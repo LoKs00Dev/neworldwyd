@@ -192,3 +192,27 @@ func (d *Dispatcher) kefraBossLoot(w *world.World, boss, killer *world.Entity) {
 		}
 	}
 }
+
+// Guarda_Kefra hall (the boss room box of kefraBossLoot). Local addition, not in
+// the legacy: guards chase anyone who hits the boss or a guard, anywhere in the hall.
+const kefraGuardLeash = 8 // tiles past the hall edge before a guard drops the chase
+
+func inKefraHall(x, y, margin int16) bool {
+	return x >= 2335-margin && x <= 2394+margin && y >= 3896-margin && y <= 3954+margin
+}
+
+func isKefraGuard(e *world.Entity) bool {
+	return e != nil && int(e.GenIndex) >= world.KefraGuardFirst && int(e.GenIndex) <= world.KefraGuardLast
+}
+
+// kefraRally sends every living guard after a player who struck the boss or a guard.
+func (d *Dispatcher) kefraRally(w *world.World, attacker, struck *world.Entity) {
+	if !world.IsPlayer(attacker.ID) || !(isKefraBoss(struck) || isKefraGuard(struck)) {
+		return
+	}
+	w.ForEachMob(func(id int, m *world.Entity) {
+		if isKefraGuard(m) && m.HP > 0 && m.Target == 0 {
+			setBattle(w, id, m, attacker)
+		}
+	})
+}
