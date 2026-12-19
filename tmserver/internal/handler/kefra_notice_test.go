@@ -23,6 +23,7 @@ func TestKefraDefeatNotice(t *testing.T) {
 		d.kefraMobKilled(w, &world.Entity{GenIndex: world.KefraBossGenIndex}, w.Entity(s.Conn))
 	})
 	expectText(t, c, "Hero derrotou Kefra!")
+	expectText(t, c, kefraDeadPanel) // the client forgets the boss, so the portal box opens
 	runInLoop(t, w, func() {
 		st, _ := w.KefraState()
 		if st.DefeatNotice != "Hero derrotou Kefra!." {

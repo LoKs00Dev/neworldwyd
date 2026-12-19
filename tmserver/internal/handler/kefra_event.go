@@ -165,6 +165,7 @@ func (d *Dispatcher) kefraMobKilled(w *world.World, mob, killer *world.Entity) {
 		w.SetKefraState(st)
 		d.expEvents.KefraLive = true
 		d.saveKefra(w, d.now())
+		d.clearKefraOnClients(w)
 		return
 	}
 	// MobKilled.cpp:2989 immediately replenishes these generators while alive.
@@ -231,4 +232,16 @@ func (d *Dispatcher) kefraGuardDust(w *world.World, reward *world.Entity) {
 		refine.ItemBonus(&it, 0, false, 0, d.bonusItem(item), w.Rand().Rand)
 		d.putMobDrop(w, reward, it)
 	}
+}
+
+// kefraDeadPanel makes every client forget the boss: TMScene.cpp:1510-1518 kills the
+// remembered Kefra model and zeroes m_dwKhepraID, without which the client shows no
+// confirmation box at the Deserto -> Kefra portal (TMFieldScene.cpp:8013) and keeps its
+// portal effect hidden until the player relogs. Local addition, not in the legacy server.
+const kefraDeadPanel = " !!#E"
+
+func (d *Dispatcher) clearKefraOnClients(w *world.World) {
+	w.ForEachPlaying(-1, func(s *world.Session, _ *world.Entity) {
+		d.sendClientMessage(w, s, kefraDeadPanel)
+	})
 }
