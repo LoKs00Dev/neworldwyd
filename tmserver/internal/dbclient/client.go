@@ -378,10 +378,11 @@ func (c *Client) SaveCargoWithDeliveries(ctx context.Context, save world.CargoSa
 }
 
 // SetAccountBlocked flips account.is_blocked by name (GM ban/unban, issue #122).
-func (c *Client) SetAccountBlocked(ctx context.Context, name string, blocked bool) error {
+func (c *Client) SetAccountBlocked(ctx context.Context, name string, blocked bool, days int) error {
 	if _, err := c.api.SetAccountBlocked(ctx, &dbv1.SetAccountBlockedRequest{
 		AccountName: name,
 		Blocked:     blocked,
+		Days:        int32(days),
 	}); err != nil {
 		return fmt.Errorf("dbclient: set account blocked: %w", err)
 	}

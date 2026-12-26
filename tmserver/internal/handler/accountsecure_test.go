@@ -33,11 +33,11 @@ func TestAccountSecureVerifyOK(t *testing.T) {
 
 func TestAccountSecureVerifyBad(t *testing.T) {
 	db := newDB()
-	db.pinVerify = world.PinBadPin
 	addr, stop, _ := startServerClock(t, db)
 	defer stop()
 	c := enterWorld(t, addr)
 	defer c.Close()
+	db.pinVerify = world.PinBadPin
 
 	secureFrame(t, c, "0000", 0)
 	if ty, _, ok := readMaybe(t, c); !ok || ty != protocol.MsgAccountSecureFail {
@@ -48,12 +48,12 @@ func TestAccountSecureVerifyBad(t *testing.T) {
 // A verify against an account with no PIN yet sets it (first-time) and acks.
 func TestAccountSecureFirstTimeSet(t *testing.T) {
 	db := newDB()
-	db.pinVerify = world.PinNotSet
 	db.pinSetOK = true
 	addr, stop, _ := startServerClock(t, db)
 	defer stop()
 	c := enterWorld(t, addr)
 	defer c.Close()
+	db.pinVerify = world.PinNotSet
 
 	secureFrame(t, c, "4321", 0)
 	if ty, _, ok := readMaybe(t, c); !ok || ty != protocol.MsgAccountSecure {
@@ -81,19 +81,18 @@ func TestAccountSecureChange(t *testing.T) {
 	}
 }
 
-// A backend error (e.g. no dbServer) degrades to allow-all so bring-up isn't
-// blocked on the secure-password screen — and never leaks the PIN.
-func TestAccountSecureErrorDegrades(t *testing.T) {
+// A backend failure refuses the PIN: passing would unlock the character actions.
+func TestAccountSecureBackendErrorRefuses(t *testing.T) {
 	db := newDB()
-	db.pinVerifyErr = errTestBackend
 	addr, stop, _ := startServerClock(t, db)
 	defer stop()
 	c := enterWorld(t, addr)
 	defer c.Close()
+	db.pinVerifyErr = errTestBackend
 
 	secureFrame(t, c, "1234", 0)
-	if ty, _, ok := readMaybe(t, c); !ok || ty != protocol.MsgAccountSecure {
-		t.Errorf("backend-error got %#x ok=%v, want MsgAccountSecure ack (degrade)", ty, ok)
+	if ty, _, ok := readMaybe(t, c); !ok || ty != protocol.MsgAccountSecureFail {
+		t.Errorf("backend-error got %#x ok=%v, want MsgAccountSecureFail", ty, ok)
 	}
 }
 

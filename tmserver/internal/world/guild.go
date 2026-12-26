@@ -1,5 +1,10 @@
 package world
 
+import (
+	"maps"
+	"slices"
+)
+
 // GuildInfo is the minimal guild metadata not modeled on Entity itself: the
 // name and fame score, keyed by guild id (issue #131). Loaded from the
 // dbServer at boot; fame changes are stored by handler.setGuildFame.
@@ -26,6 +31,11 @@ func (w *World) SetGuildSubName(id uint16, level uint8, name string) {
 func (w *World) GuildInfo(id uint16) (GuildInfo, bool) {
 	gi, ok := w.guilds[id]
 	return gi, ok
+}
+
+// GuildIDs lists the guilds with registered metadata. Loop-only.
+func (w *World) GuildIDs() []uint16 {
+	return slices.Collect(maps.Keys(w.guilds))
 }
 
 // SetGuildName sets (or creates) a guild's registered name. Loop-only.

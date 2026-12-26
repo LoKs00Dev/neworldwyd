@@ -283,6 +283,16 @@ func (d *Dispatcher) gmBan(w *world.World, s *world.Session, rest string, blocke
 	if name == "" {
 		return
 	}
+	// Optional "ban <name> <days>" (legacy DisableAccount takes an end date).
+	// No days means permanent; a bad value applies nothing.
+	days := 0
+	if args := strings.Fields(rest); blocked && len(args) > 1 {
+		n, err := strconv.Atoi(args[1])
+		if err != nil || n <= 0 || n > 3650 {
+			return
+		}
+		days = n
+	}
 	// Resolve the account: prefer an online player's account (canonical lowercase,
 	// set at login); fall back to treating the argument as an account name.
 	accountName := strings.ToLower(name)
@@ -298,7 +308,7 @@ func (d *Dispatcher) gmBan(w *world.World, s *world.Session, rest string, blocke
 	w.Go(s, func() func(*world.World, *world.Session) {
 		ctx, cancel := context.WithTimeout(context.Background(), gmCommandTimeout)
 		defer cancel()
-		err := p.SetAccountBlocked(ctx, accountName, blocked)
+		err := p.SetAccountBlocked(ctx, accountName, blocked, days)
 		return func(w *world.World, s *world.Session) {
 			if err != nil {
 				d.log.Error("gm "+action+" failed", "account", s.AccountName, "target", accountName, "err", err)

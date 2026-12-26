@@ -25,6 +25,38 @@ func freshStore(t *testing.T) (*Store, context.Context) {
 	return New(pool), ctx
 }
 
+// A ban with days blocks until its end date; unban clears it.
+func TestTimedBan(t *testing.T) {
+	s, ctx := freshStore(t)
+	if _, err := s.SaveAccount(ctx, domain.Account{Name: "timed", PassHash: "$argon2id$hash"}); err != nil {
+		t.Fatalf("SaveAccount: %v", err)
+	}
+	for _, step := range []struct {
+		blocked bool
+		days    int
+		expire  bool
+		want    bool
+	}{
+		{true, 7, false, true},
+		{true, 7, true, false}, // end date passed
+		{true, 0, false, true}, // permanent
+		{false, 0, false, false},
+	} {
+		if err := s.SetBlockedByName(ctx, "timed", step.blocked, step.days); err != nil {
+			t.Fatalf("SetBlockedByName %+v: %v", step, err)
+		}
+		if step.expire {
+			if _, err := s.pool.Exec(ctx, `UPDATE account SET blocked_until = now() - interval '1 second'`); err != nil {
+				t.Fatalf("expire: %v", err)
+			}
+		}
+		auth, err := s.AccountByName(ctx, "timed")
+		if err != nil || auth.IsBlocked != step.want {
+			t.Errorf("%+v: blocked = %v err %v, want %v", step, auth.IsBlocked, err, step.want)
+		}
+	}
+}
+
 func TestLiveQueries(t *testing.T) {
 	s, ctx := freshStore(t)
 
@@ -389,21 +421,21 @@ func TestSetBlockedByName(t *testing.T) {
 		t.Fatalf("SaveAccount: %v", err)
 	}
 
-	if err := s.SetBlockedByName(ctx, "victim", true); err != nil {
+	if err := s.SetBlockedByName(ctx, "victim", true, 0); err != nil {
 		t.Fatalf("SetBlockedByName(true): %v", err)
 	}
 	if auth, err := s.AccountByName(ctx, "victim"); err != nil || !auth.IsBlocked {
 		t.Fatalf("after ban: blocked=%v err=%v, want blocked=true", auth.IsBlocked, err)
 	}
 
-	if err := s.SetBlockedByName(ctx, "victim", false); err != nil {
+	if err := s.SetBlockedByName(ctx, "victim", false, 0); err != nil {
 		t.Fatalf("SetBlockedByName(false): %v", err)
 	}
 	if auth, err := s.AccountByName(ctx, "victim"); err != nil || auth.IsBlocked {
 		t.Fatalf("after unban: blocked=%v err=%v, want blocked=false", auth.IsBlocked, err)
 	}
 
-	if err := s.SetBlockedByName(ctx, "ghost", true); !errors.Is(err, ErrNotFound) {
+	if err := s.SetBlockedByName(ctx, "ghost", true, 0); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("SetBlockedByName(ghost) = %v, want ErrNotFound", err)
 	}
 }

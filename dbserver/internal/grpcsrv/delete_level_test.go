@@ -9,14 +9,14 @@ import (
 	"github.com/LoKs00Dev/neworldwyd/internal/store"
 )
 
-// A character of level 219 or more cannot be deleted. Extra lock: the legacy check
-// is commented out (DBSrv/CFileDB.cpp:1340-1354).
-func TestDeleteCharacterLevelGate(t *testing.T) {
+// Any level can be deleted: the legacy level check is commented out
+// (DBSrv/CFileDB.cpp:1340-1354).
+func TestDeleteCharacterAnyLevel(t *testing.T) {
 	const pw = "letmein"
 	for _, tc := range []struct {
 		level int32
 		want  bool
-	}{{218, true}, {219, false}, {399, false}} {
+	}{{218, true}, {219, true}, {399, true}} {
 		s := New(&fakeStore{
 			byID:  map[int64]store.AccountAuth{1: {ID: 1, PassHash: mustHash(t, pw)}},
 			chars: map[int64][]domain.Character{1: {{Slot: 0, Name: "hero", Level: tc.level}}},

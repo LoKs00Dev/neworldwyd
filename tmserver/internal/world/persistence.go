@@ -426,7 +426,7 @@ type Persistence interface {
 	SaveCargoWithDeliveries(ctx context.Context, save CargoSave, deliveredIDs, lostIDs []int64) error
 	// SetAccountBlocked flips account.is_blocked by name — the write side of the
 	// in-game GM ban/unban command (issue #122). Called off the loop via World.Go.
-	SetAccountBlocked(ctx context.Context, name string, blocked bool) error
+	SetAccountBlocked(ctx context.Context, name string, blocked bool, days int) error
 	// RecordDuelResult persists a 1v1 duel outcome (issue #118): winnerName's
 	// wins and loserName's losses are each incremented by one. Called off the
 	// loop via World.GoDetached (not bound to either duelist's session).
@@ -456,6 +456,9 @@ type Persistence interface {
 
 // errNoPersistence is returned by NopPersistence for operations that need a DB.
 var errNoPersistence = errors.New("world: no persistence backend configured")
+
+// ErrNoPersistence lets handlers tell "no backend" apart from a backend failure.
+var ErrNoPersistence = errNoPersistence
 
 // NopPersistence is a no-op backend for running tmServer without a dbServer
 // (early bring-up). Login/character operations fail; shutdown saves are dropped.
@@ -578,7 +581,7 @@ func (NopPersistence) SaveCargoWithDeliveries(context.Context, CargoSave, []int6
 }
 
 // SetAccountBlocked is unsupported without a backend (ban needs the account DB).
-func (NopPersistence) SetAccountBlocked(context.Context, string, bool) error {
+func (NopPersistence) SetAccountBlocked(context.Context, string, bool, int) error {
 	return errNoPersistence
 }
 

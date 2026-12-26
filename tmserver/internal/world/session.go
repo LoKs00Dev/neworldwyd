@@ -121,6 +121,7 @@ type Session struct {
 	Conn            int // index into pUser/pMob; also HEADER.ID on the wire
 	AccountName     string
 	AccountID       int64
+	PinOK           bool        // numeric PIN validated (legacy SecurePass, CFileDB.cpp:762, 1411)
 	AccessLevel     AccessLevel // account.role tier; gates in-game GM commands (issue #122)
 	Slot            int
 	Mode            Mode

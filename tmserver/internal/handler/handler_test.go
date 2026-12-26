@@ -66,6 +66,7 @@ type fakeDB struct {
 	cargoGate    chan struct{}         // when set, SaveCargo waits for it to close
 	drainSaves   []drainSave           // captured SaveCargoWithDeliveries calls
 	blockedNames map[string]bool       // captured SetAccountBlocked calls (GM ban/unban)
+	blockedDays  map[string]int        // ban length of those calls
 	duelResults  []duelResult          // captured RecordDuelResult calls (issue #118)
 
 	createdGuilds []world.GuildRecord
@@ -135,12 +136,14 @@ func (f *fakeDB) ListPendingDeliveries(_ context.Context, accountID int64) ([]wo
 
 // SetAccountBlocked records the GM ban/unban write (overrides the NopPersistence
 // error so the ban callback proceeds to the online-kick).
-func (f *fakeDB) SetAccountBlocked(_ context.Context, name string, blocked bool) error {
+func (f *fakeDB) SetAccountBlocked(_ context.Context, name string, blocked bool, days int) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if f.blockedNames == nil {
 		f.blockedNames = make(map[string]bool)
+		f.blockedDays = make(map[string]int)
 	}
+	f.blockedDays[name] = days
 	f.blockedNames[name] = blocked
 	return nil
 }
@@ -234,6 +237,12 @@ func (f *fakeDB) blockedState(t *testing.T, name string) (bool, bool) {
 		time.Sleep(10 * time.Millisecond)
 	}
 	return false, false
+}
+
+func (f *fakeDB) blockDays(name string) int {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.blockedDays[name]
 }
 
 func (f *fakeDB) SaveCargoWithDeliveries(_ context.Context, save world.CargoSave, deliveredIDs, lostIDs []int64) error {
@@ -493,6 +502,13 @@ func loginRetry(t *testing.T, c net.Conn, name string) protocol.Type {
 		send(t, c, protocol.MsgAccountLogin, loginBody(name, "secret", protocol.AppVersion))
 		ty, _ := read(t, c)
 		if (ty != protocol.MsgStillPlaying && ty != protocol.MsgAlreadyPlaying) || time.Now().After(deadline) {
+			if ty == protocol.MsgCNFAccountLogin {
+				// The client's next screen: nothing works without the numeric PIN.
+				secureFrame(t, c, "1234", 0)
+				if got, _ := read(t, c); got != protocol.MsgAccountSecure {
+					t.Fatalf("PIN step got %#x", got)
+				}
+			}
 			return ty
 		}
 		time.Sleep(10 * time.Millisecond)

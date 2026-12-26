@@ -37,6 +37,10 @@ func (d *Dispatcher) createCharacter(w *world.World, s *world.Session, _ protoco
 		w.SendTo(s, protocol.Header{Type: protocol.MsgNewCharacterFail, ID: 0}, nil)
 		return
 	}
+	if !s.PinOK { // DBSrv/CFileDB.cpp:892
+		w.SendTo(s, protocol.Header{Type: protocol.MsgNewCharacterFail, ID: 0}, nil)
+		return
+	}
 	if !validCharName(name) {
 		d.log.Warn("create char: invalid name", "conn", s.Conn, "name", name)
 		w.SendTo(s, protocol.Header{Type: protocol.MsgNewCharacterFail, ID: 0}, nil)
@@ -85,6 +89,10 @@ func (d *Dispatcher) deleteCharacter(w *world.World, s *world.Session, _ protoco
 	}
 	if s.Mode != world.UserSelChar {
 		d.notify(w, s, NoticeDeletingWait)
+		return
+	}
+	if !s.PinOK { // DBSrv/CFileDB.cpp:1318
+		w.SendTo(s, protocol.Header{Type: protocol.MsgDeleteCharacterFail, ID: 0}, nil)
 		return
 	}
 	slot := int(body.Slot)
@@ -146,6 +154,10 @@ func (d *Dispatcher) characterLogin(w *world.World, s *world.Session, _ protocol
 	}
 	if s.Mode != world.UserSelChar {
 		d.notify(w, s, NoticeSelectCharacter)
+		return
+	}
+	if !s.PinOK { // DBSrv/CFileDB.cpp:1053: no reply beyond the log
+		d.log.Warn("character login without PIN", "conn", s.Conn, "account", s.AccountName)
 		return
 	}
 	d.log.Info("character login request", "conn", s.Conn, "slot", slot, "mode", s.Mode)

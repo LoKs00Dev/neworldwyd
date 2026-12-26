@@ -2,6 +2,7 @@ package handler
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -90,6 +91,9 @@ func (d *Dispatcher) accountSecure(w *world.World, s *world.Session, _ protocol.
 	}
 	pin := body.PIN()
 	change := body.ChangeNumeric == 1
+	if change && !s.PinOK {
+		return // changing needs the current PIN first; the legacy drops it (CFileDB.cpp:1390-1395)
+	}
 	accountID := s.AccountID
 	p := w.Persistence()
 
@@ -115,14 +119,15 @@ func (d *Dispatcher) accountSecure(w *world.World, s *world.Session, _ protocol.
 	})
 }
 
-// completeAccountSecure runs back in the loop with the PIN result. A missing
-// backend (errNoPersistence) degrades to allow-all so early bring-up isn't blocked
-// on the secure-password screen.
+// completeAccountSecure runs back in the loop with the PIN result. Only a missing
+// backend (world.ErrNoPersistence) degrades to allow-all, so bring-up isn't
+// blocked; any other error refuses, since PinOK unlocks the character actions.
 func (d *Dispatcher) completeAccountSecure(w *world.World, s *world.Session, ok bool, err error) {
 	if err != nil {
 		d.log.Warn("account secure check failed", "conn", s.Conn, "err", err)
-		ok = true // degrade to allow (no dbServer, or transient error) — never leak the PIN
+		ok = errors.Is(err, world.ErrNoPersistence)
 	}
+	s.PinOK = ok
 	if ok {
 		w.SendTo(s, protocol.Header{Type: protocol.MsgAccountSecure, ID: protocol.IDScene}, nil)
 		return

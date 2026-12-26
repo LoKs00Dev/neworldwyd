@@ -47,7 +47,7 @@ type Store interface {
 	SaveCargo(ctx context.Context, accountID int64, coin int32, items []domain.Item) error
 	PendingItemDeliveries(ctx context.Context, accountID int64) ([]domain.Delivery, error)
 	SaveCargoWithDeliveries(ctx context.Context, accountID int64, coin int32, items []domain.Item, deliveredIDs, lostIDs []int64) error
-	SetBlockedByName(ctx context.Context, name string, blocked bool) error
+	SetBlockedByName(ctx context.Context, name string, blocked bool, days int) error
 	RecordDuelResult(ctx context.Context, winner, loser domain.Duelist) error
 	CreateGuild(ctx context.Context, accountID int64, slot int, characterName, guildName string, clan, citizen uint8, serverIndex int, cost int32) (domain.Guild, error)
 	SetGuildMember(ctx context.Context, accountID int64, slot int, characterName string, guildID uint16, guildLevel uint8) error
@@ -349,7 +349,7 @@ func (s *Server) SaveCargoWithDeliveries(ctx context.Context, req *dbv1.SaveCarg
 // in-game GM ban/unban command (issue #122). A missing account returns ok=false.
 // Legacy: DisableAccount and EnableAccount, without the end date (DBSrv/Server.cpp:1359-1417, 1419-1461).
 func (s *Server) SetAccountBlocked(ctx context.Context, req *dbv1.SetAccountBlockedRequest) (*dbv1.SetAccountBlockedResponse, error) {
-	err := s.store.SetBlockedByName(ctx, req.GetAccountName(), req.GetBlocked())
+	err := s.store.SetBlockedByName(ctx, req.GetAccountName(), req.GetBlocked(), int(req.GetDays()))
 	if errors.Is(err, store.ErrNotFound) {
 		return &dbv1.SetAccountBlockedResponse{Ok: false}, nil
 	}
@@ -645,7 +645,7 @@ func (s *Server) CreateArchCharacter(ctx context.Context, req *dbv1.CreateArchCh
 
 // DeleteCharacter removes a character after confirming the account password.
 func (s *Server) DeleteCharacter(ctx context.Context, req *dbv1.DeleteCharacterRequest) (*dbv1.DeleteCharacterResponse, error) {
-	const maxDeletableLevel = 218
+	// No level limit: the legacy check is commented out (DBSrv/CFileDB.cpp:1340-1354).
 	auth, err := s.store.AccountAuthByID(ctx, req.GetAccountId())
 	if errors.Is(err, store.ErrNotFound) {
 		return &dbv1.DeleteCharacterResponse{Ok: false}, nil
@@ -659,17 +659,6 @@ func (s *Server) DeleteCharacter(ctx context.Context, req *dbv1.DeleteCharacterR
 	}
 	if !ok {
 		return &dbv1.DeleteCharacterResponse{Ok: false}, nil
-	}
-	chars, err := s.store.ListCharacters(ctx, req.GetAccountId())
-	if err != nil {
-		return nil, status.Errorf(codes.Internal, "delete character: list: %v", err)
-	}
-	for _, ch := range chars {
-		// Extra lock of this server: the legacy level check is commented out
-		// (DBSrv/CFileDB.cpp:1340-1354), so there any level can be deleted.
-		if ch.Slot == int(req.GetSlot()) && ch.Level >= maxDeletableLevel+1 {
-			return &dbv1.DeleteCharacterResponse{Ok: false}, nil
-		}
 	}
 	if err := s.store.DeleteCharacter(ctx, req.GetAccountId(), int(req.GetSlot())); err != nil {
 		if errors.Is(err, store.ErrNotFound) {

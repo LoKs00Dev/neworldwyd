@@ -39,7 +39,7 @@ type AccountAuth struct {
 func (s *Store) AccountByName(ctx context.Context, name string) (AccountAuth, error) {
 	var a AccountAuth
 	err := s.pool.QueryRow(ctx,
-		`SELECT id, pass_hash, is_blocked, role FROM account WHERE name = $1`, name).
+		`SELECT id, pass_hash, `+blockedExpr+`, role FROM account WHERE name = $1`, name).
 		Scan(&a.ID, &a.PassHash, &a.IsBlocked, &a.Role)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return AccountAuth{}, ErrNotFound
@@ -55,7 +55,7 @@ func (s *Store) AccountByName(ctx context.Context, name string) (AccountAuth, er
 func (s *Store) AccountAuthByID(ctx context.Context, id int64) (AccountAuth, error) {
 	a := AccountAuth{ID: id}
 	err := s.pool.QueryRow(ctx,
-		`SELECT pass_hash, is_blocked FROM account WHERE id = $1`, id).
+		`SELECT pass_hash, `+blockedExpr+` FROM account WHERE id = $1`, id).
 		Scan(&a.PassHash, &a.IsBlocked)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return AccountAuth{}, ErrNotFound
@@ -108,13 +108,20 @@ func (s *Store) SetPinHash(ctx context.Context, id int64, hash string) error {
 	return nil
 }
 
+// blockedExpr is true for a permanent ban or one whose end date has not passed.
+const blockedExpr = `(is_blocked OR COALESCE(blocked_until > now(), FALSE))`
+
 // SetBlockedByName flips account.is_blocked for a canonical (lowercase) account
 // name — the write side of the in-game GM ban/unban command (issue #122). Login
 // gates on this flag (AccountByName → LOGIN_RESULT_BLOCKED), so a ban denies
 // re-login immediately. Returns ErrNotFound when no account matched the name.
-func (s *Store) SetBlockedByName(ctx context.Context, name string, blocked bool) error {
+func (s *Store) SetBlockedByName(ctx context.Context, name string, blocked bool, days int) error {
+	// days > 0 is a ban with an end date; otherwise the flag is permanent (or
+	// cleared), and any end date goes away.
 	tag, err := s.pool.Exec(ctx,
-		`UPDATE account SET is_blocked = $2 WHERE name = $1`, name, blocked)
+		`UPDATE account SET is_blocked = $2 AND $3 = 0,
+		        blocked_until = CASE WHEN $2 AND $3 > 0 THEN now() + make_interval(days => $3) END
+		  WHERE name = $1`, name, blocked, days)
 	if err != nil {
 		return fmt.Errorf("store: set blocked %q: %w", name, err)
 	}

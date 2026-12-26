@@ -2,6 +2,7 @@ package handler
 
 import (
 	"context"
+	"time"
 
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/world"
 )
@@ -14,6 +15,22 @@ func (d *Dispatcher) setGuildFame(w *world.World, guildID uint16, fame int32) {
 	}
 	w.SetGuildFame(guildID, fame)
 	d.persistGuildFame(w, guildID)
+}
+
+// resetGuildFameWeekly zeroes every guild's fame when Sunday starts
+// (DBSrv/Server.cpp:2061-2083). As there, a server that is down at midnight
+// skips that week.
+func (d *Dispatcher) resetGuildFameWeekly(w *world.World) {
+	last, now := d.fameCheck, d.now()
+	d.fameCheck = now
+	if last.IsZero() || now.Weekday() != time.Sunday || last.Weekday() == time.Sunday {
+		return
+	}
+	for _, id := range w.GuildIDs() {
+		if gi, _ := w.GuildInfo(id); gi.Fame != 0 {
+			d.setGuildFame(w, id, 0)
+		}
+	}
 }
 
 // persistGuildFame keeps one save in flight per guild: concurrent saves could

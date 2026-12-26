@@ -77,7 +77,7 @@ func TestPlayCodeCapAndBlocked(t *testing.T) {
 		t.Fatal("newest code was dropped by the cap")
 	}
 
-	if err := s.SetBlockedByName(ctx, "carol", true); err != nil {
+	if err := s.SetBlockedByName(ctx, "carol", true, 0); err != nil {
 		t.Fatalf("SetBlockedByName: %v", err)
 	}
 	issued, err := s.IssuePlayCode(ctx, id, []byte("blocked"), soon)

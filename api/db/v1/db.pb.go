@@ -3433,6 +3433,7 @@ type SetAccountBlockedRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	AccountName   string                 `protobuf:"bytes,1,opt,name=account_name,json=accountName,proto3" json:"account_name,omitempty"` // canonical lowercase
 	Blocked       bool                   `protobuf:"varint,2,opt,name=blocked,proto3" json:"blocked,omitempty"`                           // true = ban, false = unban
+	Days          int32                  `protobuf:"varint,3,opt,name=days,proto3" json:"days,omitempty"`                                 // ban length; 0 = permanent
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3479,6 +3480,13 @@ func (x *SetAccountBlockedRequest) GetBlocked() bool {
 		return x.Blocked
 	}
 	return false
+}
+
+func (x *SetAccountBlockedRequest) GetDays() int32 {
+	if x != nil {
+		return x.Days
+	}
+	return 0
 }
 
 // ok is false when no account matched the name (nothing changed).
@@ -7636,10 +7644,11 @@ const file_api_db_v1_db_proto_rawDesc = "" +
 	"cargo_coin\x18\x02 \x01(\x05R\tcargoCoin\x12!\n" +
 	"\x05items\x18\x03 \x03(\v2\v.db.v1.ItemR\x05items\x12#\n" +
 	"\rdelivered_ids\x18\x04 \x03(\x03R\fdeliveredIds\x12\x19\n" +
-	"\blost_ids\x18\x05 \x03(\x03R\alostIds\"W\n" +
+	"\blost_ids\x18\x05 \x03(\x03R\alostIds\"k\n" +
 	"\x18SetAccountBlockedRequest\x12!\n" +
 	"\faccount_name\x18\x01 \x01(\tR\vaccountName\x12\x18\n" +
-	"\ablocked\x18\x02 \x01(\bR\ablocked\"+\n" +
+	"\ablocked\x18\x02 \x01(\bR\ablocked\x12\x12\n" +
+	"\x04days\x18\x03 \x01(\x05R\x04days\"+\n" +
 	"\x19SetAccountBlockedResponse\x12\x0e\n" +
 	"\x02ok\x18\x01 \x01(\bR\x02ok\"\xef\x01\n" +
 	"\x17RecordDuelResultRequest\x12\x1f\n" +

@@ -51,6 +51,7 @@ func (d *Dispatcher) Tick(w *world.World) {
 	if d.tickCount%autoSaveTicks == 0 {
 		w.SaveNextPlayer()
 	}
+	d.resetGuildFameWeekly(w)
 	d.tickKefra(w)
 	d.tickNightmare(w)
 	d.tickRuneQuest(w)

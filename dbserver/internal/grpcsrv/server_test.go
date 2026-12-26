@@ -220,7 +220,7 @@ func (f *fakeStore) PendingItemDeliveries(_ context.Context, accountID int64) ([
 	return f.pendingDeliveries[accountID], nil
 }
 
-func (f *fakeStore) SetBlockedByName(_ context.Context, name string, blocked bool) error {
+func (f *fakeStore) SetBlockedByName(_ context.Context, name string, blocked bool, _ int) error {
 	a, ok := f.byName[name]
 	if !ok {
 		return store.ErrNotFound

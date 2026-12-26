@@ -267,10 +267,10 @@ func TestAccountLoginRoleMapped(t *testing.T) {
 
 func TestSetAccountBlocked(t *testing.T) {
 	api := &fakeAPI{}
-	if err := newClient(api).SetAccountBlocked(context.Background(), "victim", true); err != nil {
+	if err := newClient(api).SetAccountBlocked(context.Background(), "victim", true, 7); err != nil {
 		t.Fatalf("SetAccountBlocked: %v", err)
 	}
-	if api.blockedReq == nil || api.blockedReq.GetAccountName() != "victim" || !api.blockedReq.GetBlocked() {
+	if api.blockedReq == nil || api.blockedReq.GetAccountName() != "victim" || !api.blockedReq.GetBlocked() || api.blockedReq.GetDays() != 7 {
 		t.Fatalf("request not forwarded: %+v", api.blockedReq)
 	}
 }

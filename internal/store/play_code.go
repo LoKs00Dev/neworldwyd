@@ -32,7 +32,7 @@ func (s *Store) IssuePlayCode(ctx context.Context, accountID int64, codeHash []b
 
 	// FOR UPDATE serializes concurrent issues for one account, so the cap holds.
 	var out PlayCodeIssue
-	err = tx.QueryRow(ctx, `SELECT name, is_blocked FROM account WHERE id = $1 FOR UPDATE`, accountID).
+	err = tx.QueryRow(ctx, `SELECT name, `+blockedExpr+` FROM account WHERE id = $1 FOR UPDATE`, accountID).
 		Scan(&out.Name, &out.Blocked)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return PlayCodeIssue{}, ErrNotFound

@@ -441,6 +441,7 @@ message SaveCargoWithDeliveriesRequest {
 message SetAccountBlockedRequest {
   string account_name = 1; // canonical lowercase
   bool blocked = 2;        // true = ban, false = unban
+  int32 days = 3;          // ban length; 0 = permanent
 }
 // ok is false when no account matched the name (nothing changed).
 message SetAccountBlockedResponse { bool ok = 1; }
