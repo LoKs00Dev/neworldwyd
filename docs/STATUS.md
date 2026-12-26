@@ -1,6 +1,6 @@
 # Status do NeworldWYD
 
-Situação em **05/12/2026**. Mantido por **LoKs00Dev**.
+Situação em **26/12/2026**. Mantido por **LoKs00Dev**.
 
 Para ver o número atualizado a qualquer momento, rode `make port-status`.
 
@@ -27,7 +27,7 @@ não é contado. Veja "Progresso do port" em [ARQUITETURA.md](ARQUITETURA.md).
 ### Infraestrutura
 - Quatro serviços em Go (tmServer, dbServer, binServer, webServer) com gRPC interno e mTLS opcional.
 - Protocolo CPSock compatível com o cliente 7662 sem modificação: ofuscação, checksum e framing.
-- Persistência em PostgreSQL, com 46 migrations aplicadas automaticamente.
+- Persistência em PostgreSQL, com 48 migrations aplicadas automaticamente.
 - Importador das contas legadas (`dbserver convert`), com as senhas convertidas para argon2id.
 - Loop de jogo de dono único, sem locks, contra duplicação de itens.
 - RNG idêntico ao `rand()` do MSVC, para paridade de drops, refinos e críticos.
@@ -44,6 +44,7 @@ não é contado. Veja "Progresso do port" em [ARQUITETURA.md](ARQUITETURA.md).
 - Spawn e respawn de mobs pelo `NPCGener`, IA de mobs e invocações.
 - Clima, água, tempo e notícias do servidor.
 - Montarias, ração e itens de montaria.
+- Esferas da Sorte (N, M, A): os Perzen trocam por montaria de 30 dias, com a validade gravada no item.
 
 ### Combate
 - Ataque físico e mágico, skills, crítico, buffs e debuffs (affects) com duração.
@@ -73,7 +74,10 @@ não é contado. Veja "Progresso do port" em [ARQUITETURA.md](ARQUITETURA.md).
 ### Quests e eventos
 - Quests do legado (`_MSG_Quest`), quest diária e quests de novato.
 - Pista de Runas: inscrição, kills, chefes, prêmios e portais.
-- Campo de Treino, com multiplicador de EXP e trava de nível.
+- Campo de Treino, com multiplicador de EXP, trava de nível, buffs do Ajudante (120 s) e armas iniciais
+  de graça no Unicórnio Puro.
+- Lan House (N, M e A), com as Entradas na Aki.
+- Natal: neve fixa para todos (`+set natal`).
 - Kefra: evento, Hall e persistência.
 - Coliseu diário de Azran.
 - Vinhas (somem após o tempo e morrem com ataques) e drops dos Nyerds.

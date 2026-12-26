@@ -1,6 +1,6 @@
 # Comandos do servidor
 
-Lista dos comandos que o `tmserver` aceita, com a função de cada um. Atualizada em 15/12/2026 (rodada 39). Onde há referência `arquivo.cpp:linha`, o comando vem do legado; "novo" marca o que não existe no legado.
+Lista dos comandos que o `tmserver` aceita, com a função de cada um. Atualizada em 26/12/2026. Onde há referência `arquivo.cpp:linha`, o comando vem do legado; "novo" marca o que não existe no legado.
 
 ## Como usar
 
@@ -110,8 +110,8 @@ Lista dos comandos que o `tmserver` aceita, com a função de cada um. Atualizad
 
 | Campo | Função |
 |---|---|
-| `rate <1..10000>` | Taxa global de EXP em % (100 = normal). Novo; vale até reiniciar. |
-| `droprate <1..10000>` | Taxa global de drop de item dos mobs (100 = normal; 200 = dobro). Não altera ouro e poção. Novo; vale até reiniciar. Com o Kefra vivo a taxa cai pela metade. |
+| `rate <1..10000>` | Taxa global de EXP em % (100 = normal). Sem número, mostra a taxa atual. Novo; vale até reiniciar. |
+| `droprate <1..10000>` | Taxa global de drop de item dos mobs (100 = normal; 200 = dobro). Sem número, mostra a taxa atual. Não altera ouro e poção. Novo; vale até reiniciar. Com o Kefra vivo a taxa cai pela metade. |
 | `double <n>` | Diferente de 0 dobra a EXP de PvE (`imple.cpp:1024`). |
 | `potiondelay <ms>` | Intervalo entre poções (`imple.cpp:628`). |
 | `reloadfile` | Relê `SancRate.txt`, `CompRate.txt` e `QuestsRate.txt` sem reiniciar (`imple.cpp:251`). Se a leitura falhar, nada muda. |

@@ -109,6 +109,25 @@ Os geradores de nível 18–34 do campo (#1650, #1671, #1684, #1697) mantêm at�
 
 - ✅ Multiplicador de EXP do campo
 - ✅ Trava de entrada para nível 36+ (`_MSG_Action.cpp:213`)
+- ✅ Ajudante: os buffs duram 120 segundos (regra deste servidor)
+- ✅ Unicórnio Puro (2130, 2030): dá as seis armas iniciais (938 a 943) por 0 de gold, +6, com 45 de
+  dano ou, no Cajado Orc e na Foice do Mago, 20 de magia. O `ItemList.bin` do cliente precisa ter o
+  mesmo preço 0 nesses itens.
+
+# Lan House
+A Aki vende as Entradas N, M e A (4111 a 4113) por 0 de gold.
+
+- N: Gagoil, Spider, Knight e Gorgon
+- M: Bear, Amon, Ent e Wolf
+- A: Cursed
+
+# Esferas da Sorte
+Cada Perzen troca a sua esfera por uma montaria de 30 dias. A validade aparece no item e a montaria
+some quando o prazo acaba.
+
+- (N) 4128, Perzen Normal: Thoroughbred
+- (M) 4129, Perzen Místico: Klazedale
+- (A) 4130, Perzen Arcano: Thoroughbred
 
 # Evoluções 
 NPC Evoluções vende poeira, upe o seu Mortal, Arch, Celestial e Sub Celestial com ela.

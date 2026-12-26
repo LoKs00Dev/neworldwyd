@@ -58,7 +58,7 @@ Percentual do servidor legado em C++ que já tem equivalente em Go:
 | **Combate** | Físico e mágico, skills, crítico, buffs e debuffs, PK, duelo, EXP e perda de EXP |
 | **Itens** | Inventário, baú (com overflow), loot, cristais de extração, itens no chão, lojas, loja pessoal, troca, refino, composições (Odin, Lindy, Ehre) |
 | **Social** | Chat, party, `/summon`, `/online`, guild (medalhas, fama, sub-nomes, zonas, aliança), guerra de guild, reinos e contratos, imposto das cidades |
-| **Eventos** | Coliseu de Azran, Guerra de Castelos (Noatum), Guerra de Torres, Kefra, Nightmare, Pista de Runas, Campo de Treino, sorteio, eventos de drop global, vinhas, Nyerds |
+| **Eventos** | Coliseu de Azran, Guerra de Castelos (Noatum), Guerra de Torres, Kefra, Nightmare, Pista de Runas, Campo de Treino, Lan House, Natal, sorteio, eventos de drop global, vinhas, Nyerds |
 | **Evoluções** | Arch, Celestial, Sub Celestial, Circle, Soul do Mortal, coroa e dragões do reino |
 | **Administração** | Comandos de GM (kick, ban, item, spawn, noatum, eventos, Dragão Dourado…) e painéis web de NPCs, mobs, drops e eventos |
 | **Web-api** | Cadastro, login web, rankings, recompensa diária, loja de doação e faturamento |
