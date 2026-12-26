@@ -290,6 +290,7 @@ func loadAffects(ctx context.Context, q charQuerier, charID int64) ([]domain.Aff
 // CreateCharacter inserts a new character into a free slot and returns its id.
 // The caller is responsible for validating the slot is free (the UNIQUE
 // (account_id, slot) and name constraints also enforce it).
+// Legacy: CFileDB::CreateCharacter; the UNIQUE name replaces the per-name file (DBSrv/CFileDB.cpp:2261-2326).
 func (s *Store) CreateCharacter(ctx context.Context, accountID int64, ch domain.Character) (int64, error) {
 	tx, err := s.pool.Begin(ctx)
 	if err != nil {
@@ -382,6 +383,7 @@ func (s *Store) CreateArchCharacter(ctx context.Context, accountID int64, ch dom
 
 // DeleteCharacter removes a character (and its items/affects via ON DELETE
 // CASCADE) by account and slot. Returns ErrNotFound when the slot is empty.
+// Legacy: CFileDB::DeleteCharacter (DBSrv/CFileDB.cpp:2328-2351).
 func (s *Store) DeleteCharacter(ctx context.Context, accountID int64, slot int) error {
 	tag, err := s.pool.Exec(ctx,
 		`DELETE FROM character WHERE account_id = $1 AND slot = $2`, accountID, slot)
@@ -595,6 +597,7 @@ func (s *Store) SaveCargo(ctx context.Context, accountID int64, coin int32, item
 
 // SaveCharacterAndCargo commits a character and its account cargo in one
 // transaction, so items moved between them are never stored twice or lost.
+// Legacy: _MSG_SavingQuit (DBSrv/CFileDB.cpp:1259-1279).
 func (s *Store) SaveCharacterAndCargo(ctx context.Context, accountID int64, ch domain.Character, coin int32, items []domain.Item) error {
 	tx, err := s.pool.Begin(ctx)
 	if err != nil {

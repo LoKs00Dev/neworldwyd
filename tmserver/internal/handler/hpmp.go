@@ -5,6 +5,7 @@ import (
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/world"
 )
 
+// setReqHp ports SetReqHp (Server.cpp:9598-9611).
 func setReqHp(s *world.Session, e *world.Entity) {
 	if s.ReqHp < 0 {
 		s.ReqHp = 0
@@ -18,6 +19,7 @@ func setReqHp(s *world.Session, e *world.Entity) {
 	}
 }
 
+// setReqMp ports SetReqMp (Server.cpp:9613-9626).
 func setReqMp(s *world.Session, e *world.Entity) {
 	if s.ReqMp < 0 {
 		s.ReqMp = 0
@@ -101,6 +103,7 @@ func applyMp(s *world.Session, e *world.Entity) bool {
 	return true
 }
 
+// sendSetHpMp ports SendHpMp (SendFunc.cpp:1698-1720).
 func (d *Dispatcher) sendSetHpMp(w *world.World, s *world.Session, e *world.Entity) {
 	setReqHp(s, e)
 	setReqMp(s, e)

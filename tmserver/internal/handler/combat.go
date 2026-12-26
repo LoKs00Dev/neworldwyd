@@ -1024,6 +1024,7 @@ func (d *Dispatcher) clearDetoxAffects(w *world.World, caster, target *world.Ent
 	}
 }
 
+// applyFoemaResurrection ports skill 31 branch of Exec_MSG_Attack (_MSG_Attack.cpp:1038-1061).
 func (d *Dispatcher) applyFoemaResurrection(w *world.World, s *world.Session, caster, target *world.Entity, tid int, body *protocol.MsgAttackBody) {
 	hp := int32((w.Rand().Intn(10) + 10) * int((effectiveMaxHP(caster)+1)/100))
 	caster.MP = 0
@@ -1227,6 +1228,7 @@ func fairyHitHpLoss(target *world.Entity, dmg int) int32 {
 	return int32(dmg / (max(itemRawSanc(target.Equip[fairyEquipSlot]), 2) * mult))
 }
 
+// foemaHealAmount ports heal branch of Exec_MSG_Attack (_MSG_Attack.cpp:649-680).
 func (d *Dispatcher) foemaHealAmount(target *world.Entity, heal int32) int32 {
 	switch target.Equip[fairyEquipSlot].Index {
 	case 786:

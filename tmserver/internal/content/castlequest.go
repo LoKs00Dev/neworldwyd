@@ -18,6 +18,7 @@ type CastlePrize struct {
 }
 
 // CastleQuest is one CastleQuest.txt dungeon definition.
+// Legacy: STRUCT_CASTLEQUEST (Basedef.h:886-898).
 type CastleQuest struct {
 	MobInitial int
 	MobEnd     int
@@ -30,6 +31,7 @@ type CastleQuest struct {
 }
 
 // LoadCastleQuests loads the optional Castle/Zakum quest table.
+// Legacy: ReadCastleQuest (CCastleZakum.cpp:396-443).
 func LoadCastleQuests(path string) ([]CastleQuest, error) {
 	f, err := os.Open(path)
 	if err != nil {
@@ -39,6 +41,7 @@ func LoadCastleQuests(path string) ([]CastleQuest, error) {
 	return parseCastleQuests(f)
 }
 
+// parseCastleQuests ports ParseCastleString (CCastleZakum.cpp:445-555).
 func parseCastleQuests(r io.Reader) ([]CastleQuest, error) {
 	var quests []CastleQuest
 	sc := bufio.NewScanner(r)

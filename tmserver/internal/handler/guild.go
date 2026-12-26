@@ -682,6 +682,7 @@ func (d *Dispatcher) persistGuildZone(w *world.World, s *world.Session, z world.
 	})
 }
 
+// sendWarInfoToGuild ports SendWarInfo (SendFunc.cpp:1524-1544).
 func (d *Dispatcher) sendWarInfoToGuild(w *world.World, guildID uint16) {
 	warTarget := int32(d.guildWars[guildID])
 	allyTarget := int32(d.guildAllies[guildID])

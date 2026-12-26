@@ -12,6 +12,7 @@ import (
 // gate/door/decoration the server spawns at boot. Columns are Index,PosX,PosY,Rotate
 // (BASE_ReadInitItem, Basedef.cpp:6641); a trailing 5th column is ignored, and a
 // row whose Index is -1 is skipped, mirroring the legacy sscanf loop.
+// Legacy: STRUCT_INITITEM (Basedef.h:1188-1194).
 type InitItem struct {
 	Index  int16
 	PosX   int16

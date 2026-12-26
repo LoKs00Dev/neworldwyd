@@ -195,6 +195,7 @@ func (d *Dispatcher) applyThunderTick(w *world.World, s *world.Session, e *world
 	return true
 }
 
+// applyBeastAuraTick ports Type 23 of ProcessAffect (Server.cpp:5522-5537, 5765-5828).
 func (d *Dispatcher) applyBeastAuraTick(w *world.World, s *world.Session, e *world.Entity, affectLevel int) bool {
 	if d.spells == nil {
 		return false
@@ -257,6 +258,7 @@ func thunderLevelTerm(e *world.Entity) int {
 	return int(e.Level) + 199
 }
 
+// thunderTargetLimit ports the calc steps of ProcessAffect (Server.cpp:5485-5513).
 func thunderTargetLimit(calc int) int {
 	limit := 1
 	for _, threshold := range []int{300, 350, 400, 450, 500} {
@@ -267,6 +269,7 @@ func thunderTargetLimit(calc int) int {
 	return limit
 }
 
+// thunderTargets ports target scan of the Type 22/23 auras in ProcessAffect (Server.cpp:5524-5763).
 func (d *Dispatcher) thunderTargets(w *world.World, caster *world.Entity) []*world.Entity {
 	var targets []*world.Entity
 	add := func(id int) {

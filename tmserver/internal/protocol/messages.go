@@ -244,6 +244,7 @@ func (m *MsgDropItemBody) Encode() []byte {
 // Layout: int DestType, int DestPos, u16 ItemID, u16 GridX, u16 GridY
 // (Basedef.h:1482; the client fills it in TMHuman.cpp GetItem). ItemID is
 // widened to int32 for the handler's arithmetic.
+// Legacy: MSG_GetItem (Basedef.h:1983-1991).
 type MsgGetItemBody struct {
 	DestType int32
 	DestPos  int32
@@ -282,6 +283,7 @@ func (m *MsgGetItemBody) Encode() []byte {
 // EncodeCNFGetItemBody writes MSG_CNFGetItem (Basedef.h: int DestType, int
 // DestPos, STRUCT_ITEM Item). The legacy leaves Item zeroed and follows with a
 // SendItem (_MSG_GetItem.cpp:235-252).
+// Legacy: MSG_CNFGetItem (Basedef.h:1994-2000).
 func EncodeCNFGetItemBody(destType, destPos int32) []byte {
 	b := make([]byte, 16)
 	le.PutUint32(b[0:4], uint32(destType))
@@ -499,6 +501,7 @@ func (m *MsgApplyBonusBody) Encode() []byte {
 // MsgWhisperBody — MSG_MessageWhisper (C→S, 0x0334): MobName is the destination
 // player (or a command keyword); String is the message text (NUL-terminated, the
 // remainder of the body).
+// Legacy: MSG_MessageWhisper (Basedef.h:1797-1802).
 type MsgWhisperBody struct {
 	MobName [16]byte
 	String  []byte
@@ -607,6 +610,7 @@ func (m *MsgSendReqPartyBody) Encode() []byte {
 
 // MsgAcceptPartyBody is MSG_AcceptParty (C↔S, 0x03AB): LeaderID is who invited
 // me. The natural-alignment tail padding keeps sizeof(MSG_AcceptParty)==32.
+// Legacy: MSG_AcceptParty (Basedef.h:2548-2554).
 type MsgAcceptPartyBody struct {
 	LeaderID int16
 	MobName  [16]byte
@@ -728,6 +732,7 @@ func EncodeDailyQuest(q DailyQuestData) []byte {
 }
 
 // EncodeMobCounter builds the p3BB body (Value, Total).
+// Legacy: SendCounterMob (SendFunc.cpp:1961-1974).
 func EncodeMobCounter(value, total int16) []byte {
 	b := make([]byte, 4)
 	le.PutUint16(b, uint16(value))
@@ -738,6 +743,7 @@ func EncodeMobCounter(value, total int16) []byte {
 // EncodeSetShortSkill builds the MSG_SetShortSkill body (Basedef.h:2115):
 // Skill1[4] (MOB.SkillBar) then Skill2[16] (CUser.CharShortSkill), the same
 // 20 bytes the client sends when it edits its hotbar.
+// Legacy: MSG_SetShortSkill (Basedef.h:2116-2121).
 func EncodeSetShortSkill(skill1 [4]uint8, skill2 [16]uint8) []byte {
 	b := make([]byte, 0, len(skill1)+len(skill2))
 	b = append(b, skill1[:]...)
@@ -745,6 +751,7 @@ func EncodeSetShortSkill(skill1 [4]uint8, skill2 [16]uint8) []byte {
 }
 
 // EncodeStandardParm2 builds a MSG_STANDARDPARM2 body.
+// Legacy: SendClientSignalParm2; MSG_STANDARDPARM2 (SendFunc.cpp:328-339; Basedef.h:1260-1265).
 func EncodeStandardParm2(parm1, parm2 int32) []byte {
 	b := make([]byte, 8)
 	le.PutUint32(b[0:4], uint32(parm1))
@@ -785,6 +792,7 @@ func EncodeUpdateWeather(weather int32) []byte {
 
 // EncodeStandardParm3 builds a three-int32 signal body, used by SendWarInfo
 // (Guild, castle clan, ally/war target).
+// Legacy: SendClientSignalParm3; MSG_STANDARDPARM3 (SendFunc.cpp:341-353; Basedef.h:1274-1280).
 func EncodeStandardParm3(parm1, parm2, parm3 int32) []byte {
 	b := make([]byte, 12)
 	le.PutUint32(b[0:4], uint32(parm1))
@@ -850,6 +858,7 @@ const (
 
 // DamEntry is one STRUCT_DAM (target + resolved damage). Damage is
 // server-authoritative; negative values are miss/block codes.
+// Legacy: STRUCT_DAM (Basedef.h:2392-2397).
 type DamEntry struct {
 	TargetID int32
 	Damage   int32
@@ -859,6 +868,7 @@ type DamEntry struct {
 // the server needs (protocol-spec.md §3.5, Basedef.h:2400-2432). The number of
 // Dam entries is derived from the body length (the variants differ only in how
 // many targets they carry).
+// Legacy: MSG_AttackOne and MSG_AttackTwo (Basedef.h:2452-2484, 2488-2521).
 type MsgAttackBody struct {
 	CurrentHp      int32
 	CurrentExp     int64

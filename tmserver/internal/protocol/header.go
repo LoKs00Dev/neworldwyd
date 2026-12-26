@@ -53,6 +53,8 @@ const (
 //	4       Type         uint16   2   message id incl. direction flags (§2)
 //	6       ID           uint16   2   connection/player slot in pUser[]
 //	8       ClientTick   uint32   4   timestamp/tick
+//
+// Legacy: MSG_STANDARD (Basedef.h:1223-1226).
 type Header struct {
 	Size       uint16
 	KeyWord    uint8

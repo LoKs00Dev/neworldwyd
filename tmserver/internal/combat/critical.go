@@ -4,6 +4,7 @@ const hitRateSize = 1024
 
 var hitRate = initHitRate()
 
+// initHitRate ports BASE_InitializeHitRate (Basedef.cpp:5900-5946).
 func initHitRate() [hitRateSize]int {
 	var table [hitRateSize]int
 	jump := 512
@@ -72,6 +73,7 @@ func DoubleCritical(r Rand, attackRun uint8, critical int, serverProgress, clien
 
 // ParryRate ports GetParryRate. The return value is in thousandths and is
 // clamped to the legacy [1,650] range.
+// Legacy: GetParryRate (GetFunc.cpp:686-732).
 func ParryRate(targetDex, add, attackerDex, attackerRsv int) int {
 	if add > 100 {
 		add = 100

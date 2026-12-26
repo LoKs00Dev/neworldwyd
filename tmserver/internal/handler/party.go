@@ -40,6 +40,7 @@ func partyLevelOK(leader, target *world.Entity, dif int) bool {
 }
 
 // sendReqParty handles _MSG_SendReqParty (0x037F): invite a player to a party.
+// Legacy: SendReqParty (SendFunc.cpp:1546-1578).
 func (d *Dispatcher) sendReqParty(w *world.World, s *world.Session, _ protocol.Header, payload []byte) {
 	e := w.Entity(s.Conn)
 	if e == nil || e.HP <= 0 || s.Mode != world.UserPlay {
@@ -321,6 +322,7 @@ func (d *Dispatcher) leaderLeaveParty(w *world.World, leaderConn int) {
 	}
 }
 
+// sendRemoveParty ports SendRemoveParty (SendFunc.cpp:1616-1640).
 func (d *Dispatcher) sendRemoveParty(w *world.World, conn, connExit int) {
 	if conn <= 0 || conn >= world.MaxUser {
 		return
@@ -386,6 +388,7 @@ func isInParty(e *world.Entity) bool {
 	return e.Leader != 0 || partyMemberCount(e) != 0
 }
 
+// sendAddParty ports SendAddParty (SendFunc.cpp:1580-1614).
 func (d *Dispatcher) sendAddParty(w *world.World, recipientID, entryID, partyPos int) {
 	if recipientID <= 0 || recipientID >= world.MaxUser {
 		return

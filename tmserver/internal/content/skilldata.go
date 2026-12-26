@@ -33,6 +33,7 @@ const affectTimeDivisor = 4
 // BASE_InitializeSkill, Basedef.cpp:6657). Field names match the struct; the
 // Act[] animation bytes are dropped (client-side only). Name is the trailing
 // CSV column, which the legacy server never parses — kept here for logs.
+// Legacy: STRUCT_SPELL (Basedef.h:1110-1132).
 type Spell struct {
 	Index             int
 	SkillPoint        int // learn cost in skill points

@@ -762,6 +762,7 @@ func (d *Dispatcher) sendFreshCharacterList(w *world.World, s *world.Session) {
 // by ordinary logout and legacy quest transitions that force a character reload.
 // after runs in the world loop after the client has received the logout
 // confirmation, so follow-up selection-screen effects cannot race the save.
+// Legacy: CharLogOut (Server.cpp:7880-7920).
 func (d *Dispatcher) returnToCharacterSelection(w *world.World, s *world.Session, after func(*world.World, *world.Session)) {
 	// Leave the party (and reap this character's summons) first, while the session
 	// is still UserPlay — sendRemoveParty/sendAddParty only reach UserPlay

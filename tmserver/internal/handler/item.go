@@ -1912,6 +1912,7 @@ func (d *Dispatcher) canEquipSlot(idx int16, dst int) bool {
 // code forces Lvl/Str/Int/Dex/Con to 0 before comparing, an outright bypass —
 // not a different level basis. Arch characters created via kingArch would
 // otherwise fail these checks at their fresh, low post-creation level (issue #209).
+// Legacy: requirement half of BASE_CanEquip (Basedef.cpp:5024-5066).
 func (d *Dispatcher) meetsEquipReq(e *world.Entity, it world.Item, dst int) bool {
 	if e.ClassMaster != classMasterMortal {
 		return true
@@ -1962,6 +1963,7 @@ func equipVisual(e *world.Entity) ([16]uint16, [16]uint8) {
 	return v, a
 }
 
+// sendEquipVisual ports SendEquip (SendFunc.cpp:1192-1242).
 func (d *Dispatcher) sendEquipVisual(w *world.World, s *world.Session, e *world.Entity) {
 	e.EquipVisual, e.EquipAnct = equipVisual(e)
 	body := protocol.EncodeUpdateEquip(e.EquipVisual, e.EquipAnct)
@@ -2119,6 +2121,7 @@ func (d *Dispatcher) forEachEffectID(it world.Item, fn func(eff uint8)) {
 	}
 }
 
+// itemAbility ports the effect sums of BASE_GetStaticItemAbility and BASE_GetBonusItemAbilityNosanc (Basedef.cpp:1885-1937, 2093-2134).
 func (d *Dispatcher) itemAbility(it world.Item, effect uint8) int {
 	if it.Empty() {
 		return 0

@@ -19,6 +19,7 @@ type CreateItemData struct {
 
 // EncodeCreateItemBody encodes the MSG_CreateItem body; send it with HEADER.ID
 // IDScene (ESCENE_FIELD, GetFunc.cpp:1323).
+// Legacy: SendCreateItem (SendFunc.cpp:428-439).
 func EncodeCreateItemBody(m CreateItemData) []byte {
 	b := make([]byte, CreateItemSize)
 	le.PutUint16(b[0:], m.GridX)

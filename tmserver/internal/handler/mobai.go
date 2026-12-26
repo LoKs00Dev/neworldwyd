@@ -319,6 +319,7 @@ func sendFightAction(w *world.World, id int, e *world.Entity) {
 	sendMobChat(w, id, gen.FightAction[say])
 }
 
+// sendMobChat ports SendSay (SendFunc.cpp:1779-1792).
 func sendMobChat(w *world.World, id int, text string) {
 	if text == "" {
 		return
@@ -329,6 +330,7 @@ func sendMobChat(w *world.World, id int, text string) {
 	})
 }
 
+// addEnemyList ports AddEnemyList (CMob.cpp:330-387).
 func addEnemyList(e, target *world.Entity) {
 	if e == nil || target == nil || target.ID <= 0 || target.ID >= world.MaxMob {
 		return
@@ -351,6 +353,7 @@ func addEnemyList(e, target *world.Entity) {
 	}
 }
 
+// removeEnemyList ports RemoveEnemyList (CMob.cpp:389-403).
 func removeEnemyList(e *world.Entity, targetID int) {
 	if e == nil || targetID <= 0 {
 		return
@@ -381,6 +384,7 @@ func hasEnemyList(e *world.Entity) bool {
 	return false
 }
 
+// selectTargetFromEnemyList ports SelectTargetFromEnemyList (CMob.cpp:405-492).
 func selectTargetFromEnemyList(w *world.World, e *world.Entity) {
 	if e == nil {
 		return

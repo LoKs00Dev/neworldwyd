@@ -41,6 +41,7 @@ const pkPointPerLevel = 1
 
 // pkGuilty reports whether e is currently in the chaotic (red-blinking-nick)
 // state: its Guilty decay counter (GetFunc.cpp KILL_MARK slot) hasn't reached 0.
+// Legacy: GetGuilty (GetFunc.cpp:2240-2253).
 func pkGuilty(e *world.Entity) bool {
 	return e.Guilty > 0
 }
@@ -50,6 +51,7 @@ func pkGuilty(e *world.Entity) bool {
 // case 0 (chaos/red) regardless of PKPoint. Packed into every player
 // MSG_CreateMob and the CNFCharacterLogin blob so the nick renders the right
 // color.
+// Legacy: GetPKPoint (GetFunc.cpp:2231-2238).
 func pkPoint(e *world.Entity) uint8 {
 	if pkGuilty(e) {
 		return pkPointChaos
@@ -88,6 +90,7 @@ func (d *Dispatcher) broadcastPKState(w *world.World, s *world.Session, e *world
 // the PK state so the nick turns red. s may be nil (e.g. the victim disconnected
 // mid-fight) — broadcastPKState needs a session only to address the "own client"
 // send, so a nil session just skips that self-send via the guard below.
+// Legacy: SetGuilty (GetFunc.cpp:2255-2269).
 func (d *Dispatcher) markGuilty(w *world.World, s *world.Session, e *world.Entity) {
 	wasGuilty := pkGuilty(e)
 	e.Guilty = pkResetGuilty

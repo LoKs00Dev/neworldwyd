@@ -245,6 +245,7 @@ func clampLostPk(lost int) int {
 // clampPKPoint enforces the legacy SetPKPoint write bounds (GetFunc.cpp:
 // [1,150]) — 0 is reserved to mean "never persisted" elsewhere in this code, so
 // arithmetic must never produce it.
+// Legacy: SetPKPoint (GetFunc.cpp:2271-2285).
 func clampPKPoint(v int) uint8 {
 	if v < int(pkPointMin) {
 		return pkPointMin

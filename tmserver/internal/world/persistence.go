@@ -355,6 +355,7 @@ type GuildRelation struct {
 }
 
 // GuildZone is the persisted guild-zone/city ownership subset.
+// Legacy: STRUCT_GUILDZONE (Basedef.h:951-981).
 type GuildZone struct {
 	Zone           int
 	ChargeGuild    uint16

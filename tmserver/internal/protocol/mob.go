@@ -279,6 +279,7 @@ const updateEquipSize = 60
 // holds the per-slot visual item code (0 = empty slot); anct holds the matching
 // ancient/refine glow overlay bytes. Send with HEADER.ID = the entity id so it
 // applies to the right mob (self or an in-view player).
+// Legacy: MSG_UpdateEquip (Basedef.h:2095-2100).
 func EncodeUpdateEquip(visual [16]uint16, anct [16]uint8) []byte {
 	b := make([]byte, updateEquipSize-HeaderSize) // 48
 	for i := 0; i < 16; i++ {
@@ -291,6 +292,7 @@ func EncodeUpdateEquip(visual [16]uint16, anct [16]uint8) []byte {
 // EncodeCNFCharacterLoginBody builds the body of MSG_CNFCharacterLogin (0x0114):
 // the in-world snapshot. loginX/loginY are the packet entry position; m.SPX/SPY
 // stays as the embedded save point. Send with HEADER.ID = IDScene (30000).
+// Legacy: MSG_CNFClientCharacterLogin (Basedef.h:1706-1724).
 func EncodeCNFCharacterLoginBody(slot, clientID int, weather uint16, loginX, loginY int16, m MobSnapshot, shortSkill [16]uint8) []byte {
 	b := make([]byte, cnfCharacterLoginSize-HeaderSize) // 1820
 	le.PutUint16(b[0:], uint16(loginX))                 // PosX @ abs12 → body0

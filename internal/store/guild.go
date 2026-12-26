@@ -374,6 +374,7 @@ func (s *Store) SetGuildRelation(ctx context.Context, guildID, targetGuildID uin
 }
 
 // ListGuilds returns every registered guild ordered by id.
+// Legacy: ReadGuildInfo (DBSrv/CReadFiles.cpp:939-954).
 func (s *Store) ListGuilds(ctx context.Context) ([]domain.Guild, error) {
 	rows, err := s.pool.Query(ctx,
 		`SELECT g.id, g.name, g.clan, g.fame, g.citizen,

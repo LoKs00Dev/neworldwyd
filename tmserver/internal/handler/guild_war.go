@@ -154,6 +154,7 @@ func (d *Dispatcher) tickGuildWar(w *world.World) {
 	}
 }
 
+// clearGuildWarFields ports ClearGuildPKZone (Server.cpp:6422-6441).
 func (d *Dispatcher) clearGuildWarFields(w *world.World) {
 	var inside []*world.Session
 	w.ForEachPlaying(-1, func(s *world.Session, e *world.Entity) {
@@ -192,6 +193,7 @@ func (d *Dispatcher) summonToGuildWar(w *world.World, guild uint16, zone int, sp
 
 // decideGuildWar sums the survivors' levels in each war area. Legacy quirks kept:
 // Nippleheim is never judged, and a non-Mortal counts as 1 point.
+// Legacy: DecideWinner (Server.cpp:6664-6757).
 func (d *Dispatcher) decideGuildWar(w *world.World) {
 	const nippleheim = 3
 	for zone := 0; zone < nippleheim; zone++ {
@@ -350,6 +352,7 @@ func (d *Dispatcher) collectGuildTax(w *world.World, s *world.Session, e *world.
 // challangeConfirm handles _MSG_ChallangeConfirm (0x028F): a guild leader spends
 // 100 fame to apply; the guild that applied with the most fame becomes the
 // challenger. The NPC's MOB.Merchant is 6+zone.
+// Legacy: Challange (Server.cpp:2863-2954).
 func (d *Dispatcher) challangeConfirm(w *world.World, s *world.Session, _ protocol.Header, payload []byte) {
 	id, _, ok := protocol.StandardParm2(payload)
 	e := w.Entity(s.Conn)

@@ -9,11 +9,11 @@ Para ver o número atualizado a qualquer momento, rode `make port-status`.
 <!-- port-status:start -->
 | Módulo legado | Progresso | % | Linhas portadas |
 |---|---|---:|---:|
-| TMSrv | `[################....]` | 81.3% | 38133 / 46920 |
-| Raiz (Basedef, CPSock) | `[############........]` | 60.5% | 5438 / 8990 |
-| DBSrv | `[###.................]` | 17.3% | 1099 / 6353 |
+| TMSrv | `[##################..]` | 88.4% | 41488 / 46920 |
+| Raiz (Basedef, CPSock) | `[##############......]` | 70.6% | 6344 / 8990 |
+| DBSrv | `[#######.............]` | 32.6% | 2072 / 6353 |
 | BISrv | `[###.................]` | 15.1% | 23 / 152 |
-| **TOTAL** | `[##############......]` | **71.6%** | 44693 / 62415 |
+| **TOTAL** | `[################....]` | **80.0%** | 49927 / 62415 |
 <!-- port-status:end -->
 
 DBSrv e BISrv ficam baixos por desenho: o banco em arquivos foi trocado por PostgreSQL e o billing
@@ -105,19 +105,16 @@ não é contado. Veja "Progresso do port" em [ARQUITETURA.md](ARQUITETURA.md).
 
 ## O que falta
 
-Arquivos legados com menos de 30% portado, segundo `make port-status ARGS="-files"`:
-
-- **TMSrv:** `CCastleZakum`, `CItem`, `CNPCGene.cpp`, `CUser`, `CReadFiles` (24%),
-  `ProcessClientMessage` (27%).
-  - Parte disso já existe em Go com outra estrutura, como o gerador de NPCs e a leitura de arquivos,
-    mas sem citação da origem. Vale revisar e citar.
-- **DBSrv:** `Server.cpp`, `CReadFiles`, `CUser` e `CFileDB` (30%). Foram substituídos pelo PostgreSQL;
-  confirmar se falta alguma regra de negócio.
-- **BISrv:** `CUser` e `ProcessMessage`. O billing legado foi simplificado.
-
-Pendências de gameplay registradas em [game.md](game.md):
-
 - `/crias`: não há coordenada na fonte legada.
-- Destrave do Arch: o teleporte `/arch` funciona, o destrave não.
 
-Para a lista completa de funções sem equivalente em Go, rode `make port-status ARGS="-missing"`.
+Regras do DBSrv legado, revisadas em 26/12/2026. Diferenças de jogo e administração:
+
+- **Fama das guilds:** o legado zera a de todas no domingo às 00:00 (`Server.cpp:2061-2083`). Aqui não zera.
+- **Bloqueio de conta com prazo:** aqui só existe o bloqueio sem data de fim.
+- **Apagar personagem:** aqui o nível 219 ou maior é recusado; no legado essa trava está comentada
+  (`CFileDB.cpp:1340-1354`).
+
+Ficaram fora por não se aplicarem: transferência entre servidores, billing antigo, janelas e logs do
+Windows, a ferramenta de administração remota e o ranking de EXP em arquivo.
+
+Para a lista completa de funções sem equivalente citado em Go, rode `make port-status ARGS="-missing"`.

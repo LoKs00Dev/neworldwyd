@@ -763,6 +763,7 @@ func (d *Dispatcher) magicTrumpet(w *world.World, s *world.Session, args []byte)
 // family of legacy notices (_DN_Show_Chao, _DN_CantKillUser, _DD_PKPointPlus/
 // Minus, _DN_lose_D_exp, …), as opposed to the dialog-box Notice family
 // (notice.go).
+// Legacy: SendChat (SendFunc.cpp:441-454).
 func (d *Dispatcher) sendChatText(w *world.World, s *world.Session, text string) {
 	w.SendTo(s, protocol.Header{Type: protocol.MsgMessageChat, ID: uint16(s.Conn)}, protocol.EncodeMessageChatBody(text))
 }

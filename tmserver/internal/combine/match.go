@@ -51,6 +51,7 @@ func validItems(items []world.Item, required int) bool {
 }
 
 // MatchEhre returns the legacy recipe id (1..8), or 0 when no recipe matches.
+// Legacy: GetMatchCombineEhre (GetFunc.cpp:187-246).
 func MatchEhre(items []world.Item) int {
 	if len(items) < 8 {
 		return 0
@@ -86,6 +87,7 @@ func MatchEhre(items []world.Item) int {
 // MatchTiny returns its success rate. The impossible legacy EF_ITEMTYPE gate is
 // deliberately omitted: shipped content contains no values 4/5, so retaining it
 // makes the NPC permanently unusable (issue #292).
+// Legacy: GetMatchCombineTiny (GetFunc.cpp:248-296).
 func MatchTiny(cat Catalog, items []world.Item, base int) int {
 	if !validItems(items, 3) || itemAbility(cat, items[0], efMobType) != 1 {
 		return 0
@@ -103,6 +105,7 @@ func MatchTiny(cat Catalog, items []world.Item, base int) int {
 	return base + int(itemAbility(cat, items[1], efItemLevel))*5
 }
 
+// MatchShany ports GetMatchCombineShany (GetFunc.cpp:298-340).
 func MatchShany(items []world.Item) bool {
 	if !validItems(items, 7) {
 		return false
@@ -122,6 +125,7 @@ func MatchShany(items []world.Item) bool {
 	return true
 }
 
+// MatchAilyn ports GetMatchCombineAilyn (GetFunc.cpp:342-456).
 func MatchAilyn(cat Catalog, items []world.Item, base int) int {
 	if !validItems(items, 7) || items[0].Index != items[1].Index || cat.Grade[int(items[0].Index)] != cat.Grade[int(items[1].Index)] || items[2].Index != 1774 {
 		return 0
@@ -180,6 +184,7 @@ func MatchLindy(items []world.Item) bool {
 }
 
 // MatchAlquimia returns 0..9, or -1 when no recipe matches.
+// Legacy: GetMatchCombineAlquimia (GetFunc.cpp:622-684).
 func MatchAlquimia(items []world.Item) int {
 	if len(items) < 8 {
 		return -1

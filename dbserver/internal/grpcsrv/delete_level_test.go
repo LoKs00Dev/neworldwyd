@@ -9,7 +9,8 @@ import (
 	"github.com/LoKs00Dev/neworldwyd/internal/store"
 )
 
-// A character of level 219 or more cannot be deleted (DBSrv/CFileDB.cpp:1346).
+// A character of level 219 or more cannot be deleted. Extra lock: the legacy check
+// is commented out (DBSrv/CFileDB.cpp:1340-1354).
 func TestDeleteCharacterLevelGate(t *testing.T) {
 	const pw = "letmein"
 	for _, tc := range []struct {

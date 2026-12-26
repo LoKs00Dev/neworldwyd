@@ -38,11 +38,11 @@ Percentual do servidor legado em C++ que já tem equivalente em Go:
 <!-- port-status:start -->
 | Módulo legado | Progresso | % | Linhas portadas |
 |---|---|---:|---:|
-| TMSrv | `[################....]` | 81.3% | 38133 / 46920 |
-| Raiz (Basedef, CPSock) | `[############........]` | 60.5% | 5438 / 8990 |
-| DBSrv | `[###.................]` | 17.3% | 1099 / 6353 |
+| TMSrv | `[##################..]` | 88.4% | 41488 / 46920 |
+| Raiz (Basedef, CPSock) | `[##############......]` | 70.6% | 6344 / 8990 |
+| DBSrv | `[#######.............]` | 32.6% | 2072 / 6353 |
 | BISrv | `[###.................]` | 15.1% | 23 / 152 |
-| **TOTAL** | `[##############......]` | **71.6%** | 44693 / 62415 |
+| **TOTAL** | `[################....]` | **80.0%** | 49927 / 62415 |
 <!-- port-status:end -->
 
 > DBSrv e BISrv aparecem baixos por desenho: o banco em arquivos virou PostgreSQL e o billing virou
@@ -68,10 +68,10 @@ A lista detalhada está em **[docs/STATUS.md](docs/STATUS.md)**.
 ## O que falta
 
 - **`/crias`:** a fonte legada não tem a coordenada do drop.
-- **Destrave do Arch:** o teleporte funciona, o destrave não.
-- **Partes do TMSrv ainda sem equivalente citado:** `CItem`, `CUser`, `CCastleZakum`, `CNPCGene` e
-  parte de `ProcessClientMessage`.
-- **Revisar regras de negócio do DBSrv legado** que possam não ter sido levadas para o PostgreSQL.
+- **Fama das guilds:** o legado zera toda semana (domingo, 00:00); aqui não zera.
+- **Bloqueio de conta com prazo:** só existe o bloqueio sem data de fim.
+
+As regras do DBSrv legado foram revisadas em 26/12/2026; as duas últimas são diferenças achadas.
 
 Para a lista completa função por função, rode `make port-status ARGS="-missing"`.
 

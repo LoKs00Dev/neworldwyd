@@ -275,6 +275,7 @@ func (w *World) writeLoop(s *Session) {
 
 // writeFrame encodes and writes one S→C frame. It returns false (stopping the
 // writer) only on a socket write error; an encode error is logged and skipped.
+// Legacy: CPSock::SendMessageA (CPSock.cpp:617-684).
 func (w *World) writeFrame(s *Session, of outFrame) bool {
 	wire, err := protocol.Encode(of.header, of.payload, uint8(rand.IntN(256)))
 	if err != nil {

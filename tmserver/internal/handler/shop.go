@@ -10,6 +10,7 @@ import (
 // reqShopList handles _MSG_REQShopList (0x027B): the client clicked a merchant
 // NPC. The shop list is the NPC's own Carry[] (SendFunc.cpp:SendShopList).
 // _MSG_REQShopList.cpp: MOB.Merchant (byte 17, Entity.NPCType) 1 → ShopType 1, 19 → ShopType 3.
+// Legacy: MSG_REQShopList (Basedef.h:2154-2159).
 func (d *Dispatcher) reqShopList(w *world.World, s *world.Session, _ protocol.Header, payload []byte) {
 	if s.Mode != world.UserPlay || len(payload) < 2 {
 		return
@@ -58,6 +59,7 @@ func (d *Dispatcher) reqShopList(w *world.World, s *world.Session, _ protocol.He
 // Price==0 (free item) and rejects only negative prices / insufficient gold.
 // Debits gold, adds the item to the player's Carry, echoes MSG_Buy (new Coin) +
 // MSG_UpdateEtc.
+// Legacy: MSG_Buy (Basedef.h:2124-2132).
 func (d *Dispatcher) buy(w *world.World, s *world.Session, _ protocol.Header, payload []byte) {
 	if s.Mode != world.UserPlay || len(payload) < 6 {
 		return
@@ -201,6 +203,7 @@ func itemToSel(it world.Item) protocol.SelItem {
 // 5000<x<=10000), plus the Huntress bonus, minus city tax. Credits gold
 // up to 2G, clears the slot, echoes MSG_Sell + MSG_UpdateEtc. Only MyType=1
 // (Carry) for now.
+// Legacy: MSG_Sell (Basedef.h:2135-2141).
 func (d *Dispatcher) sell(w *world.World, s *world.Session, _ protocol.Header, payload []byte) {
 	if s.Mode != world.UserPlay || len(payload) < 6 {
 		return

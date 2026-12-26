@@ -33,6 +33,7 @@ func ShopSlot(i int) int { return (i % 9) + (i/9)*maxShopList }
 
 // EncodeShopListBody builds the body of MSG_ShopList (0x017C). list holds the 27
 // shop items (already mapped via ShopSlot). Send with HEADER.ID = IDScene (30000).
+// Legacy: MSG_ShopList (Basedef.h:2015-2021).
 func EncodeShopListBody(shopType int32, list [maxShopList]SelItem, tax int32) []byte {
 	b := make([]byte, shopListSize-HeaderSize) // 224
 	le.PutUint32(b[0:], uint32(shopType))      // ShopType @abs12 → body0
@@ -92,6 +93,7 @@ type UpdateEtcData struct {
 // natural-aligned MSVC layout of MSG_UpdateEtc (Basedef.h): Hold@body0, Exp@body4,
 // Learn@body12, ScoreBonus@body20, SpecialBonus@body22, SkillBonus@body24,
 // Magic@body26, Coin@body28. Send with HEADER.ID = conn.
+// Legacy: MSG_UpdateEtc (Basedef.h:1853-1867).
 func EncodeUpdateEtc(d UpdateEtcData) []byte {
 	b := make([]byte, updateEtcSize-HeaderSize) // 36
 	le.PutUint32(b[0:], d.Hold)                 // Hold @abs12 → body0

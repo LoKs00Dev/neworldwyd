@@ -31,6 +31,7 @@ const bmSummonCount = 8
 // raw shape as the BaseMob class templates). The returned slice is indexed by
 // summon id (GenerateSummon's SummonID = spell InstanceValue-1); missing
 // optional templates leave a nil slot and their names are returned in missing.
+// Legacy: CNPCSummon::Initialize (CNPCGene.cpp:680-965).
 func LoadBaseSummons(dir string) (templates [][]byte, missing []string, err error) {
 	templates = make([][]byte, len(baseSummonFiles))
 	for i, name := range baseSummonFiles {

@@ -55,6 +55,7 @@ func (d *Dispatcher) tickKingdomRvR(w *world.World) {
 	}
 }
 
+// sendEnvEffectKingdom ports SendEnvEffectKingdom (SendFunc.cpp:495-539).
 func (d *Dispatcher) sendEnvEffectKingdom(w *world.World, box areaBox, exempt uint8) {
 	hasEnemy := false
 	w.ForEachPlaying(-1, func(_ *world.Session, e *world.Entity) {
@@ -77,6 +78,7 @@ func sendEnvEffectBox(w *world.World, box areaBox) {
 	})
 }
 
+// sendDamageKingdom ports SendDamageKingdom (Server.cpp:6024-6079).
 func (d *Dispatcher) sendDamageKingdom(w *world.World, box areaBox, exempt uint8) {
 	w.ForEachPlaying(-1, func(s *world.Session, e *world.Entity) {
 		if e.HP <= 0 || !box.contains(e.X, e.Y) || e.Clan == exempt {

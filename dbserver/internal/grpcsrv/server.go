@@ -91,6 +91,7 @@ func New(s Store) *Server { return &Server{store: s} }
 
 // AccountLogin authenticates an account name + password against the stored
 // argon2id hash. Plaintext is never compared (secret.VerifySecret).
+// Legacy: _MSG_DBAccountLogin (DBSrv/CFileDB.cpp:636-700).
 func (s *Server) AccountLogin(ctx context.Context, req *dbv1.AccountLoginRequest) (*dbv1.AccountLoginResponse, error) {
 	auth, err := s.store.AccountByName(ctx, req.GetAccountName())
 	if errors.Is(err, store.ErrNotFound) {
@@ -126,6 +127,7 @@ func (s *Server) AccountLogin(ctx context.Context, req *dbv1.AccountLoginRequest
 }
 
 // ListCharacters returns the character-selection projection for an account.
+// Legacy: _MSG_DBCNFAccountLogin selection list (DBSrv/CFileDB.cpp:758-790).
 func (s *Server) ListCharacters(ctx context.Context, req *dbv1.ListCharactersRequest) (*dbv1.ListCharactersResponse, error) {
 	chars, err := s.store.ListCharacters(ctx, req.GetAccountId())
 	if err != nil {
@@ -157,6 +159,7 @@ func (s *Server) ListCharacters(ctx context.Context, req *dbv1.ListCharactersReq
 }
 
 // LoadCharacter loads one character's state by slot.
+// Legacy: _MSG_DBCharacterLogin (DBSrv/CFileDB.cpp:1062-1090).
 func (s *Server) LoadCharacter(ctx context.Context, req *dbv1.LoadCharacterRequest) (*dbv1.LoadCharacterResponse, error) {
 	ch, err := s.store.LoadCharacter(ctx, req.GetAccountId(), int(req.GetSlot()))
 	if errors.Is(err, store.ErrNotFound) {
@@ -169,6 +172,7 @@ func (s *Server) LoadCharacter(ctx context.Context, req *dbv1.LoadCharacterReque
 }
 
 // SaveCharacter persists a character's live state (partial; see store.SaveCharacter).
+// Legacy: _MSG_DBSaveMob (DBSrv/CFileDB.cpp:1134-1205).
 func (s *Server) SaveCharacter(ctx context.Context, req *dbv1.SaveCharacterRequest) (*dbv1.SaveCharacterResponse, error) {
 	if stage := req.GetCharacter().GetArchCrystalStage(); stage < 0 || stage > 4 {
 		return nil, status.Error(codes.InvalidArgument, "arch crystal stage must be between 0 and 4")
@@ -343,6 +347,7 @@ func (s *Server) SaveCargoWithDeliveries(ctx context.Context, req *dbv1.SaveCarg
 
 // SetAccountBlocked flips account.is_blocked by name — the write side of the
 // in-game GM ban/unban command (issue #122). A missing account returns ok=false.
+// Legacy: DisableAccount and EnableAccount, without the end date (DBSrv/Server.cpp:1359-1417, 1419-1461).
 func (s *Server) SetAccountBlocked(ctx context.Context, req *dbv1.SetAccountBlockedRequest) (*dbv1.SetAccountBlockedResponse, error) {
 	err := s.store.SetBlockedByName(ctx, req.GetAccountName(), req.GetBlocked())
 	if errors.Is(err, store.ErrNotFound) {
@@ -495,6 +500,7 @@ func (s *Server) NextGuildMedal(ctx context.Context, _ *dbv1.NextGuildMedalReque
 }
 
 // SaveGuildFame persists a guild's fame score.
+// Legacy: _MSG_GuildInfo and WriteGuildInfo (DBSrv/CFileDB.cpp:454-481; DBSrv/CReadFiles.cpp:956-971).
 func (s *Server) SaveGuildFame(ctx context.Context, req *dbv1.SaveGuildFameRequest) (*dbv1.SaveGuildFameResponse, error) {
 	guild := req.GetGuildId()
 	if guild == 0 || guild > math.MaxUint16 {
@@ -659,7 +665,8 @@ func (s *Server) DeleteCharacter(ctx context.Context, req *dbv1.DeleteCharacterR
 		return nil, status.Errorf(codes.Internal, "delete character: list: %v", err)
 	}
 	for _, ch := range chars {
-		// The legacy never deletes a character of this level (DBSrv/CFileDB.cpp:1346).
+		// Extra lock of this server: the legacy level check is commented out
+		// (DBSrv/CFileDB.cpp:1340-1354), so there any level can be deleted.
 		if ch.Slot == int(req.GetSlot()) && ch.Level >= maxDeletableLevel+1 {
 			return &dbv1.DeleteCharacterResponse{Ok: false}, nil
 		}

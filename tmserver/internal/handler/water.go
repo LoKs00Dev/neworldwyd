@@ -272,6 +272,7 @@ func (d *Dispatcher) engageWaterRoom(w *world.World, attacker, hit *world.Entity
 	})
 }
 
+// waterMobKilled ports water rooms of MobKilled (MobKilled.cpp:1637-1782).
 func (d *Dispatcher) waterMobKilled(w *world.World, killer, mob *world.Entity) {
 	for tier, base := range waterGeneratorBase {
 		index := int(mob.GenIndex) - base

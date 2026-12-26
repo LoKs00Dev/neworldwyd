@@ -86,6 +86,7 @@ func starterCargo() []domain.Item {
 // not an error — error is reserved for infrastructure failures. A concurrent
 // sign-up that wins the unique-name race is reported as CreateNameTaken via the
 // Postgres unique violation, so the DB constraint is the final arbiter.
+// Legacy: CFileDB::AddAccount; the starter items differ (DBSrv/CFileDB.cpp:78-143).
 func (s *Service) Create(ctx context.Context, name, password, email string) (CreateResult, int64, error) {
 	canonical := strings.ToLower(strings.TrimSpace(name))
 	if !validName(canonical) || len(password) < minPassLen || !validEmail(email) {

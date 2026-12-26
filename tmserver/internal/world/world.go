@@ -544,6 +544,7 @@ func (w *World) SetCargo(accountID int64, st *CargoState) {
 // right after the cargo is installed at login: places each item in the next free
 // cargo slot (lost when the cargo is full) and persists the cargo + acks the
 // queue rows in one backend transaction, off the loop. Loop-only.
+// Legacy: _MSG_DBSendItem, first free cargo slot (ProcessDBMessage.cpp:257-322).
 func (w *World) ApplyDeliveries(s *Session, pending []Delivery) {
 	if s == nil || s.AccountID == 0 || len(pending) == 0 {
 		return

@@ -37,6 +37,7 @@ type NPCGenerator struct {
 
 // LoadNPCGenerators parses NPCGener.txt. Blocks start with '#'; lines are
 // "Key:\tvalue"; '//' lines are comments.
+// Legacy: ReadNPCGenerator and ParseString (CNPCGene.cpp:45-128, 130-293).
 func LoadNPCGenerators(path string) ([]NPCGenerator, error) {
 	f, err := os.Open(path)
 	if err != nil {
@@ -155,6 +156,7 @@ func LoadNPCGenerators(path string) ([]NPCGenerator, error) {
 // §1.4.1). Legacy NPCGener names are resolved with Windows-like path
 // compatibility (case-insensitive, trailing dots ignored). Templates are cached
 // by the caller (many generators share a name).
+// Legacy: ReadMob (Server.cpp:7763-7807).
 func LoadNPCTemplate(dir, name string) ([]byte, error) {
 	b, _, err := npctemplate.Load(dir, name)
 	if err != nil {
@@ -168,6 +170,7 @@ func atoi(s string) int {
 	return n
 }
 
+// setAction ports SetAct (CNPCGene.cpp:967-977).
 func setAction(dst *[4]string, val string) {
 	if len(val) >= 79 {
 		return // CNPCGene::SetAct rejects action strings that would overflow [80].

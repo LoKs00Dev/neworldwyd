@@ -70,6 +70,7 @@ func writeCreateMobScore(b []byte, d CreateMobData) {
 // white, 0 = red blinking), [13] = curkill, [14..15] = totkill (little-endian).
 // NPCs/mobs (id ≥ MAX_USER) pass pkPoint=0 curkill=0 totkill=0 — the legacy only
 // packs this for id < MAX_USER, and a mob's name has no PK coloring.
+// Legacy: GetCurKill and GetTotKill (GetFunc.cpp:2172-2182, 2184-2195).
 func PackMobName(dst []byte, name string, pkPoint, curKill uint8, totKill uint16) {
 	for i := 0; i < 16; i++ {
 		dst[i] = 0
@@ -87,6 +88,7 @@ func PackMobName(dst []byte, name string, pkPoint, curKill uint8, totKill uint16
 
 // EncodeCreateMobBody builds the body (after the 12-byte header) of MSG_CreateMob
 // (0x0364). Send with HEADER.ID = IDScene (30000); the entity id is MobID.
+// Legacy: SendCreateMob; MSG_CreateMob (SendFunc.cpp:396-426; Basedef.h:1918-1942).
 func EncodeCreateMobBody(d CreateMobData) []byte {
 	b := make([]byte, createMobSize-HeaderSize) // 220
 	le.PutUint16(b[0:], uint16(d.PosX))         // PosX @abs12 → body0
@@ -116,6 +118,7 @@ func EncodeCreateMobBody(d CreateMobData) []byte {
 
 // EncodeRemoveMobBody builds the body of MSG_RemoveMob (0x0165). Send with
 // HEADER.ID = the entity id. removeType: 0 out-of-view, 1 death, 2 logout.
+// Legacy: SendRemoveMob; MSG_RemoveMob (SendFunc.cpp:602-616; Basedef.h:1947-1952).
 func EncodeRemoveMobBody(removeType int32) []byte {
 	b := make([]byte, removeMobSize-HeaderSize) // 4
 	le.PutUint32(b[0:], uint32(removeType))

@@ -21,6 +21,7 @@ var castleQuestRooms = [...]areaBox{
 	{2268, 1171, 2287, 1193}, {2240, 1171, 2258, 1198},
 }
 
+// openCastleQuest ports OpenCastleGate (CCastleZakum.cpp:107-185).
 func (d *Dispatcher) openCastleQuest(w *world.World, _ *world.Session, entrant *world.Entity, level int) {
 	if level < 0 || level >= len(d.castleQuests) {
 		return
@@ -59,6 +60,7 @@ func (d *Dispatcher) openCastleQuest(w *world.World, _ *world.Session, entrant *
 	d.persistCastle(w, int32(level), q.QuestTime-1, false, leader.Name)
 }
 
+// tickCastle ports ProcessSecTimer and ProcessMinTimer (CCastleZakum.cpp:314-375).
 func (d *Dispatcher) tickCastle(w *world.World) {
 	if d.events.castle.TickSecond() {
 		d.cleanupCastle(w)
@@ -84,6 +86,7 @@ const (
 	msgReceiveGold      = "Voc\xea recebeu %d Gold."                       // _DN_receive_D_gold (294)
 )
 
+// castleMoveAllowed ports CheckMove (CCastleZakum.cpp:377-394).
 func (d *Dispatcher) castleMoveAllowed(conn int, x, y int16) bool {
 	level, _, _ := d.events.castle.State()
 	if level < 0 {
@@ -151,6 +154,7 @@ func (d *Dispatcher) castleBossKilled(w *world.World, reward, mob *world.Entity)
 	d.persistCastle(w, int32(level), 0, true, reward.Name)
 }
 
+// castleKeyDrop ports KeyDrop (CCastleZakum.cpp:299-312).
 func (d *Dispatcher) castleKeyDrop(w *world.World, reward *world.Entity, it world.Item) bool {
 	level, _, _ := d.events.castle.State()
 	key := d.itemAbility(it, efKeyID)

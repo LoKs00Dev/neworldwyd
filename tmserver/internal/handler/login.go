@@ -141,6 +141,7 @@ const accountFromOthers = "Conta desconectada por conex\xe3o simult\xe2nea."
 // client can retry on the same connection. The check is per tmServer: the
 // dbServer does not track online accounts, so a second tmServer instance would
 // not see this session. Loop-only.
+// Legacy: _MSG_DBAlreadyPlaying, _MSG_DBStillPlaying and _MSG_DBSavingQuit (ProcessDBMessage.cpp:1253-1276, 1291-1322).
 func (d *Dispatcher) refuseDuplicateLogin(w *world.World, s *world.Session, accountID int64) bool {
 	refusal := protocol.Type(0)
 	switch old := w.SessionByAccount(accountID, s); {

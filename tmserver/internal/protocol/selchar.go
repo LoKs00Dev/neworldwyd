@@ -24,6 +24,7 @@ const (
 
 // SelChar is the per-slot data the character-selection screen needs from one
 // character (a STRUCT_SELCHAR row). Unset fields stay zero on the wire.
+// Legacy: STRUCT_SELCHAR (Basedef.h:1002-1015).
 type SelChar struct {
 	Slot                 int
 	Name                 string
@@ -116,6 +117,7 @@ const (
 // forwarded to the client as-is). The client caches this cargo for the vault UI;
 // omitting it leaves the warehouse empty even when the server has items. Send with
 // HEADER.ID = IDSelChar (30002).
+// Legacy: MSG_DBCNFAccountLogin (Basedef.h:1413-1432).
 func EncodeCNFAccountLoginBody(accountName string, chars []SelChar, coin int32, cargo [cnfCargoSlots]SelItem) []byte {
 	b := make([]byte, cnfAccountLoginSize-HeaderSize) // 1996
 	le.PutUint32(b[16:], 1)                           // Unknow_28=1 (don't recreate starter potions)
@@ -131,6 +133,7 @@ func EncodeCNFAccountLoginBody(accountName string, chars []SelChar, coin int32, 
 // EncodeCNFNewCharacterBody builds the body of MSG_CNFNewCharacter (0x0110): it
 // resends the full SELCHAR list (now including the new char). sel sits at abs
 // offset 16 (4 bytes of padding follow the header). Send with ID = IDNewCharacter.
+// Legacy: MSG_CNFNewCharacter (Basedef.h:1639-1644).
 func EncodeCNFNewCharacterBody(chars []SelChar) []byte {
 	b := make([]byte, cnfNewCharacterSize-HeaderSize) // 844
 	writeSelChar(b[4:4+structSelCharSize], chars)     // sel @ abs16 → body4

@@ -12,7 +12,7 @@
 ✅ /gelo: se teleportará para a cidade de Gelo <br/>
 ✅ /kefra: com o Kefra vivo, se teleportará para a cidade de Kefra; com o Kefra derrotado, vai para o Continente desconhecido, onde fica o Urnammu (#410). Na cidade de Kefra, o NPC Sobrevivente troca o Pergaminho Selado (4127) por acessos ao Hall de Kefra (100 por pergaminho, ajustável com `-kefra-entries-per-scroll`), e cada entrada no Hall gasta um. Falar com ele sem pergaminho mostra os acessos restantes <br/>
 ✅ /noatun: se teleportará para Noatun <br/>
-✅ /arch: se teleportará para a cidade dos reinos (apenas o teleporte; o destrave do Arch é ⏳) <br/>
+✅ /arch: se teleportará para a cidade dos reinos (o destrave dos níveis 355 e 370 do Arch é feito na composição da Lindy; o de 370 exige e gasta 1 de fama) <br/>
 ✅ /rei ou /king: teleporta para o rei correspondente à capa equipada — Hekalotia (azul) vai para `(1748,1574)` e Akelonia (vermelha) para `(1748,1880)`; sem capa de reino, o comando não teleporta <br/>
 ✅ /reino ou /kingdom: teleporta para a área de comércio correspondente à capa equipada — Hekalotia (azul) vai para `(1690,1618)`, Akelonia (vermelha) para `(1690,1842)`, e qualquer capa neutra (sem capa, Capa Branca do Monstro #550, capa verde/Manto do Aprendiz #4006, …) para o centro dos reinos em `(1702,1726)` <br/>
 ⏳ /crias: se teleportará para o drop de crias (Sleipnir e Svaldfire) — sem coordenada na fonte legada <br/>

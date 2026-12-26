@@ -383,6 +383,7 @@ func (d *Dispatcher) freeTeleportCellInArea(
 // doTeleport moves the player to (x,y) and reconciles visibility (DoTeleport,
 // Server.cpp): RemoveMob from the old view, an MSG_Action with Effect=1 to jump
 // the player's own avatar, then CreateMob for the new surroundings.
+// Legacy: DoTeleport (Server.cpp:9151-9169).
 func (d *Dispatcher) doTeleport(w *world.World, s *world.Session, x, y int16) {
 	e := w.Entity(s.Conn)
 	if e == nil {

@@ -287,6 +287,7 @@ func (l *ItemList) Requirements() map[int]ItemReq {
 }
 
 // LoadItemList reads ItemList.csv (index,Name,...).
+// Legacy: BASE_InitializeItemList (Basedef.cpp:5619-5641).
 func LoadItemList(path string) (*ItemList, error) {
 	f, err := os.Open(path)
 	if err != nil {
@@ -296,6 +297,7 @@ func LoadItemList(path string) (*ItemList, error) {
 	return parseItemList(f)
 }
 
+// parseItemList ports BASE_ReadItemListFile (Basedef.cpp:5643-5817).
 func parseItemList(r io.Reader) (*ItemList, error) {
 	l := &ItemList{items: make(map[int]ItemEntry)}
 	sc := bufio.NewScanner(r)

@@ -41,6 +41,7 @@ const (
 // EncodeMessageChatBody returns the fixed MSG_MessageChat.String payload. The
 // client expects the whole struct (legacy SendSay sends sizeof(MSG_MessageChat)),
 // and the last byte stays zero so over-long text is still a terminated C string.
+// Legacy: MSG_MessageChat (Basedef.h:1789-1793).
 func EncodeMessageChatBody(text string) []byte {
 	body := make([]byte, MessageLength)
 	copy(body[:MessageLength-1], text)
@@ -53,6 +54,7 @@ const MsgExpPanelBodySize = MessageLength + 4
 
 // EncodeExpPanelBody builds the fixed-width body shown in the client's EXP
 // notification panel. Text longer than the legacy C string is truncated.
+// Legacy: MSG_Exp_Msg_Panel_ (Basedef.h:2058-2063).
 func EncodeExpPanelBody(text string, color uint32) []byte {
 	body := make([]byte, MsgExpPanelBodySize)
 	copy(body[:MessageLength], text)
@@ -235,6 +237,7 @@ const (
 const MsgCNFMobKillBodySize = 20
 
 // EncodeCNFMobKillBody builds one recipient's MSG_CNFMobKill body.
+// Legacy: MSG_CNFMobKill (Basedef.h:1876-1884).
 func EncodeCNFMobKillBody(hold int32, killedMob, killer uint16, exp int64) []byte {
 	b := make([]byte, MsgCNFMobKillBodySize)
 	binary.LittleEndian.PutUint32(b[0:], uint32(hold))

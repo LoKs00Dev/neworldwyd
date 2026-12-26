@@ -8,6 +8,7 @@ const motionSize = 20
 
 // EncodeMotion builds the body of MSG_Motion (0x036A). Send with HEADER.ID = the
 // entity the effect plays on (self or an in-view mob).
+// Legacy: SendEmotion; MSG_Motion (SendFunc.cpp:933-949; Basedef.h:2085-2092).
 func EncodeMotion(motion, parm uint16) []byte {
 	b := make([]byte, motionSize-HeaderSize) // 8
 	le.PutUint16(b[0:], motion)              // Motion @body0

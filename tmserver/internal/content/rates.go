@@ -56,6 +56,7 @@ func LoadQuestRates(path string) (*QuestRates, error) {
 	return parseQuestRates(f)
 }
 
+// parseQuestRates ports ReadQuestsRate (TMSrv/CReadFiles.cpp:274-373).
 func parseQuestRates(r io.Reader) (*QuestRates, error) {
 	q := DefaultQuestRates()
 	sc := bufio.NewScanner(r)
@@ -244,6 +245,7 @@ func LoadCompRate(path string) (*CompRate, error) {
 	return parseCompRate(f)
 }
 
+// parseCompRate ports ReadCompRate (TMSrv/CReadFiles.cpp:375-589).
 func parseCompRate(r io.Reader) (*CompRate, error) {
 	c := &CompRate{rates: make(map[string]map[string]int)}
 	sc := bufio.NewScanner(r)
@@ -358,6 +360,7 @@ func asciiUpper(s string) string {
 	return string(b)
 }
 
+// parseSancRate ports ReadSancRate, without the PO_A..PL_E grades (TMSrv/CReadFiles.cpp:77-159).
 func parseSancRate(r io.Reader) (*SancRate, error) {
 	s := &SancRate{rates: sancRateDefaults}
 	sc := bufio.NewScanner(r)

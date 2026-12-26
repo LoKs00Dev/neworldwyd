@@ -268,6 +268,7 @@ const (
 	soulCD = 17
 )
 
+// applySoulScore ports Type 29 of BASE_GetCurrentScore (Basedef.cpp:4244-4416).
 func applySoulScore(e *world.Entity) {
 	if e.Soul == 0 {
 		return

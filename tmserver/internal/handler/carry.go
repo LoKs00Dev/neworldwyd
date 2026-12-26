@@ -70,6 +70,7 @@ func freeAccessibleCarry(e *world.Entity) int {
 	return n
 }
 
+// sendCarry ports SendCarry (SendFunc.cpp:1642-1667).
 func (d *Dispatcher) sendCarry(w *world.World, s *world.Session, e *world.Entity) {
 	var carry [world.MaxCarry]protocol.SelItem
 	for i := range e.Carry {

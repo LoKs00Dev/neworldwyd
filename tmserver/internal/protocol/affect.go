@@ -18,6 +18,7 @@ type AffectData struct {
 
 // EncodeSendAffect builds MSG_SendAffect (0x03B9): a full snapshot of the entity's 32
 // affect slots (empty slots = zero). Send with HEADER.ID = conn (SendFunc.cpp:1901).
+// Legacy: MSG_SendAffect (Basedef.h:2575-2579).
 func EncodeSendAffect(affects [MaxAffect]AffectData) []byte {
 	b := make([]byte, sendAffectSize-HeaderSize) // 256
 	for i, a := range affects {

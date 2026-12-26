@@ -379,6 +379,7 @@ func (d *Dispatcher) refineReject(w *world.World, s *world.Session, e *world.Ent
 }
 
 // sendSlot pushes one item slot to the client (SendItem).
+// Legacy: SendItem (SendFunc.cpp:1163-1190).
 func (d *Dispatcher) sendSlot(w *world.World, s *world.Session, place, slot int, it world.Item) {
 	w.Send(s, protocol.MsgSendItem, protocol.EncodeSendItemBody(place, slot, itemToSel(it)))
 }

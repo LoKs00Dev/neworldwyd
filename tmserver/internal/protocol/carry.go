@@ -5,6 +5,7 @@ const updateCarrySize = HeaderSize + 64*ItemSize + 4
 // EncodeUpdateCarryBody builds MSG_UpdateCarry: the full Carry[64] snapshot plus
 // carried gold. The legacy sends this after Bolsa do Andarilho changes so the
 // client recalculates which inventory pages are available.
+// Legacy: MSG_UpdateCarry (Basedef.h:1814-1821).
 func EncodeUpdateCarryBody(carry [64]SelItem, coin int32) []byte {
 	b := make([]byte, updateCarrySize-HeaderSize)
 	for i := 0; i < 64; i++ {

@@ -35,6 +35,7 @@ func NewFramer(r io.Reader) *Framer {
 // fill reads from the underlying reader until at least n bytes are buffered.
 // It returns io.EOF only when the stream ends exactly on a frame boundary with
 // nothing buffered, and io.ErrUnexpectedEOF when it ends mid-frame.
+// Legacy: CPSock::Receive and RefreshRecvBuffer (CPSock.cpp:336-347, 593-603).
 func (f *Framer) fill(n int) error {
 	for len(f.buf) < n {
 		m, err := f.r.Read(f.scratch)

@@ -192,6 +192,7 @@ func (s *Store) DonateBalance(ctx context.Context, accountID int64) (int32, erro
 // credit path the future payment webhook reuses) and returns the new balance. It
 // is a partial UPDATE — never a full-row write — so it is safe against tmServer
 // saves. Returns ErrNotFound if the account is absent.
+// Legacy: ImportDonate (DBSrv/CReadFiles.cpp:1073-1155).
 func (s *Store) CreditDonateBalance(ctx context.Context, accountID int64, amount int32, moderatorID int64, reason string) (int32, error) {
 	var newBal int32
 	err := s.inTx(ctx, func(tx pgx.Tx) error {

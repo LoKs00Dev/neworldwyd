@@ -30,6 +30,7 @@ func (g *Grid) At(x, y int) byte {
 
 // LoadGrid reads a dense dim×dim byte map and verifies its exact size (the file
 // is an asset, kept binary — data-formats.md §2).
+// Legacy: BASE_InitializeAttribute (Basedef.cpp:6963-6991).
 func LoadGrid(path string, dim int) (*Grid, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {

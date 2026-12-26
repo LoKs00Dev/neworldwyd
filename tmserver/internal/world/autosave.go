@@ -47,6 +47,7 @@ func (w *World) accountWriting(accountID int64) bool {
 // account cargo in the same transaction so a crash cannot split a deposit or
 // withdrawal. An account with a write pending is passed over: its live state may
 // be behind what is being committed. Loop-only.
+// Legacy: SaveCount pass of ProcessSecTimer (ProcessSecMinTimer.cpp:169-197).
 func (w *World) SaveNextPlayer() {
 	for range len(w.sessions) {
 		w.saveCursor = (w.saveCursor + 1) % len(w.sessions)
