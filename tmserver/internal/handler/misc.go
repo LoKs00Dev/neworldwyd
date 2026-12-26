@@ -938,7 +938,7 @@ const (
 var juliAzranFront = [2]int16{2480, 1648}
 
 // juliTeleport leva de Azran ao Gelo e de volta, de graça e sem nível mínimo,
-// com as mesmas destinações do /gelo e /azran. Durante guerra, a recusa é a do comando.
+// com as mesmas destinações do /gelo e /azran. Durante guerra, a recusa é a mesma do /gelo.
 func (d *Dispatcher) juliTeleport(w *world.World, s *world.Session, npc *world.Entity) {
 	cmd := "gelo"
 	if npc.Grade == juliToAzranGrade {
