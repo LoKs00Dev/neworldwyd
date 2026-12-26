@@ -159,6 +159,11 @@ func (d *Dispatcher) buy(w *world.World, s *world.Session, _ protocol.Header, pa
 // potionCount is POTIONCOUNT (Server.cpp:629), the sales an event NPC makes of 787/481.
 const potionCount = 10
 
+const (
+	silverBar1BiIndex     = 4011
+	silverBar1BiSellPrice = 100_000_000
+)
+
 // merchantInView is the gate _MSG_Buy.cpp:55-64 and _MSG_Sell.cpp:103-112 share:
 // only Merchant 1 trades items. Every other NPC with a Merchant tag (the skill
 // master 19, quest NPCs 100+) still opens its own window through REQShopList,
@@ -268,6 +273,10 @@ func (d *Dispatcher) sell(w *world.World, s *world.Session, _ protocol.Header, p
 		if bonus := min(int(e.Special[2])/10+6, 26); bonus >= 5 {
 			sp = int32(int64(bonus/2+50) * int64(sp) / 50)
 		}
+	}
+	// Barra de Prata (1Bi): compra a 1,5 bi, mas o NPC paga só 100 mi (pedido do usuário).
+	if index == silverBar1BiIndex {
+		sp = silverBar1BiSellPrice
 	}
 	// The village is the merchant's; a Huntress selling without one pays where she
 	// stands (the legacy reads whatever entity the client named).

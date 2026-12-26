@@ -22,6 +22,7 @@ func TestSellRules(t *testing.T) {
 		gain    int32
 	}{
 		{name: "plain sale", item: 1100, price: 400_000, sold: true, gain: 50_000},
+		{name: "silver bar 1Bi pays 100mi", item: silverBar1BiIndex, price: 1_500_000_000, sold: true, gain: silverBar1BiSellPrice},
 		{name: "potion is refused", item: 400, price: 400, vol: 1},
 		{name: "other volatile sells", item: 1100, price: 400, vol: 2, sold: true, gain: 100},
 		{name: "item 747 is refused", item: 747, price: 400},
