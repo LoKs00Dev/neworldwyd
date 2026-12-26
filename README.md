@@ -68,10 +68,8 @@ A lista detalhada está em **[docs/STATUS.md](docs/STATUS.md)**.
 ## O que falta
 
 - **`/crias`:** a fonte legada não tem a coordenada do drop.
-- **Fama das guilds:** o legado zera toda semana (domingo, 00:00); aqui não zera.
-- **Bloqueio de conta com prazo:** só existe o bloqueio sem data de fim.
 
-As regras do DBSrv legado foram revisadas em 26/12/2026; as duas últimas são diferenças achadas.
+As regras do DBSrv legado foram revisadas em 26/12/2026, e as diferenças de jogo achadas foram corrigidas.
 
 Para a lista completa função por função, rode `make port-status ARGS="-missing"`.
 

@@ -107,12 +107,12 @@ não é contado. Veja "Progresso do port" em [ARQUITETURA.md](ARQUITETURA.md).
 
 - `/crias`: não há coordenada na fonte legada.
 
-Regras do DBSrv legado, revisadas em 26/12/2026. Diferenças de jogo e administração:
+Regras do DBSrv legado, revisadas em 26/12/2026. Portadas depois da revisão:
 
-- **Fama das guilds:** o legado zera a de todas no domingo às 00:00 (`Server.cpp:2061-2083`). Aqui não zera.
-- **Bloqueio de conta com prazo:** aqui só existe o bloqueio sem data de fim.
-- **Apagar personagem:** aqui o nível 219 ou maior é recusado; no legado essa trava está comentada
-  (`CFileDB.cpp:1340-1354`).
+- Senha numérica exigida para criar, apagar, entrar com personagem e trocar o PIN.
+- Fama das guilds zerada no domingo às 00:00 (`Server.cpp:2061-2083`).
+- Bloqueio de conta com prazo: `/gm ban <nome> <dias>`.
+- Qualquer nível pode ser apagado (a trava do legado está comentada, `CFileDB.cpp:1340-1354`).
 
 Ficaram fora por não se aplicarem: transferência entre servidores, billing antigo, janelas e logs do
 Windows, a ferramenta de administração remota e o ranking de EXP em arquivo.

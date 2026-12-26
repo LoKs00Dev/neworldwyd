@@ -51,7 +51,7 @@
 ✅ /gm item \<id\> \[qtd\]: coloca um item (por índice) no seu inventário; `qtd` (1–120) cria um stack <br/>
 ✅ /gm setlevel \<n\>: sobe o seu nível para n (apenas sobe — não rebaixa) <br/>
 ✅ /gm setgold \<n\>: define o seu ouro carregado <br/>
-✅ /gm ban \<jogador|conta\>: bloqueia a conta (via `account.is_blocked`) e derruba se online <br/>
+✅ /gm ban \<jogador|conta\> [dias]: bloqueia a conta (sem dias, sem data de fim) e derruba se online <br/>
 ✅ /gm unban \<jogador|conta\>: remove o bloqueio da conta <br/>
 ✅ /gm guildname \<id\> \<nome\>: registra o nome de uma guild (issue #131; só em memória — não há fluxo de criação de guild ainda) <br/>
 ✅ /gm guildfame \<id\> \<fama\>: registra a fama de uma guild (issue #131; mesma ferramenta admin-only do legado `+guildfame set`) <br/>
