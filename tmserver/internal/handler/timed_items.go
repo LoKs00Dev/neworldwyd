@@ -44,9 +44,17 @@ func fairyDays(index int16) uint8 {
 // stampTimedItem gives a bare fairy or costume its lifetime. A costume keeps
 // the real deadline in ExpiresAt, like the Wanderer Bag, because the legacy
 // date arithmetic (BASE_SetItemDate / BASE_CheckItemDate) lands on wrong days.
+// A premium mount already has its deadline (perzenExchange) and only gains the
+// date the client shows; one without a deadline is left alone.
 func stampTimedItem(it *world.Item, now time.Time) {
 	bare := it.Effects[0].Effect == 0 && it.Effects[1].Effect == 0 && it.Effects[2].Effect == 0
-	if !bare || it.ExpiresAt != 0 {
+	if !bare {
+		return
+	}
+	if it.ExpiresAt != 0 {
+		if it.Index >= mountTimeFirst && it.Index <= mountTimeLast {
+			it.Effects = itemDateEffects(time.Unix(it.ExpiresAt, 0))
+		}
 		return
 	}
 	switch {
@@ -112,6 +120,8 @@ func (d *Dispatcher) tickTimedEquip(w *world.World, s *world.Session, e *world.E
 			} else {
 				fairyMinute(it)
 			}
+		case slot == mountEquipSlot:
+			stampTimedItem(it, now) // traded before the date was printed on it
 		}
 		if *it == before {
 			continue

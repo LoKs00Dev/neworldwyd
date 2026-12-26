@@ -1364,13 +1364,14 @@ func (d *Dispatcher) perzenExchange(w *world.World, s *world.Session, npc *world
 		return
 	}
 	// Consume the input and grant the reward mount with a 30-day expiry
-	// (BASE_SetItemDate(30); the reward items are the "X(30dias)" mounts). The expiry
-	// is enforced server-side on load (dropExpired), independent of the legacy
-	// in-item date encoding, which is UNVERIFIED.
+	// (BASE_SetItemDate(30); the reward items are the "X(30dias)" mounts). ExpiresAt
+	// is the real deadline; stampTimedItem prints it for the client.
+	now := time.Now()
 	e.Carry[slot] = world.Item{
 		Index:     reward.Index,
-		ExpiresAt: time.Now().Add(mountExpiryDays * 24 * time.Hour).Unix(),
+		ExpiresAt: now.Add(mountExpiryDays * 24 * time.Hour).Unix(),
 	}
+	stampTimedItem(&e.Carry[slot], now)
 	w.Send(s, protocol.MsgSendItem, protocol.EncodeSendItemBody(protocol.ItemPlaceCarry, slot, itemToSel(e.Carry[slot])))
 	d.log.Info("perzen exchange", "conn", s.Conn, "npc", npc.ID, "input", input, "reward", reward.Index)
 }

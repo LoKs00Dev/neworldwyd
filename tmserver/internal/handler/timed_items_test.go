@@ -30,6 +30,11 @@ func TestStampTimedItem(t *testing.T) {
 	if costume.ExpiresAt != until.Unix() || costume.Effects != itemDateEffects(until) {
 		t.Errorf("costume = %+v, want 30 days", costume)
 	}
+	mount := world.Item{Index: 3987, ExpiresAt: until.Unix()}
+	stampTimedItem(&mount, now)
+	if mount.ExpiresAt != until.Unix() || mount.Effects != itemDateEffects(until) {
+		t.Errorf("mount = %+v, want its deadline printed", mount)
+	}
 	for _, it := range []world.Item{
 		{Index: 3909}, {Index: 3980}, {Index: 4149}, // map, mount, outside the range
 		fairyTime(3900, 0, 5, 7),
@@ -104,8 +109,8 @@ func TestTickTimedEquip(t *testing.T) {
 	if !f.e.Equip[costumeEquipSlot].Empty() {
 		t.Error("expired costume still equipped")
 	}
-	if f.e.Equip[mountEquipSlot].Empty() {
-		t.Error("valid mount removed")
+	if got := f.e.Equip[mountEquipSlot]; got.Index != 3986 || got.Effects != itemDateEffects(now.Add(time.Minute)) {
+		t.Errorf("valid mount = %+v, want it kept with its date printed", got)
 	}
 
 	// A fairy equipped before this system gains its lifetime, it is not erased.

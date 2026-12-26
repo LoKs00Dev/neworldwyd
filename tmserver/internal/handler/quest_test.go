@@ -935,6 +935,10 @@ func TestPerzenExchange(t *testing.T) {
 	if idx := le16(send[4:6]); idx != reward {
 		t.Errorf("reward item = %d, want %d", idx, reward)
 	}
+	// The client reads the validity from the date effects (day, month, year).
+	if send[6] != efWDay || send[8] != efWMonth || send[10] != efYear {
+		t.Errorf("reward effects = %v, want the 30-day date", send[6:12])
+	}
 }
 
 // TestPerzenMissingItem: without the required item, the exchange is a no-op.
