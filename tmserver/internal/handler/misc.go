@@ -230,6 +230,12 @@ func (d *Dispatcher) quest(w *world.World, s *world.Session, _ protocol.Header, 
 		d.molarGargula(w, s, e, npc)
 		return
 	}
+	// Juli (Merchant 100, EF_GRADE0 12) em Azran e Juli_ (grade 11) no Gelo:
+	// conteúdo do servidor, o legado não tem esses graus (pedido do usuário).
+	if npc.Merchant == 100 && (npc.Grade == juliToIceGrade || npc.Grade == juliToAzranGrade) {
+		d.juliTeleport(w, s, npc)
+		return
+	}
 	// GUARDA_REAL_EVT1 (Merchant 100, EF_GRADE0 30): Bolsa da Sorte → Baú de
 	// Runas (issue #323, _MSG_Quest.cpp:2664).
 	if isGuardaRealNPC(npc) {
@@ -921,6 +927,33 @@ func (d *Dispatcher) capaverdeTeleport(w *world.World, s *world.Session, e, npc 
 		return
 	}
 	d.doTeleport(w, s, 2245+int16(w.Rand().Intn(5)-3), 1576+int16(w.Rand().Intn(5)-3))
+}
+
+const (
+	juliToIceGrade   = 12 // "Juli" (Azran) -> Gelo
+	juliToAzranGrade = 11 // "Juli_" (Gelo) -> Azran
+)
+
+// juliAzranFront é o canto da área (x +0..3, y +0..2) à frente da Juli de Azran.
+var juliAzranFront = [2]int16{2480, 1648}
+
+// juliTeleport leva de Azran ao Gelo e de volta, de graça e sem nível mínimo,
+// com as mesmas destinações do /gelo e /azran. Durante guerra, a recusa é a do comando.
+func (d *Dispatcher) juliTeleport(w *world.World, s *world.Session, npc *world.Entity) {
+	cmd := "gelo"
+	if npc.Grade == juliToAzranGrade {
+		cmd = "azran"
+	}
+	if d.warBlocksTeleport(w, s, cmd) {
+		return
+	}
+	dest := teleportCmds[cmd]
+	x, y := dest[0]+int16(w.Rand().Intn(3)), dest[1]+int16(w.Rand().Intn(3))
+	if cmd == "azran" { // volta para a frente da Juli de Azran (2481,1646), ao sul
+		x, y = juliAzranFront[0]+int16(w.Rand().Intn(4)), juliAzranFront[1]+int16(w.Rand().Intn(3))
+	}
+	d.doTeleport(w, s, x, y)
+	d.sendClientMessage(w, s, teleportCmdText[cmd])
 }
 
 const (

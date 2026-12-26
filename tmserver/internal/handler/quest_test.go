@@ -1586,3 +1586,30 @@ func TestKibitaCitizenshipPersistsGuildChannel(t *testing.T) {
 		t.Fatalf("guild citizen saves = %v, want [[7 1]]", db.guildCitizenSaves)
 	}
 }
+
+func TestJuliTeleports(t *testing.T) {
+	for _, tt := range []struct {
+		name  string
+		grade uint8
+		x, y  int16
+	}{
+		{"Juli para o Gelo", juliToIceGrade, 3650, 3130},
+		{"Juli_ para Azran (frente da Juli)", juliToAzranGrade, 2480, 1647},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			tmpl := questNPCTemplate("Juli", 100, tt.grade, 0)
+			db := newDB()
+			db.loadResult = baseMortalState(50)
+			addr, stop, npcID := startServerQuestNPC(t, db, tmpl)
+			defer stop()
+			c := enterWorld(t, addr)
+			defer c.Close()
+
+			questFrame(t, c, npcID)
+			body := expectAction(t, c)
+			if !inRange(body.TargetX, tt.x+2) || !inRange(body.TargetY, tt.y+2) {
+				t.Fatalf("target = %d,%d, want around %d,%d", body.TargetX, body.TargetY, tt.x, tt.y)
+			}
+		})
+	}
+}
