@@ -40,6 +40,11 @@ func (d *Dispatcher) tickWeather(w *world.World) {
 		// live value still disagrees with it (the legacy's ForceWeather !=
 		// CurrentWeather guard).
 		if d.events.forceWeather == d.events.weather {
+			// Natal: a neve sumia no cliente com o clima ainda fixado aqui; reenvia a cada 12 s
+			// para a neve voltar sozinha (pedido do usuário, não existe no legado).
+			if d.natalOn {
+				d.broadcastWeather(w)
+			}
 			return
 		}
 		d.setWeather(w, d.events.forceWeather)

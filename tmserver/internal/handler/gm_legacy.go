@@ -401,6 +401,9 @@ func (d *Dispatcher) legacyGMSet(w *world.World, s *world.Session, e *world.Enti
 		return true
 	case "gate", "destroygate", "cgate", "ngate", "ogate", "closearmia", "openarmia", "mgate":
 		return d.gmGateCommand(w, s, field, num)
+	case "natal": // +set natal <0|1>: neve fixa (gm_natal.go; não existe no legado)
+		d.gmNatal(w, s, v != 0)
+		return true
 	case "dungeonevent": // +set dungeonevent <0|1> (imple.cpp:1041)
 		d.noDungeonEvent = v == 0
 		if v != 0 {

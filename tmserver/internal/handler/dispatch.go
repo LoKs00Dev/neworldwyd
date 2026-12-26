@@ -227,6 +227,7 @@ type Dispatcher struct {
 	expRatePct          int                          // server-wide monster EXP rate (0 = 100)
 	dropRatePct         int                          // server-wide mob item drop chance (0 = 100)
 	noDungeonEvent      bool                         // +set dungeonevent 0 (DUNGEONEVENT defaults to 1, Server.cpp:621)
+	natalOn             bool                         // +set natal 1 ativo: neve fixa, reenviada em tickWeather
 	fameSaving          map[uint16]bool              // guilds with a fame save in flight
 	kefra               kefraRuntime                 // loop-owned weekly event I/O tracking
 	medalSerial         uint16                       // reserved Medalha do Mestre serial (0 = none)

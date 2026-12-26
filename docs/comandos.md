@@ -118,6 +118,7 @@ Lista dos comandos que o `tmserver` aceita, com a função de cada um. Atualizad
 | `champ <zona> <guild>` | A guild vira dona da cidade (`imple.cpp:1052`). |
 | `chall <zona> <guild>` | A guild desafia a cidade (`imple.cpp:1052`). |
 | `dungeonevent <0\|1>` | Liga ou desliga o evento do calabouço (`imple.cpp:1041`). Só age com blocos de `MinuteGenerate` 3800 ou mais. |
+| `natal <0\|1>` | Liga ou desliga o Natal: neve fixa para todos, até reiniciar o servidor (não existe no legado). |
 | `gate <item> <x> <y> <rotação>` | Cria um portão. |
 | `destroygate <id>` | Remove o portão. |
 | `cgate <id>` | Tranca o portão. |
