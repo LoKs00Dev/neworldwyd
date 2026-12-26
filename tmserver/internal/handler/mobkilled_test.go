@@ -270,7 +270,7 @@ func TestMobKilledFullCarryLosesCommonDrop(t *testing.T) {
 }
 
 func TestMobKilledRejectsNonDroppableCatalogEntries(t *testing.T) {
-	for _, index := range []int16{390, 454, 30000} {
+	for _, index := range []int16{390, 454, itemBolsaDaSorte, 30000} {
 		t.Run(fmt.Sprintf("item_%d", index), func(t *testing.T) {
 			d, w, killer := mobKilledWorld(t)
 			mobID := w.SpawnMob(mobTemplateWithDrop(11, world.Item{Index: index}), 6, 5)

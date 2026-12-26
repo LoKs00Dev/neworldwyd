@@ -17,6 +17,10 @@ const (
 	carbuncleAffectTime  = 400
 	carbuncleAffectLevel = 100
 
+	// Server rule, not legacy: the Ajudante buffs last 120 seconds, whatever the
+	// general cast-affect duration policy says.
+	carbuncleBuffSeconds = 120
+
 	// mobSkillBarOffset is STRUCT_MOB.SkillBar[4] in the 816-byte template.
 	mobSkillBarOffset = 796
 	skillBarEmpty     = 255
@@ -41,9 +45,11 @@ func (d *Dispatcher) carbuncleWind(w *world.World, s *world.Session, e, npc *wor
 		d.sendNPCChatText(w, s, npc.ID, msgLevelLimit2)
 		return
 	}
+	ticks := AffectTicksFromSeconds(carbuncleBuffSeconds)
+	dur := world.AffectDuration{MinTicks: ticks, MaxTicks: ticks}
 	for slot, skill := range carbuncleSkills {
 		if npcSkillBar(npc, slot) != skillBarEmpty {
-			d.questAffect(e, skill, carbuncleAffectTime, carbuncleAffectLevel)
+			d.questAffectFor(e, skill, carbuncleAffectTime, carbuncleAffectLevel, dur)
 		}
 	}
 	d.refreshScore(e)

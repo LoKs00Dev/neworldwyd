@@ -58,6 +58,11 @@ func TestCarbuncleWindAjudante(t *testing.T) {
 					if got := e.HasAffect(uint8(sp.AffectType)); got != tt.wantBuffs {
 						t.Errorf("skill %d affect %d present = %v, want %v", skill, sp.AffectType, got, tt.wantBuffs)
 					}
+					for _, af := range e.Affect {
+						if tt.wantBuffs && int(af.Type) == sp.AffectType && af.Time != 15 {
+							t.Errorf("skill %d time = %d ticks, want 15 (120 s)", skill, af.Time)
+						}
+					}
 				}
 				if got := w.SentOfType(s, protocol.MsgMessageChat) - says; got < 1 {
 					t.Errorf("NPC lines = %d, want at least 1", got)

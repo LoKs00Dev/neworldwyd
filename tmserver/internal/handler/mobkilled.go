@@ -135,7 +135,8 @@ func (d *Dispatcher) mobKilled(w *world.World, killer, mob *world.Entity) {
 		it := mob.Carry[slot]
 		// MobKilled.cpp only admits real droppable catalog entries here. Low
 		// indices are internal/legacy objects and 454 is explicitly suppressed.
-		if it.Index <= 390 || int(it.Index) >= maxItemList || it.Index == 454 {
+		// Server rule, not legacy: the Bolsa da Sorte no longer drops.
+		if it.Index <= 390 || int(it.Index) >= maxItemList || it.Index == 454 || it.Index == itemBolsaDaSorte {
 			continue
 		}
 		rate := loot.ScaleDropRate(slot, loot.EffectiveDropRate(slot, int(reward.EquipDropBonus), int(mob.Level)), d.effectiveDropRatePct())

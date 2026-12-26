@@ -200,6 +200,11 @@ func (d *Dispatcher) newbiePutItem(w *world.World, s *world.Session, e *world.En
 // questAffect is the legacy SetAffect(conn, skill, time, level) the quest NPCs
 // use to buff the player, reading the affect from the skill catalog.
 func (d *Dispatcher) questAffect(e *world.Entity, skill, delay, level int) {
+	d.questAffectFor(e, skill, delay, level, d.affectDur)
+}
+
+// questAffectFor is questAffect with its own duration policy.
+func (d *Dispatcher) questAffectFor(e *world.Entity, skill, delay, level int, dur world.AffectDuration) {
 	if d.spells == nil {
 		return
 	}
@@ -207,5 +212,5 @@ func (d *Dispatcher) questAffect(e *world.Entity, skill, delay, level int) {
 	if !ok {
 		return
 	}
-	e.SetAffect(sp.AffectType, sp.AffectValue, sp.AffectTime, sp.Aggressive, delay, level, d.affectDur)
+	e.SetAffect(sp.AffectType, sp.AffectValue, sp.AffectTime, sp.Aggressive, delay, level, dur)
 }
