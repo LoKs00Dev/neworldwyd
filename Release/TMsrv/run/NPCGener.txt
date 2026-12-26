@@ -78463,7 +78463,7 @@
 // ********************************************
 #	[2743]
 	MinuteGenerate:	-1
-	MaxNumMob:	2
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Guarda_do_Rei
@@ -78492,7 +78492,7 @@
 // ********************************************
 #	[2744]
 	MinuteGenerate:	10
-	MaxNumMob:	2
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Guarda_do_Rei
@@ -78521,7 +78521,7 @@
 // ********************************************
 #	[2745]
 	MinuteGenerate:	-1
-	MaxNumMob:	2
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Guarda_do_Rei
@@ -79586,7 +79586,7 @@
 	MaxGroup:	0
 	Leader:		Torre_Guardia_
 	Follower:	Torre_Guardia_
-	RouteType:	1
+	RouteType:	0
 	Formation:	0
 	StartX:		1734
 	StartY:		1879
@@ -79600,7 +79600,7 @@
 	Segment2Wait:	8
 	DestX:		1734
 	DestY:		1879
-	DestRange:	1
+	DestRange:	0
 	DestWait:	10
 
 
@@ -81285,7 +81285,7 @@
 	MaxGroup:	0
 	Leader:		Torre_Guardia
 	Follower:	Torre_Guardia
-	RouteType:	1
+	RouteType:	0
 	Formation:	0
 	StartX:		1734
 	StartY:		1573
@@ -81299,7 +81299,7 @@
 	Segment2Wait:	8
 	DestX:		1734
 	DestY:		1573
-	DestRange:	1
+	DestRange:	0
 	DestWait:	10
 
 
@@ -108758,13 +108758,13 @@
 	MaxGroup:	0
 	Leader:		Torre_Guardia_
 	Follower:	Torre_Guardia_
-	RouteType:	1
+	RouteType:	0
 	Formation:	0
 	StartX:		1755
 	StartY:		1880
 	DestX:		1755
 	DestY:		1880
-	DestRange:	1
+	DestRange:	0
 	DestWait:	10
 
 
@@ -108777,13 +108777,13 @@
 	MaxGroup:	0
 	Leader:		Torre_Guardia_
 	Follower:	Torre_Guardia_
-	RouteType:	1
+	RouteType:	0
 	Formation:	0
 	StartX:		1685
 	StartY:		1880
 	DestX:		1685
 	DestY:		1880
-	DestRange:	1
+	DestRange:	0
 	DestWait:	10
 
 
@@ -108796,13 +108796,13 @@
 	MaxGroup:	0
 	Leader:		Torre_Guardia_
 	Follower:	Torre_Guardia_
-	RouteType:	1
+	RouteType:	0
 	Formation:	0
 	StartX:		1685
 	StartY:		1867
 	DestX:		1685
 	DestY:		1867
-	DestRange:	1
+	DestRange:	0
 	DestWait:	10
 
 
@@ -108815,13 +108815,13 @@
 	MaxGroup:	0
 	Leader:		Torre_Guardia
 	Follower:	Torre_Guardia
-	RouteType:	1
+	RouteType:	0
 	Formation:	0
 	StartX:		1685
 	StartY:		1587
 	DestX:		1685
 	DestY:		1587
-	DestRange:	1
+	DestRange:	0
 	DestWait:	10
 
 
@@ -108834,13 +108834,13 @@
 	MaxGroup:	0
 	Leader:		Torre_Guardia
 	Follower:	Torre_Guardia
-	RouteType:	1
+	RouteType:	0
 	Formation:	0
 	StartX:		1685
 	StartY:		1575
 	DestX:		1685
 	DestY:		1575
-	DestRange:	1
+	DestRange:	0
 	DestWait:	10
 
 
@@ -108853,13 +108853,13 @@
 	MaxGroup:	0
 	Leader:		Torre_Guardia
 	Follower:	Torre_Guardia
-	RouteType:	1
+	RouteType:	0
 	Formation:	0
 	StartX:		1755
 	StartY:		1573
 	DestX:		1755
 	DestY:		1573
-	DestRange:	1
+	DestRange:	0
 	DestWait:	10
 
 
@@ -156010,7 +156010,7 @@
 // ********************************************
 #	[5992]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		ForeLearner
@@ -156073,7 +156073,7 @@
 // ********************************************
 #	[5995]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Torcedor
@@ -156094,7 +156094,7 @@
 // ********************************************
 #	[5996]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Torcedor_
@@ -156115,7 +156115,7 @@
 // ********************************************
 #	[5997]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Torcedor__
@@ -156136,7 +156136,7 @@
 // ********************************************
 #	[5998]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Torcedor___
@@ -156157,7 +156157,7 @@
 // ********************************************
 #	[5999]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Pescador
@@ -157435,7 +157435,7 @@
 // ********************************************
 #	[6062]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Cap_Rowena
@@ -157453,7 +157453,7 @@
 // ********************************************
 #	[6063]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		God_of_War
@@ -157472,7 +157472,7 @@
 // ********************************************
 #	[6064]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Acessorios
@@ -157492,7 +157492,7 @@
 // ********************************************
 #	[6065]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Acessorios2
@@ -157512,7 +157512,7 @@
 // ********************************************
 #	[6066]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Acessorios3
@@ -157532,7 +157532,7 @@
 // ********************************************
 #	[6067]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Acessorios4
@@ -157551,7 +157551,7 @@
 // ********************************************
 #	[6068]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Trajes2
@@ -157571,7 +157571,7 @@
 // ********************************************
 #	[6069]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Runas_Joias
@@ -157591,7 +157591,7 @@
 // ********************************************
 #	[6070]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Arma_Arch
@@ -157611,7 +157611,7 @@
 // ********************************************
 #	[6071]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Evolucao
@@ -157631,7 +157631,7 @@
 // ********************************************
 #	[6072]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Arma_Mortal
@@ -157652,7 +157652,7 @@
 // ********************************************
 #	[6073]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Montarias
@@ -157672,7 +157672,7 @@
 // ********************************************
 #	[6074]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Tintas
@@ -157692,7 +157692,7 @@
 // ********************************************
 #	[6075]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Evento
@@ -157713,7 +157713,7 @@
 // ********************************************
 #	[6076]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Gold
@@ -157733,7 +157733,7 @@
 // ********************************************
 #	[6077]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Acessorios6
@@ -157752,7 +157752,7 @@
 	// ********************************************
 #	[6078]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Trajes
@@ -157772,7 +157772,7 @@
 // ********************************************
 #	[6079]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Entradas
@@ -157792,7 +157792,7 @@
 // ********************************************
 #	[6080]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Fadas
@@ -157812,7 +157812,7 @@
 // ********************************************
 #	[6081]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Curandeiro
@@ -157874,7 +157874,7 @@
 // ********************************************
 #	[6084]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Guarda_da_Sorte
@@ -158015,7 +158015,7 @@
 // ********************************************
 #	[6090]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Set_BM
@@ -158036,7 +158036,7 @@
 // ********************************************
 #	[6091]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Set_FM
@@ -158057,7 +158057,7 @@
 // ********************************************
 #	[6092]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Set_HT
@@ -158078,7 +158078,7 @@
 // ********************************************
 #	[6093]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Set_TK
@@ -158099,7 +158099,7 @@
 // ********************************************
 #	[6094]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Acessorios5
@@ -158200,7 +158200,7 @@
 // ********************************************
 #	[6098]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		AcessoriosErion
@@ -158220,7 +158220,7 @@
 // ********************************************
 #	[6099]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Set_TK_Erion
@@ -158240,7 +158240,7 @@
 // ********************************************
 #	[6100]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Set_BM_Erion
@@ -158260,7 +158260,7 @@
 // ********************************************
 #	[6101]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Set_HT_Erion
@@ -158280,7 +158280,7 @@
 // ********************************************
 #	[6102]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Set_FM_Erion
@@ -158300,7 +158300,7 @@
 // ********************************************
 #	[6103]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Ferreiro_Azran
@@ -158320,7 +158320,7 @@
 // ********************************************
 #	[6104]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Rainy_Azran
@@ -158340,7 +158340,7 @@
 // ********************************************
 #	[6105]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Rapein_Azran
@@ -158360,7 +158360,7 @@
 // ********************************************
 #	[6106]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Arnod_Azran
@@ -158380,7 +158380,7 @@
 // ********************************************
 #	[6107]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		ArmaMortalAzran
@@ -158400,7 +158400,7 @@
 // ********************************************
 #	[6108]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		ArmaArchAzran
@@ -158420,7 +158420,7 @@
 // ********************************************
 #	[6109]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Arma_SemiDeus
@@ -158440,7 +158440,7 @@
 // ********************************************
 #	[6110]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		DonatesBars
@@ -158489,7 +158489,7 @@
 // ********************************************
 #	[6073]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Montarias_2
