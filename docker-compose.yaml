@@ -9,8 +9,16 @@
 #   docker compose -f docker-compose.yaml -f docker-compose.mtls.yaml up --build
 #
 # Secrets (DB DSN) come from the environment, never hardcoded in code.
+# Keep each service's log to 5 files of 10 MB; the default grows without limit.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
 services:
   db:
+    logging: *logging
     restart: unless-stopped
     image: postgres:17-alpine
     environment:
@@ -23,6 +31,7 @@ services:
       - pgdata:/var/lib/postgresql/data
 
   dbserver:
+    logging: *logging
     build:
       context: .
       args:
@@ -39,6 +48,7 @@ services:
       - "7514"
 
   binserver:
+    logging: *logging
     restart: unless-stopped
     build:
       context: .
@@ -51,6 +61,7 @@ services:
       - "3000"
 
   webserver:
+    logging: *logging
     restart: unless-stopped
     build:
       context: .
@@ -80,6 +91,7 @@ services:
       - "${NWYD_WEB_BIND:-127.0.0.1}:7600:7600"
 
   tmserver:
+    logging: *logging
     restart: unless-stopped
     # SIGTERM starts a 30s in-game maintenance countdown, then saves and closes.
     stop_grace_period: 45s
@@ -115,6 +127,38 @@ services:
     ports:
       - "8281:8281"            # TMSrv CPSock client edge (game)
       - "80:80"                # channel-status HTTP (serv00.htm), real WYD uses :80
+
+  # Database dump every 6 hours into ./backups/auto, kept for 14 days. It is on
+  # the same disk as the database: copy it elsewhere to survive a disk failure.
+  # Restore: pg_restore -U postgres -d postgres --clean --if-exists <file>
+  backup:
+    logging: *logging
+    image: postgres:17-alpine
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:-dev}
+      TZ: ${NWYD_TZ:-America/Sao_Paulo}
+    volumes:
+      - ./backups/auto:/backups
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        while true; do
+          f=/backups/db-$$(date +%Y%m%d-%H%M).dump
+          if pg_dump -h db -U postgres -Fc -f "$$f.tmp" postgres && mv "$$f.tmp" "$$f"; then
+            echo "backup ok: $$f"
+            find /backups -name 'db-*.dump' -mtime +14 -delete
+            wait=21600
+          else
+            echo "backup FAILED" >&2
+            rm -f "$$f.tmp"
+            wait=300  # the database may still be starting
+          fi
+          sleep $$wait
+        done
 
 volumes:
   pgdata:

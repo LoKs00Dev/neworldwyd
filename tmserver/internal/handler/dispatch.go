@@ -236,6 +236,7 @@ type Dispatcher struct {
 	heights             *content.Grid                // baked walkability grid (mob pathfinding)
 	attrs               *content.Grid                // raw AttributeMap (training-grounds bit)
 	now                 func() time.Time             // wall clock for calendar-gated guild ops
+	failsCleared        time.Time                    // last wrong-password lockout reset
 	fameCheck           time.Time                    // last weekly guild fame reset check
 	tickCount           int                          // loop-only tick counter (affect sweep phase)
 	affectDur           world.AffectDuration         // cast-affect duration tuning (issue #229)

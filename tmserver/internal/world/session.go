@@ -126,6 +126,7 @@ type Session struct {
 	Slot            int
 	Mode            Mode
 	IP              string
+	seq             uint64          // accept order
 	CrackError      int             // anti-cheat violation count (CUser.NumError)
 	Whisper         bool            // true blocks incoming whispers
 	LastWhisperFrom string          // who last whispered to this player; "/r" replies there (legacy LastChat)

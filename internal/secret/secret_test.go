@@ -1,6 +1,9 @@
 package secret
 
-import "testing"
+import (
+	"testing"
+	"time"
+)
 
 func TestHashVerifyRoundTrip(t *testing.T) {
 	const pw = "s3cr3t-pass"
@@ -55,4 +58,26 @@ func TestVerifyMalformedHash(t *testing.T) {
 			t.Errorf("expected error for malformed hash %q", bad)
 		}
 	}
+}
+
+func TestDerivationsWaitForASlot(t *testing.T) {
+	for range cap(slots) {
+		slots <- struct{}{}
+	}
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		if _, err := HashSecret("x"); err != nil {
+			t.Error(err)
+		}
+	}()
+	select {
+	case <-done:
+		t.Error("derived with every slot taken")
+	case <-time.After(500 * time.Millisecond):
+	}
+	for range cap(slots) {
+		<-slots
+	}
+	<-done
 }

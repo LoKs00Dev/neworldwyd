@@ -572,6 +572,9 @@ func (s *Server) SaveCastleQuestState(ctx context.Context, req *dbv1.SaveCastleQ
 	return &dbv1.SaveCastleQuestStateResponse{Ok: true}, nil
 }
 
+// startingCoin is the gold in a new character's inventory (owner request, 27/12).
+const startingCoin = 1000
+
 // CreateCharacter creates a character in a free slot. A taken slot/name (unique
 // violation) returns ok=false, not an error.
 func (s *Server) CreateCharacter(ctx context.Context, req *dbv1.CreateCharacterRequest) (*dbv1.CreateCharacterResponse, error) {
@@ -589,7 +592,7 @@ func (s *Server) CreateCharacter(ctx context.Context, req *dbv1.CreateCharacterR
 		Level:       0,
 		Str:         12, Int: 12, Dex: 12, Con: 12,
 		MaxHp: 100, Hp: 100, MaxMp: 100, Mp: 100,
-		Coin:  1000000,           // starting gold (so the shop is usable)
+		Coin:  startingCoin,
 		SaveX: 2096, SaveY: 2096, // matches the BaseMob template spawn
 		PKPoint: pkPointNeutral, // Pontos Caos: a fresh character starts clean (issue #210)
 		// Empty hotbar (255 = no skill), like CFileDB.cpp:979/1550; zeros would
@@ -622,7 +625,7 @@ func (s *Server) CreateArchCharacter(ctx context.Context, req *dbv1.CreateArchCh
 		Level:       0, // the Arch twin also starts from g_pBaseSet (CFileDB.cpp:1448)
 		Str:         12, Int: 12, Dex: 12, Con: 12,
 		MaxHp: 100, Hp: 100, MaxMp: 100, Mp: 100,
-		Coin:  1000000,
+		Coin:  startingCoin,
 		SaveX: 2096, SaveY: 2096,
 		PKPoint: pkPointNeutral, // Pontos Caos: a fresh character starts clean (issue #210)
 		// Empty hotbar (255 = no skill), like CFileDB.cpp:979/1550; zeros would

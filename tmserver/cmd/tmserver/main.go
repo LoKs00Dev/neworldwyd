@@ -391,7 +391,13 @@ func run(logger *slog.Logger) error {
 		ShutdownGrace:  1500 * time.Millisecond,
 	}, logger, persist, dispatch.Handle)
 	// Mob-AI pulse: monsters acquire/chase/melee nearby players each tick (mobai.go).
-	w.SetTickHandler(world.DefaultMobTick, dispatch.Tick)
+	online := &onlineStats{}
+	w.SetTickHandler(world.DefaultMobTick, func(w *world.World) {
+		dispatch.Tick(w)
+		n := 0
+		w.ForEachPlayer(func(*world.Session, *world.Entity) { n++ })
+		online.set(n, time.Now())
+	})
 	// Party teardown on disconnect: unlink the party bond and reap the summons
 	// before the slot is freed (party.go SessionEnd).
 	w.SetSessionEndHandler(dispatch.SessionEnd)
@@ -424,7 +430,7 @@ func run(logger *slog.Logger) error {
 		if *contentDir != "" {
 			markDir = filepath.Join(*contentDir, "Common", "GuildMarks")
 		}
-		go serveStatusHTTP(ctx, *statusAddr, statusFile, markDir, logger)
+		go serveStatusHTTP(ctx, *statusAddr, statusFile, markDir, online, logger)
 	}
 
 	// Populate the world with NPCs/monsters from NPCGener.txt (before Serve starts
@@ -688,13 +694,14 @@ func guildMarkID(name string) (int, bool) {
 // serveStatusHTTP runs the channel-status web server (serv00.htm). It answers any
 // path with the status page so the client's GET succeeds regardless of the exact
 // file it asks for. The body is read per request so it can be edited live.
-func serveStatusHTTP(ctx context.Context, addr, statusFile, markDir string, logger *slog.Logger) {
+func serveStatusHTTP(ctx context.Context, addr, statusFile, markDir string, online http.Handler, logger *slog.Logger) {
 	defaultBody := []byte("4\r\n-1\r\n-1\r\n-1\r\n-1\r\n-1\r\n-1\r\n-1\r\n-1\r\n-1\r\n")
 	mux := http.NewServeMux()
 	// Guild marks: the client downloads "c<group 2><channel 2><guild 4>.bmp" (a 16x12
 	// 24-bit BMP, TMFieldScene.cpp:22731) from the URL of string 377 (_NN_GuildmarkURL).
 	// Files live in <content>/Common/GuildMarks/<guild id>.bmp; the group and channel
 	// digits are ignored so one file serves every channel.
+	mux.Handle("/online", online)
 	mux.HandleFunc("/img/guilds/", func(w http.ResponseWriter, r *http.Request) {
 		id, ok := guildMarkID(path.Base(r.URL.Path))
 		if !ok || markDir == "" {
@@ -721,7 +728,7 @@ func serveStatusHTTP(ctx context.Context, addr, statusFile, markDir string, logg
 		_, _ = w.Write(body)
 		logger.Info("served status (http)", "ip", r.RemoteAddr, "req", r.Method+" "+r.URL.Path)
 	})
-	srv := &http.Server{Addr: addr, Handler: mux}
+	srv := &http.Server{Addr: addr, Handler: mux, ReadHeaderTimeout: 10 * time.Second}
 	go func() { <-ctx.Done(); _ = srv.Close() }()
 	logger.Info("status server listening", "addr", addr)
 	if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {

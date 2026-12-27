@@ -223,3 +223,14 @@ func (d *Dispatcher) selCharsFrom(chars []world.CharSummary) []protocol.SelChar 
 	}
 	return out
 }
+
+// clearFailedLogins forgets the wrong-password counts every 10 minutes
+// (TMSrv/ProcessSecMinTimer.cpp:2645-2646).
+func (d *Dispatcher) clearFailedLogins() {
+	now := d.now()
+	if now.Sub(d.failsCleared) < 10*time.Minute {
+		return
+	}
+	d.failsCleared = now
+	clear(d.fails)
+}

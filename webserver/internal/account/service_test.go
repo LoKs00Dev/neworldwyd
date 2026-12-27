@@ -262,11 +262,11 @@ func TestChangePassword(t *testing.T) {
 
 func TestStarterCargo(t *testing.T) {
 	items := starterCargo()
-	if len(items) != 11 || items[0].Index != 4130 {
-		t.Fatalf("starter cargo = %+v, want sphere + 10 chests", items)
+	if len(items) != 11 || items[10].Index != 4129 {
+		t.Fatalf("starter cargo = %+v, want 10 chests + sphere", items)
 	}
 	for i, it := range items {
-		if it.Slot != i || it.Eff1 != 127 || it.EffV1 != 1 || (i > 0 && it.Index != 4144) {
+		if it.Slot != i || it.Eff1 != 127 || it.EffV1 != 1 || (i < 10 && it.Index != 4144) {
 			t.Errorf("item %d = %+v", i, it)
 		}
 	}

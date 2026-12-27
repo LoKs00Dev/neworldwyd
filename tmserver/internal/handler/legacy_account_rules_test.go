@@ -78,6 +78,28 @@ func TestGuildFameWeeklyReset(t *testing.T) {
 	}
 }
 
+// The wrong-password lockout is cleared every 10 minutes
+// (TMSrv/ProcessSecMinTimer.cpp:2645-2646); without it three typos, or a
+// stranger's, keep the account locked until a restart.
+func TestFailedLoginsClearEveryTenMinutes(t *testing.T) {
+	d := New(Config{})
+	now := time.Date(2026, 12, 27, 12, 0, 0, 0, time.Local)
+	d.now = func() time.Time { return now }
+	d.clearFailedLogins()
+	d.fails["victim"] = 3
+
+	now = now.Add(9 * time.Minute)
+	d.clearFailedLogins()
+	if d.fails["victim"] != 3 {
+		t.Fatalf("fails = %d after 9 min, want 3", d.fails["victim"])
+	}
+	now = now.Add(time.Minute)
+	d.clearFailedLogins()
+	if d.fails["victim"] != 0 {
+		t.Errorf("fails = %d after 10 min, want 0", d.fails["victim"])
+	}
+}
+
 // /gm ban <name> <days> blocks until a date; an invalid duration applies nothing.
 func TestGMBanDays(t *testing.T) {
 	db := gmDB()

@@ -26,6 +26,16 @@ type argonParams struct {
 // defaultArgon follows OWASP's argon2id guidance (64 MiB, t=1, p=4).
 var defaultArgon = argonParams{memory: 64 * 1024, time: 1, threads: 4, keyLen: 32, saltLen: 16}
 
+// slots caps concurrent derivations: each one holds 64 MiB, and unbounded
+// logins exhausted the host's RAM in a load test. Callers queue for a slot.
+var slots = make(chan struct{}, 4)
+
+func derive(plain, salt []byte, time, memory uint32, threads uint8, keyLen uint32) []byte {
+	slots <- struct{}{}
+	defer func() { <-slots }()
+	return argon2.IDKey(plain, salt, time, memory, threads, keyLen)
+}
+
 // HashSecret returns an argon2id PHC-encoded hash of plain, or "" when plain is
 // empty (an unset secret — e.g. no block password). A fresh random salt is used
 // per call, so the same input yields different hashes.
@@ -37,7 +47,7 @@ func HashSecret(plain string) (string, error) {
 	if _, err := rand.Read(salt); err != nil {
 		return "", fmt.Errorf("secret: generate salt: %w", err)
 	}
-	h := argon2.IDKey([]byte(plain), salt, defaultArgon.time, defaultArgon.memory, defaultArgon.threads, defaultArgon.keyLen)
+	h := derive([]byte(plain), salt, defaultArgon.time, defaultArgon.memory, defaultArgon.threads, defaultArgon.keyLen)
 	b64 := base64.RawStdEncoding
 	return fmt.Sprintf("$argon2id$v=%d$m=%d,t=%d,p=%d$%s$%s",
 		argon2.Version, defaultArgon.memory, defaultArgon.time, defaultArgon.threads,
@@ -93,6 +103,6 @@ func VerifySecret(plain, phc string) (bool, error) {
 		return false, fmt.Errorf("%w: hash: %v", ErrBadHash, err)
 	}
 
-	got := argon2.IDKey([]byte(plain), salt, time, memory, threads, uint32(len(want)))
+	got := derive([]byte(plain), salt, time, memory, threads, uint32(len(want)))
 	return subtle.ConstantTimeCompare(got, want) == 1, nil
 }

@@ -60,22 +60,22 @@ const (
 	minPassLen = 4
 )
 
-// Starter cargo, once per account (owner request, 11/12): the Esfera da Sorte (A)
-// and ten Baús de Experiência, untradable. The class templates used to hand both
+// Starter cargo, once per account (owner request, 27/12): ten Baús de
+// Experiência and then one Esfera da Sorte (M), untradable. The class templates used to hand both
 // to every new character (grantStarterCarry skips them now).
 const (
-	itemEsferaSorteA = 4130
+	itemEsferaSorteM = 4129
 	itemBauExp       = 4144
 	effNoTrade       = 127 // EF_NOTRADE
 	starterBauCount  = 10
 )
 
 func starterCargo() []domain.Item {
-	items := []domain.Item{{Slot: 0, Index: itemEsferaSorteA, Eff1: effNoTrade, EffV1: 1}}
-	for i := 1; i <= starterBauCount; i++ {
+	var items []domain.Item
+	for i := range starterBauCount {
 		items = append(items, domain.Item{Slot: i, Index: itemBauExp, Eff1: effNoTrade, EffV1: 1})
 	}
-	return items
+	return append(items, domain.Item{Slot: starterBauCount, Index: itemEsferaSorteM, Eff1: effNoTrade, EffV1: 1})
 }
 
 // Create registers a new account. The name is canonicalized to lowercase; the

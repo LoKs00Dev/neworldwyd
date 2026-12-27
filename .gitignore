@@ -293,3 +293,6 @@ Release/**/Log/
 Release/**/DayLog/
 Release/**/chat_log/
 Release/**/item_log/
+
+# Database dumps (compose service "backup")
+backups/

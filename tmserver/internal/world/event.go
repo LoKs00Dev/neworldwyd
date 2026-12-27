@@ -39,6 +39,7 @@ type connectEvent struct {
 }
 
 func (e connectEvent) apply(w *World) {
+	w.shedPendingLogin()
 	conn := w.allocConn()
 	if conn < 0 {
 		w.log.Warn("server full; rejecting connection", "ip", e.ip)
@@ -53,6 +54,8 @@ func (e connectEvent) apply(w *World) {
 		out:     newOutQueue(),
 		closeCh: make(chan struct{}),
 	}
+	w.accepted++
+	s.seq = w.accepted
 	w.sessions[conn] = s
 	w.entities[conn] = &Entity{ID: conn, Mode: MobUserDock}
 	go w.readLoop(s)
@@ -287,4 +290,25 @@ func (w *World) writeFrame(s *Session, of outFrame) bool {
 		return false
 	}
 	return true
+}
+
+// shedPendingLogin closes the oldest connection still without an account when
+// the cap is reached, making room for the one being accepted. Per-IP limits
+// would not work: behind Docker's NAT every player has the same address.
+func (w *World) shedPendingLogin() {
+	var oldest *Session
+	pending := 0
+	for _, s := range w.sessions {
+		if s == nil || s.AccountID != 0 {
+			continue
+		}
+		pending++
+		if oldest == nil || s.seq < oldest.seq {
+			oldest = s
+		}
+	}
+	if pending >= w.cfg.MaxPendingLogins {
+		w.log.Warn("too many connections without login; closing the oldest", "conn", oldest.Conn, "ip", oldest.IP, "pending", pending)
+		w.removeSession(oldest)
+	}
 }

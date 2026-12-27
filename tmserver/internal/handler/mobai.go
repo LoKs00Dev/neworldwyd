@@ -52,6 +52,7 @@ func (d *Dispatcher) Tick(w *world.World) {
 		w.SaveNextPlayer()
 	}
 	d.resetGuildFameWeekly(w)
+	d.clearFailedLogins()
 	d.tickKefra(w)
 	d.tickNightmare(w)
 	d.tickRuneQuest(w)

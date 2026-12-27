@@ -103,6 +103,10 @@ type Config struct {
 	// this long. CheckIdle (Server.cpp:4759): 720 SecCounter ticks of 500 ms.
 	// 0 means the legacy 6 minutes.
 	IdleTimeout time.Duration
+	// MaxPendingLogins caps the connections that have not logged in yet; past
+	// it the oldest one is closed, so idle sockets cannot fill the player
+	// slots. 0 means 100.
+	MaxPendingLogins int
 
 	// ItemRanges maps item index → its catalog EF_RANGE value (content
 	// ItemList.Ranges). SpawnMob uses it to derive a mob's attack reach from its
@@ -127,11 +131,12 @@ type Config struct {
 // World holds all mutable game state. Every field is touched only by Run's
 // goroutine (and by helpers it calls). Do not access from other goroutines.
 type World struct {
-	cfg     Config
-	log     *slog.Logger
-	persist Persistence
-	billing Billing
-	handler Handler
+	accepted uint64 // connections accepted so far, to age the pending ones
+	cfg      Config
+	log      *slog.Logger
+	persist  Persistence
+	billing  Billing
+	handler  Handler
 
 	sessions []*Session    // index = conn ∈ [0, MaxUser)
 	entities []*Entity     // index space shared with players (domain-model.md §1)
@@ -219,6 +224,9 @@ func New(cfg Config, log *slog.Logger, persist Persistence, handler Handler) *Wo
 	}
 	if cfg.EventQueue <= 0 {
 		cfg.EventQueue = 1024
+	}
+	if cfg.MaxPendingLogins <= 0 {
+		cfg.MaxPendingLogins = 100
 	}
 	if cfg.IdleTimeout <= 0 {
 		cfg.IdleTimeout = 6 * time.Minute
