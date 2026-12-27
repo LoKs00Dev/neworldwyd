@@ -151,6 +151,32 @@ func TestSeedNPCDefinitionsIdempotent(t *testing.T) {
 	}
 }
 
+// Renaming the NPC of a NPCGener.txt block changes its slug. The old content row
+// must give the block up, or the seed fails and dbServer never starts.
+func TestSeedNPCDefinitionsReplacesRenamedBlock(t *testing.T) {
+	ctx := context.Background()
+	pool := testPool(t)
+	if err := Migrate(ctx, pool); err != nil {
+		t.Fatalf("Migrate: %v", err)
+	}
+	_, _ = pool.Exec(ctx, `DELETE FROM npc_definition WHERE slug LIKE 'seed-ren-%'`)
+	s := New(pool)
+	def := domain.NPCDefinition{Slug: "seed-ren-old", TemplateName: "A", Enabled: true, GeneratorIndex: 300000,
+		Shop: []domain.NPCShopItem{{Slot: 0, ItemIndex: 10, Quantity: 1}}}
+	if _, err := s.SeedNPCDefinitions(ctx, []domain.NPCDefinition{def}); err != nil {
+		t.Fatalf("seed old: %v", err)
+	}
+	def.Slug, def.TemplateName = "seed-ren-new", "B"
+	if _, err := s.SeedNPCDefinitions(ctx, []domain.NPCDefinition{def}); err != nil {
+		t.Fatalf("seed renamed: %v", err)
+	}
+	var slugs string
+	if err := pool.QueryRow(ctx, `SELECT string_agg(slug, ',') FROM npc_definition WHERE generator_index = 300000`).
+		Scan(&slugs); err != nil || slugs != "seed-ren-new" {
+		t.Errorf("rows on the block = %q err %v, want seed-ren-new", slugs, err)
+	}
+}
+
 // contentGenIndex keeps TestDeleteNPCDefinitionContentOwned's generator index
 // clear of the ones the other tests in this package use (generator_index is
 // globally unique).

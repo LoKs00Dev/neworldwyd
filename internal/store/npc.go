@@ -303,7 +303,19 @@ func (s *Store) SeedNPCDefinitions(ctx context.Context, defs []domain.NPCDefinit
 		indices[d.GeneratorIndex] = d.Slug
 	}
 	inserted := 0
+	blocks, slugs := make([]int32, len(defs)), make([]string, len(defs))
+	for i, d := range defs {
+		blocks[i], slugs[i] = d.GeneratorIndex, d.Slug
+	}
 	err := s.inTx(ctx, func(tx pgx.Tx) error {
+		// The content owns its blocks. A renamed NPC gets a new slug, so the old
+		// row (and its shop, by cascade) goes first or the block index collides.
+		if _, err := tx.Exec(ctx, `
+			DELETE FROM npc_definition d USING unnest($1::int[], $2::text[]) AS c(block, slug)
+			 WHERE d.origin = 'content' AND d.generator_index = c.block AND d.slug <> c.slug`,
+			blocks, slugs); err != nil {
+			return fmt.Errorf("store: drop replaced npc definitions: %w", err)
+		}
 		ids, created, err := seedNPCRows(ctx, tx, defs)
 		if err != nil {
 			return err
