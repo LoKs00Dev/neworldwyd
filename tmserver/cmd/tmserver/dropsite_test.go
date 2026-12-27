@@ -93,12 +93,12 @@ func TestShippedDropsKeepProgression(t *testing.T) {
 	}
 	// The Armia smiths sell the starter sets and Martin the potions of the droplist.
 	// Rapein and Rainy are not on it: they sell the no-requirement sets of the
-	// class their old +15 sets were for, plus the Adamantite they already had.
+	// class their old +15 sets were for, (the Adamantite was removed on 27/12).
 	starter := map[string][]int16{
 		"Ferreiro":        {1106, 1118, 1130, 1154, 4016, 1256, 1268, 1280, 1304},
 		"Arnod":           {1418, 1421, 1424, 1430, 4016, 1568, 1571, 1574, 1580},
-		"Rapein":          {1256, 1268, 1280, 1292, 1304, 1253, 1265, 1277, 1289, 1301, 578},
-		"Rainy":           {1568, 1571, 1574, 1577, 1580, 1553, 1556, 1559, 1562, 1565, 578},
+		"Rapein":          {1256, 1268, 1280, 1292, 1304, 1253, 1265, 1277, 1289, 1301},
+		"Rainy":           {1568, 1571, 1574, 1577, 1580, 1553, 1556, 1559, 1562, 1565},
 		"Aki":             {3322, 3323, 699, 410, 4111, 4112, 4113},
 		"Martin of Armia": {3322, 3323, 415, 403, 408, 787, 1728},
 	}

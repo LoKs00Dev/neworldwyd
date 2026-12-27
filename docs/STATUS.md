@@ -1,6 +1,6 @@
 # Status do NeworldWYD
 
-Situação em **26/12/2026**. Mantido por **LoKs00Dev**.
+Situação em **27/12/2026**. Mantido por **LoKs00Dev**.
 
 Para ver o número atualizado a qualquer momento, rode `make port-status`.
 
@@ -38,6 +38,8 @@ não é contado. Veja "Progresso do port" em [ARQUITETURA.md](ARQUITETURA.md).
 - Criação, seleção, login, logout e relogin de personagem.
 - Classes, distribuição de pontos (`ApplyBonus`), score derivado e regeneração de HP e MP.
 - Salvamento ao morrer e na saída do servidor.
+- Limite de conexões sem login, log rotacionado e backup do banco a cada 6 h.
+- Conta nova recebe Baús de Experiência e Esfera da Sorte (M); personagem novo começa com 1.000 de gold.
 
 ### Mundo
 - Movimento, visão em grade, teleportes, portões e áreas.
