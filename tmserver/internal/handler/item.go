@@ -2793,6 +2793,10 @@ func (d *Dispatcher) sendScoreSelf(w *world.World, s *world.Session, e *world.En
 // refresh path. It is the full struct (not coin-only) because the original
 // always sends all fields; a partial refresh would zero the client's state.
 // Hold is the death EXP debt (extra.Hold, SendFunc.cpp:1334).
+//
+// A score push follows. Workaround, cause not found: after this packet the client's
+// own max HP can show (X<<16 | current HP), e.g. "16946 / 84689458" (mount revive)
+// or "16981 / 50872917" (Jeffi dust); UpdateScore rewrites its CurrentScore.
 func (d *Dispatcher) sendEtc(w *world.World, s *world.Session, e *world.Entity) {
 	w.Send(s, protocol.MsgUpdateEtc, protocol.EncodeUpdateEtc(protocol.UpdateEtcData{
 		Hold:         uint32(e.ExpHold),
@@ -2804,6 +2808,7 @@ func (d *Dispatcher) sendEtc(w *world.World, s *world.Session, e *world.Entity) 
 		Magic:        uint16(e.Magic),
 		Coin:         e.Coin,
 	}))
+	d.sendScoreSelf(w, s, e)
 }
 
 // tradingItem handles _MSG_TradingItem (0x0376): the client's universal

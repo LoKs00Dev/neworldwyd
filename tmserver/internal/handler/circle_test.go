@@ -131,6 +131,25 @@ func TestJeffi(t *testing.T) {
 	}
 }
 
+// An UpdateEtc can leave the client's own max HP as (X<<16 | current HP), e.g.
+// "16981 / 50872917" after grouping dust at the Jeffi, so a score push follows it.
+func TestScoreFollowsEtc(t *testing.T) {
+	addr, d, w, _ := startKefraServer(t, perzenDB(0))
+	c := enterWorld(t, addr)
+	defer c.Close()
+	for {
+		if _, _, ok := readMaybe(t, c); !ok {
+			break
+		}
+	}
+	runInLoop(t, w, func() {
+		s, e := w.SessionByName("Hero")
+		d.sendEtc(w, s, e)
+	})
+	expect(t, c, protocol.MsgUpdateEtc)
+	expect(t, c, protocol.MsgUpdateScore)
+}
+
 // A forgotten skill left on the hotbar stalls the client's magic macro, so the
 // reset empties those slots and pushes the new bar.
 func TestShamaDropsForgottenSkillsFromBar(t *testing.T) {

@@ -255,6 +255,7 @@ func TestGuildCreateCommand(t *testing.T) {
 	if ty, _, ok := readMaybe(t, a); !ok || ty != protocol.MsgUpdateEtc {
 		t.Fatalf("/create got %#x ok=%v, want UpdateEtc", ty, ok)
 	}
+	expect(t, a, protocol.MsgUpdateScore) // score push behind every UpdateEtc
 	if ty, _, ok := readMaybeRaw(t, a); !ok || ty != protocol.MsgCreateMob {
 		t.Fatalf("/create got %#x ok=%v, want CreateMob tag refresh", ty, ok)
 	}
@@ -310,6 +311,7 @@ func TestGuildSubcreateCommand(t *testing.T) {
 	if ty, _, ok := readMaybe(t, a); !ok || ty != protocol.MsgUpdateEtc {
 		t.Fatalf("/subcreate got %#x ok=%v, want UpdateEtc", ty, ok)
 	}
+	expect(t, a, protocol.MsgUpdateScore) // score push behind every UpdateEtc
 	if ty, _, ok := readMaybeRaw(t, a); !ok || ty != protocol.MsgCreateMob {
 		t.Fatalf("/subcreate leader got %#x ok=%v, want CreateMob tag refresh", ty, ok)
 	}

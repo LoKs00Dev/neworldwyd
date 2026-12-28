@@ -139,6 +139,7 @@ func TestEquipmentResourcesTradingAndAllocation(t *testing.T) {
 			maxMP = 2504
 		}
 		assertResourceScore(t, expect(t, c, protocol.MsgUpdateScore), 400, 2504, 300, maxMP)
+		expect(t, c, protocol.MsgUpdateScore) // the one behind UpdateEtc
 	}
 	tradeItemFrame(t, c, world.ItemPlaceCarry, 1, world.ItemPlaceEquip, 12, 0)
 	assertResourceScore(t, expect(t, c, protocol.MsgUpdateScore), 400, 2004, 300, 3004)

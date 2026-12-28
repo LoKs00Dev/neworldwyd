@@ -487,6 +487,8 @@ func TestLearnSkill(t *testing.T) {
 		t.Errorf("UpdateEtc.SkillBonus = %d, want 27", sb)
 	}
 
+	expect(t, c, protocol.MsgUpdateScore) // score push behind every UpdateEtc
+
 	// Learning it again refuses (already learned).
 	send(t, c, protocol.MsgApplyBonus, learnBody(5000))
 	if ty, p, ok := readMaybe(t, c); !ok || ty != protocol.MsgMessagePanel || noticeCode(t, p) != NoticeAlreadyLearned {
