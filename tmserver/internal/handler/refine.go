@@ -153,6 +153,11 @@ func (d *Dispatcher) refineItem(w *world.World, s *world.Session, e *world.Entit
 		d.refineDustReject(w, s, e, src, refineMessageOnlyEquipment)
 		return
 	}
+	// Before the EF_NOSANC gate: the closed stones carry that tag.
+	if place == world.ItemPlaceEquip && dst.Index >= archStoneLo && dst.Index <= archStoneHi {
+		d.openArchStone(w, s, e, dst, slot, src)
+		return
+	}
 	if d.itemAbility(*dst, efNoSanc) != 0 {
 		d.refineDustReject(w, s, e, src, refineMessageCantMore)
 		return
@@ -382,4 +387,63 @@ func (d *Dispatcher) refineReject(w *world.World, s *world.Session, e *world.Ent
 // Legacy: SendItem (SendFunc.cpp:1163-1190).
 func (d *Dispatcher) sendSlot(w *world.World, s *world.Session, place, slot int, it world.Item) {
 	w.Send(s, protocol.MsgSendItem, protocol.EncodeSendItemBody(place, slot, itemToSel(it)))
+}
+
+// Closed stones, opened by a dust into one of four Sephirot stones.
+const (
+	archStoneLo = 1752
+	archStoneHi = 1759
+)
+
+// archStones holds, per closed stone, the cumulative cut for each of its four
+// results and the success rate (_MSG_UseItem.cpp:525-659).
+var archStones = [archStoneHi - archStoneLo + 1]struct {
+	cut  [4]int
+	rate int
+}{
+	{[4]int{56, 80, 90, 93}, 93}, // 1752 Lorde Orc
+	{[4]int{21, 76, 86, 90}, 90}, // 1753 Esqueleto
+	{[4]int{3, 21, 76, 85}, 85},  // 1754 Dragão Lich
+	{[4]int{3, 10, 25, 80}, 80},  // 1755 Demonlord
+	{[4]int{50, 62, 68, 70}, 70}, // 1756 Mantícora
+	{[4]int{9, 59, 63, 65}, 65},  // 1757 Gárgula de Fogo
+	{[4]int{2, 8, 58, 62}, 62},   // 1758 Lugefer
+	{[4]int{2, 5, 10, 60}, 60},   // 1759 Rei Demonlord
+}
+
+// openArchStone is the "Pedras Arch" branch (_MSG_UseItem.cpp:515-696). The dust
+// is spent either way and a failure keeps the closed stone.
+func (d *Dispatcher) openArchStone(w *world.World, s *world.Session, e *world.Entity, dst *world.Item, slot, src int) {
+	roll := w.Rand().Intn(115)
+	if roll > 100 {
+		roll -= 15
+	}
+	stone := archStones[dst.Index-archStoneLo]
+	consumeOneItem(&e.Carry[src])
+	if roll > stone.rate {
+		d.sendRefineMessage(w, s, refineMessageFailure)
+		refine.Set(dst, 0, 0)
+		d.sendSlot(w, s, world.ItemPlaceEquip, slot, *dst)
+		d.sendRefineFailureMotion(w, s, e)
+		return
+	}
+	// 1752..1755 open into 1744..1747 and 1756..1759 into 1748..1751. A roll on
+	// the success rate itself passes every cut and keeps the first (legacy quirk).
+	first := int16(1744)
+	if dst.Index >= 1756 {
+		first = 1748
+	}
+	next := first
+	for i, cut := range stone.cut {
+		if roll < cut {
+			next = first + int16(i)
+			break
+		}
+	}
+	dst.Index = next
+	d.refreshScore(e)
+	d.sendScore(w, s, e)
+	d.sendRefineMessage(w, s, refineMessageSuccess)
+	d.sendSlot(w, s, world.ItemPlaceEquip, slot, *dst)
+	d.sendRefineMotion(w, s, e.ID, refineMotionSuccess, refineMotionSuccessParm)
 }

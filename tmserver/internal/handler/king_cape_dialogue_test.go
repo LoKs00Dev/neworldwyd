@@ -104,7 +104,7 @@ func TestKingCapeDialogue(t *testing.T) {
 				// Exercise the original player-attributed helper after NPC dialogue.
 				whisperFrame(t, player, "cp", "")
 				h, body, ok = readMaybeHeader(t, player)
-				if !ok || h.Type != protocol.MsgMessageChat || h.ID != 1 || string(body) != string(protocol.EncodeMessageChatBody("Pontos Caos atual: 0")) {
+				if !ok || h.Type != protocol.MsgMessagePanel || h.ID != 0 || string(body) != string(protocol.EncodeMessagePanelBody("Pontos Caos atual: 0")) {
 					t.Fatalf("player reply = %+v %q received=%v", h, body, ok)
 				}
 
@@ -199,7 +199,7 @@ func TestKingArchIdealStoneDialogue(t *testing.T) {
 							// The session is still in play: a slash command round-trips.
 							whisperFrame(t, player, "cp", "")
 							h, _, ok := readMaybeHeader(t, player)
-							if !ok || h.Type != protocol.MsgMessageChat {
+							if !ok || h.Type != protocol.MsgMessagePanel {
 								t.Fatalf("session dead after King dialogue: %+v received=%v", h, ok)
 							}
 						})

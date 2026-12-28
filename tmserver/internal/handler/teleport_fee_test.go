@@ -23,14 +23,13 @@ func TestTeleportCommandFee(t *testing.T) {
 			got[name] = result{e.Coin, e.X != x || e.Y != y}
 		}
 		try("poor", "armia", teleportFee-1)
-		try("neutral king", "rei", teleportFee)
-		for _, cmd := range []string{"armia", "kefra", "reino"} {
+		for _, cmd := range []string{"armia", "Reino"} {
 			try(cmd, cmd, teleportFee+5)
 		}
 	})
 	want := map[string]result{
-		"poor": {teleportFee - 1, false}, "neutral king": {teleportFee, false},
-		"armia": {5, true}, "kefra": {5, true}, "reino": {5, true},
+		"poor":  {teleportFee - 1, false},
+		"armia": {5, true}, "Reino": {5, true},
 	}
 	for name, exp := range want {
 		if got[name] != exp {

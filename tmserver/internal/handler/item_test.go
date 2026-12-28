@@ -7,6 +7,7 @@ import (
 	"io"
 	"log/slog"
 	"net"
+	"strings"
 	"testing"
 	"time"
 
@@ -438,7 +439,7 @@ func TestUseEntradaTerritorio(t *testing.T) {
 			body := protocol.MsgUseItemBody{SourType: world.ItemPlaceCarry, SourPos: 0}
 			send(t, c, protocol.MsgUseItem, body.Encode())
 
-			var sawTeleport, sawConsume, sawKeep bool
+			var sawTeleport, sawConsume, sawKeep, sawNotice bool
 			var gotX, gotY int16
 			for {
 				ty, payload, ok := readMaybe(t, c)
@@ -446,6 +447,8 @@ func TestUseEntradaTerritorio(t *testing.T) {
 					break
 				}
 				switch ty {
+				case protocol.MsgMessagePanel:
+					sawNotice = strings.HasPrefix(string(payload), "Entrada (")
 				case protocol.MsgAction:
 					var ab protocol.MsgActionBody
 					if err := ab.Decode(payload); err != nil {
@@ -484,6 +487,9 @@ func TestUseEntradaTerritorio(t *testing.T) {
 				}
 				if !sawKeep {
 					t.Error("rejected ticket: expected slot resync keeping the item")
+				}
+				if !sawNotice {
+					t.Error("rejected ticket: expected the class notice")
 				}
 			}
 		})

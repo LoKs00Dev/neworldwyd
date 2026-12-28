@@ -11,6 +11,7 @@ import (
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/content"
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/protocol"
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/refine"
+	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/rng"
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/world"
 )
 
@@ -568,5 +569,32 @@ func TestEggIncubationCooldown(t *testing.T) {
 	f.d.tickIncubation(f.w, f.s, f.e)
 	if got := itemInstanceAbility(*equipped, efIncuDelay); got != delay-1 {
 		t.Errorf("equipped cooldown = %d, want %d", got, delay-1)
+	}
+}
+
+// TestOpenArchStone: a dust on a closed stone (1752..1759) rolls the Sephirot
+// stone it becomes (_MSG_UseItem.cpp:515-696). The catalog tags them EF_NOSANC,
+// which must not block it. rand() seeded at 1 gives 41 then 67 (mod 115).
+func TestOpenArchStone(t *testing.T) {
+	effects := map[int][]content.BaseEffect{1755: {{Eff: efNoSanc, Val: 1}}, 1759: {{Eff: efNoSanc, Val: 1}}}
+	f := newRefineFixture(t, alwaysRate(0), effects)
+	*f.w.Rand() = *rng.NewSeeded(1)
+
+	f.e.Equip[refineSlot] = world.Item{Index: 1755}
+	f.refine(itemPoeiraOri)
+	if got := f.target().Index; got != 1747 {
+		t.Errorf("opened stone = %d, want 1747 (roll 41 <= 80)", got)
+	}
+	if !f.e.Carry[0].Empty() {
+		t.Errorf("dust not consumed: %+v", f.e.Carry[0])
+	}
+
+	f.e.Equip[refineSlot] = world.Item{Index: 1759}
+	f.refine(itemPoeiraOri)
+	if got := f.target().Index; got != 1759 {
+		t.Errorf("failed roll changed the stone to %d, want 1759 (roll 67 > 60)", got)
+	}
+	if !f.e.Carry[0].Empty() {
+		t.Errorf("dust not consumed on failure: %+v", f.e.Carry[0])
 	}
 }

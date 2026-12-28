@@ -1057,8 +1057,9 @@ func (d *Dispatcher) usePortalScroll(w *world.World, s *world.Session, e *world.
 //
 // The gate matches legacy exactly — class tier only, no citizenship check: tiers
 // N/M (0,1) require ClassMaster Arch or Mortal; tier A (>=2) requires a celestial
-// tier. On a class mismatch the legacy code only re-sends the slot and returns
-// without consuming or any message (_MSG_UseItem.cpp:4206-4215); we do the same.
+// tier. On a class mismatch the legacy re-sends the slot and returns without
+// consuming (_MSG_UseItem.cpp:4206-4215). It says nothing; the notice naming the
+// ticket and who may use it is a user request.
 func (d *Dispatcher) useEntradaTerritorio(w *world.World, s *world.Session, e *world.Entity, src int) {
 	territorio := int(e.Carry[src].Index) - itemEntradaTerritorioBase
 
@@ -1067,10 +1068,16 @@ func (d *Dispatcher) useEntradaTerritorio(w *world.World, s *world.Session, e *w
 	}
 	if territorio <= 1 {
 		if e.ClassMaster != classMasterArch && e.ClassMaster != classMasterMortal {
+			tier := "N"
+			if territorio == 1 {
+				tier = "M"
+			}
+			d.sendClientMessage(w, s, "Entrada ("+tier+"): somente para personagens Mortal e Arch.")
 			reject()
 			return
 		}
 	} else if e.ClassMaster != classMasterCelestial && e.ClassMaster != classMasterCelestialCS && e.ClassMaster != classMasterSCelestial {
+		d.sendClientMessage(w, s, "Entrada (A): somente para personagens Celestial e SubCelestial.")
 		reject()
 		return
 	}

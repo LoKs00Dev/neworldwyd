@@ -15981,7 +15981,7 @@
 // ********************************************
 #	[ 562]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Troll
@@ -16010,7 +16010,7 @@
 // ********************************************
 #	[ 563]
 	MinuteGenerate:	1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Troll
@@ -16039,7 +16039,7 @@
 // ********************************************
 #	[ 564]
 	MinuteGenerate:	2
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Troll_
@@ -16474,7 +16474,7 @@
 // ********************************************
 #	[ 579]
 	MinuteGenerate:	1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll
@@ -16503,7 +16503,7 @@
 // ********************************************
 #	[ 580]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Cacador_Troll
@@ -16532,7 +16532,7 @@
 // ********************************************
 #	[ 581]
 	MinuteGenerate:	1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll
@@ -16561,7 +16561,7 @@
 // ********************************************
 #	[ 582]
 	MinuteGenerate:	1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll
@@ -16590,7 +16590,7 @@
 // ********************************************
 #	[ 583]
 	MinuteGenerate:	1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll
@@ -16619,7 +16619,7 @@
 // ********************************************
 #	[ 584]
 	MinuteGenerate:	1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll
@@ -16648,7 +16648,7 @@
 // ********************************************
 #	[ 585]
 	MinuteGenerate:	1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll
@@ -16677,7 +16677,7 @@
 // ********************************************
 #	[ 586]
 	MinuteGenerate:	1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll
@@ -16706,7 +16706,7 @@
 // ********************************************
 #	[ 587]
 	MinuteGenerate:	1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll
@@ -16735,7 +16735,7 @@
 // ********************************************
 #	[ 588]
 	MinuteGenerate:	2
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Cacador_Troll
@@ -16764,7 +16764,7 @@
 // ********************************************
 #	[ 589]
 	MinuteGenerate:	1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll
@@ -16793,7 +16793,7 @@
 // ********************************************
 #	[ 590]
 	MinuteGenerate:	1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll
@@ -16822,7 +16822,7 @@
 // ********************************************
 #	[ 591]
 	MinuteGenerate:	2
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Cacador_Troll
@@ -16851,7 +16851,7 @@
 // ********************************************
 #	[ 592]
 	MinuteGenerate:	1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll
@@ -16880,7 +16880,7 @@
 // ********************************************
 #	[ 593]
 	MinuteGenerate:	1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll
@@ -20447,7 +20447,7 @@
 // ********************************************
 #	[ 716]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Cacador_Troll
@@ -20476,7 +20476,7 @@
 // ********************************************
 #	[ 717]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Cacador_Troll
@@ -20505,7 +20505,7 @@
 // ********************************************
 #	[ 718]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Cacador_Troll
@@ -20534,7 +20534,7 @@
 // ********************************************
 #	[ 719]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Cacador_Troll
@@ -20563,7 +20563,7 @@
 // ********************************************
 #	[ 720]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Cacador_Troll
@@ -20592,7 +20592,7 @@
 // ********************************************
 #	[ 721]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Cacador_Troll
@@ -20621,7 +20621,7 @@
 // ********************************************
 #	[ 722]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Cacador_Troll
@@ -20650,7 +20650,7 @@
 // ********************************************
 #	[ 723]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Cacador_Troll
@@ -20679,7 +20679,7 @@
 // ********************************************
 #	[ 724]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Cacador_Troll
@@ -20708,7 +20708,7 @@
 // ********************************************
 #	[ 725]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Cacador_Troll
@@ -20737,7 +20737,7 @@
 // ********************************************
 #	[ 726]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Cacador_Troll
@@ -20766,7 +20766,7 @@
 // ********************************************
 #	[ 727]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Cacador_Troll
@@ -20795,7 +20795,7 @@
 // ********************************************
 #	[ 728]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Cacador_Troll
@@ -20824,7 +20824,7 @@
 // ********************************************
 #	[ 729]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Cacador_Troll_
@@ -20853,7 +20853,7 @@
 // ********************************************
 #	[ 730]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Cacador_Troll
@@ -20882,7 +20882,7 @@
 // ********************************************
 #	[ 731]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Cacador_Troll
@@ -20911,7 +20911,7 @@
 // ********************************************
 #	[ 732]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Cacador_Troll
@@ -20940,7 +20940,7 @@
 // ********************************************
 #	[ 733]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Cacador_Troll_
@@ -20969,7 +20969,7 @@
 // ********************************************
 #	[ 734]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Cacador_Troll
@@ -20998,7 +20998,7 @@
 // ********************************************
 #	[ 735]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Cacador_Troll
@@ -21027,7 +21027,7 @@
 // ********************************************
 #	[ 736]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Cacador_Troll_
@@ -21056,7 +21056,7 @@
 // ********************************************
 #	[ 737]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Cacador_Troll
@@ -21085,7 +21085,7 @@
 // ********************************************
 #	[ 738]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Cacador_Troll_
@@ -21114,7 +21114,7 @@
 // ********************************************
 #	[ 739]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Cacador_Troll
@@ -21143,7 +21143,7 @@
 // ********************************************
 #	[ 740]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Cacador_Troll
@@ -21172,7 +21172,7 @@
 // ********************************************
 #	[ 741]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Cacador_Troll
@@ -21201,7 +21201,7 @@
 // ********************************************
 #	[ 742]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Cacador_Troll_
@@ -21230,7 +21230,7 @@
 // ********************************************
 #	[ 743]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Cacador_Troll
@@ -21259,7 +21259,7 @@
 // ********************************************
 #	[ 744]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Cacador_Troll
@@ -21288,7 +21288,7 @@
 // ********************************************
 #	[ 745]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Cacador_Troll_
@@ -21317,7 +21317,7 @@
 // ********************************************
 #	[ 746]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Cacador_Troll
@@ -21346,7 +21346,7 @@
 // ********************************************
 #	[ 747]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Cacador_Troll
@@ -21375,7 +21375,7 @@
 // ********************************************
 #	[ 748]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Cacador_Troll
@@ -21404,7 +21404,7 @@
 // ********************************************
 #	[ 749]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Cacador_Troll
@@ -21433,7 +21433,7 @@
 // ********************************************
 #	[ 750]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Cacador_Troll
@@ -21462,7 +21462,7 @@
 // ********************************************
 #	[ 751]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Cacador_Troll
@@ -21491,7 +21491,7 @@
 // ********************************************
 #	[ 752]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Cacador_Troll
@@ -21520,7 +21520,7 @@
 // ********************************************
 #	[ 753]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Cacador_Troll
@@ -21549,7 +21549,7 @@
 // ********************************************
 #	[ 754]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Cacador_Troll
@@ -21578,7 +21578,7 @@
 // ********************************************
 #	[ 755]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Cacador_Troll_
@@ -21607,7 +21607,7 @@
 // ********************************************
 #	[ 756]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Cacador_Troll
@@ -21636,7 +21636,7 @@
 // ********************************************
 #	[ 757]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Cacador_Troll
@@ -21665,7 +21665,7 @@
 // ********************************************
 #	[ 758]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Cacador_Troll_
@@ -21694,7 +21694,7 @@
 // ********************************************
 #	[ 759]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Cacador_Troll
@@ -21723,7 +21723,7 @@
 // ********************************************
 #	[ 760]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Cacador_Troll
@@ -21752,7 +21752,7 @@
 // ********************************************
 #	[ 761]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Cacador_Troll
@@ -21781,7 +21781,7 @@
 // ********************************************
 #	[ 762]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Cacador_Troll
@@ -21810,7 +21810,7 @@
 // ********************************************
 #	[ 763]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Cacador_Troll
@@ -21839,7 +21839,7 @@
 // ********************************************
 #	[ 764]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Cacador_Troll
@@ -21868,7 +21868,7 @@
 // ********************************************
 #	[ 765]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Cacador_Troll
@@ -21897,7 +21897,7 @@
 // ********************************************
 #	[ 766]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Cacador_Troll
@@ -21926,7 +21926,7 @@
 // ********************************************
 #	[ 767]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Cacador_Troll
@@ -21955,7 +21955,7 @@
 // ********************************************
 #	[ 768]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Cacador_Troll
@@ -21984,7 +21984,7 @@
 // ********************************************
 #	[ 769]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Cacador_Troll
@@ -22013,7 +22013,7 @@
 // ********************************************
 #	[ 770]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Cacador_Troll_
@@ -22042,7 +22042,7 @@
 // ********************************************
 #	[ 771]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Cacador_Troll
@@ -22071,7 +22071,7 @@
 // ********************************************
 #	[ 772]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll
@@ -22100,7 +22100,7 @@
 // ********************************************
 #	[ 773]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll
@@ -22129,7 +22129,7 @@
 // ********************************************
 #	[ 774]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll
@@ -22158,7 +22158,7 @@
 // ********************************************
 #	[ 775]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll
@@ -22187,7 +22187,7 @@
 // ********************************************
 #	[ 776]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll
@@ -22216,7 +22216,7 @@
 // ********************************************
 #	[ 777]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll
@@ -22245,7 +22245,7 @@
 // ********************************************
 #	[ 778]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll
@@ -22274,7 +22274,7 @@
 // ********************************************
 #	[ 779]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll
@@ -22303,7 +22303,7 @@
 // ********************************************
 #	[ 780]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll
@@ -22332,7 +22332,7 @@
 // ********************************************
 #	[ 781]
 	MinuteGenerate:	1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll
@@ -22361,7 +22361,7 @@
 // ********************************************
 #	[ 782]
 	MinuteGenerate:	2
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll_
@@ -22390,7 +22390,7 @@
 // ********************************************
 #	[ 783]
 	MinuteGenerate:	1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll
@@ -22419,7 +22419,7 @@
 // ********************************************
 #	[ 784]
 	MinuteGenerate:	1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll
@@ -22448,7 +22448,7 @@
 // ********************************************
 #	[ 785]
 	MinuteGenerate:	2
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll_
@@ -22477,7 +22477,7 @@
 // ********************************************
 #	[ 786]
 	MinuteGenerate:	1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll
@@ -22506,7 +22506,7 @@
 // ********************************************
 #	[ 787]
 	MinuteGenerate:	1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll
@@ -22535,7 +22535,7 @@
 // ********************************************
 #	[ 788]
 	MinuteGenerate:	2
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll_
@@ -22564,7 +22564,7 @@
 // ********************************************
 #	[ 789]
 	MinuteGenerate:	1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll
@@ -22593,7 +22593,7 @@
 // ********************************************
 #	[ 790]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll
@@ -22622,7 +22622,7 @@
 // ********************************************
 #	[ 791]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll
@@ -22651,7 +22651,7 @@
 // ********************************************
 #	[ 792]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll
@@ -22680,7 +22680,7 @@
 // ********************************************
 #	[ 793]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll
@@ -22709,7 +22709,7 @@
 // ********************************************
 #	[ 794]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll
@@ -22738,7 +22738,7 @@
 // ********************************************
 #	[ 795]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll
@@ -22767,7 +22767,7 @@
 // ********************************************
 #	[ 796]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll
@@ -22796,7 +22796,7 @@
 // ********************************************
 #	[ 797]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll
@@ -22825,7 +22825,7 @@
 // ********************************************
 #	[ 798]
 	MinuteGenerate:	-1
-	MaxNumMob:	3
+	MaxNumMob:	0
 	MinGroup:	1
 	MaxGroup:	1
 	Leader:		Troll
@@ -107865,7 +107865,7 @@
 // ********************************************
 #	[3781]
 	MinuteGenerate:	-1
-	MaxNumMob:	1
+	MaxNumMob:	0
 	MinGroup:	0
 	MaxGroup:	0
 	Leader:		Serva_de_Odin
@@ -124911,7 +124911,7 @@
 // ********************************************
 #	[4513]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -124932,7 +124932,7 @@
 // ********************************************
 #	[4514]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -124953,7 +124953,7 @@
 // ********************************************
 #	[4515]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -124974,7 +124974,7 @@
 // ********************************************
 #	[4516]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -124995,7 +124995,7 @@
 // ********************************************
 #	[4517]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125016,7 +125016,7 @@
 // ********************************************
 #	[4518]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125037,7 +125037,7 @@
 // ********************************************
 #	[4519]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125058,7 +125058,7 @@
 // ********************************************
 #	[4520]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125079,7 +125079,7 @@
 // ********************************************
 #	[4521]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125100,7 +125100,7 @@
 // ********************************************
 #	[4522]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125121,7 +125121,7 @@
 // ********************************************
 #	[4523]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125142,7 +125142,7 @@
 // ********************************************
 #	[4524]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125163,7 +125163,7 @@
 // ********************************************
 #	[4525]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125184,7 +125184,7 @@
 // ********************************************
 #	[4526]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125205,7 +125205,7 @@
 // ********************************************
 #	[4527]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125226,7 +125226,7 @@
 // ********************************************
 #	[4528]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125247,7 +125247,7 @@
 // ********************************************
 #	[4529]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125268,7 +125268,7 @@
 // ********************************************
 #	[4530]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125289,7 +125289,7 @@
 // ********************************************
 #	[4531]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125310,7 +125310,7 @@
 // ********************************************
 #	[4532]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125331,7 +125331,7 @@
 // ********************************************
 #	[4533]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125352,7 +125352,7 @@
 // ********************************************
 #	[4534]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125373,7 +125373,7 @@
 // ********************************************
 #	[4535]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125394,7 +125394,7 @@
 // ********************************************
 #	[4536]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125415,7 +125415,7 @@
 // ********************************************
 #	[4537]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125436,7 +125436,7 @@
 // ********************************************
 #	[4538]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125457,7 +125457,7 @@
 // ********************************************
 #	[4539]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125478,7 +125478,7 @@
 // ********************************************
 #	[4540]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125499,7 +125499,7 @@
 // ********************************************
 #	[4541]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125520,7 +125520,7 @@
 // ********************************************
 #	[4542]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125541,7 +125541,7 @@
 // ********************************************
 #	[4543]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125562,7 +125562,7 @@
 // ********************************************
 #	[4544]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125583,7 +125583,7 @@
 // ********************************************
 #	[4545]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125604,7 +125604,7 @@
 // ********************************************
 #	[4546]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125625,7 +125625,7 @@
 // ********************************************
 #	[4547]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125646,7 +125646,7 @@
 // ********************************************
 #	[4548]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125667,7 +125667,7 @@
 // ********************************************
 #	[4549]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125688,7 +125688,7 @@
 // ********************************************
 #	[4550]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125709,7 +125709,7 @@
 // ********************************************
 #	[4551]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125730,7 +125730,7 @@
 // ********************************************
 #	[4552]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125751,7 +125751,7 @@
 // ********************************************
 #	[4553]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125772,7 +125772,7 @@
 // ********************************************
 #	[4554]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125793,7 +125793,7 @@
 // ********************************************
 #	[4555]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125814,7 +125814,7 @@
 // ********************************************
 #	[4556]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125835,7 +125835,7 @@
 // ********************************************
 #	[4557]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125856,7 +125856,7 @@
 // ********************************************
 #	[4558]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125877,7 +125877,7 @@
 // ********************************************
 #	[4559]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125898,7 +125898,7 @@
 // ********************************************
 #	[4560]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125919,7 +125919,7 @@
 // ********************************************
 #	[4561]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125940,7 +125940,7 @@
 // ********************************************
 #	[4562]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125961,7 +125961,7 @@
 // ********************************************
 #	[4563]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -125982,7 +125982,7 @@
 // ********************************************
 #	[4564]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126003,7 +126003,7 @@
 // ********************************************
 #	[4565]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126024,7 +126024,7 @@
 // ********************************************
 #	[4566]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126045,7 +126045,7 @@
 // ********************************************
 #	[4567]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126066,7 +126066,7 @@
 // ********************************************
 #	[4568]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126087,7 +126087,7 @@
 // ********************************************
 #	[4569]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126108,7 +126108,7 @@
 // ********************************************
 #	[4570]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126129,7 +126129,7 @@
 // ********************************************
 #	[4571]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126150,7 +126150,7 @@
 // ********************************************
 #	[4572]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126171,7 +126171,7 @@
 // ********************************************
 #	[4573]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126192,7 +126192,7 @@
 // ********************************************
 #	[4574]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126213,7 +126213,7 @@
 // ********************************************
 #	[4575]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126234,7 +126234,7 @@
 // ********************************************
 #	[4576]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126255,7 +126255,7 @@
 // ********************************************
 #	[4577]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126276,7 +126276,7 @@
 // ********************************************
 #	[4578]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126297,7 +126297,7 @@
 // ********************************************
 #	[4579]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126318,7 +126318,7 @@
 // ********************************************
 #	[4580]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126339,7 +126339,7 @@
 // ********************************************
 #	[4581]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126360,7 +126360,7 @@
 // ********************************************
 #	[4582]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126381,7 +126381,7 @@
 // ********************************************
 #	[4583]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126402,7 +126402,7 @@
 // ********************************************
 #	[4584]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126423,7 +126423,7 @@
 // ********************************************
 #	[4585]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126444,7 +126444,7 @@
 // ********************************************
 #	[4586]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126465,7 +126465,7 @@
 // ********************************************
 #	[4587]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126486,7 +126486,7 @@
 // ********************************************
 #	[4588]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126507,7 +126507,7 @@
 // ********************************************
 #	[4589]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126528,7 +126528,7 @@
 // ********************************************
 #	[4590]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126549,7 +126549,7 @@
 // ********************************************
 #	[4591]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126570,7 +126570,7 @@
 // ********************************************
 #	[4592]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126591,7 +126591,7 @@
 // ********************************************
 #	[4593]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126612,7 +126612,7 @@
 // ********************************************
 #	[4594]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126633,7 +126633,7 @@
 // ********************************************
 #	[4595]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126654,7 +126654,7 @@
 // ********************************************
 #	[4596]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126675,7 +126675,7 @@
 // ********************************************
 #	[4597]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126696,7 +126696,7 @@
 // ********************************************
 #	[4598]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126717,7 +126717,7 @@
 // ********************************************
 #	[4599]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126738,7 +126738,7 @@
 // ********************************************
 #	[4600]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126759,7 +126759,7 @@
 // ********************************************
 #	[4601]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126780,7 +126780,7 @@
 // ********************************************
 #	[4602]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126801,7 +126801,7 @@
 // ********************************************
 #	[4603]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126822,7 +126822,7 @@
 // ********************************************
 #	[4604]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126843,7 +126843,7 @@
 // ********************************************
 #	[4605]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126864,7 +126864,7 @@
 // ********************************************
 #	[4606]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126885,7 +126885,7 @@
 // ********************************************
 #	[4607]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126906,7 +126906,7 @@
 // ********************************************
 #	[4608]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126927,7 +126927,7 @@
 // ********************************************
 #	[4609]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126948,7 +126948,7 @@
 // ********************************************
 #	[4610]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126969,7 +126969,7 @@
 // ********************************************
 #	[4611]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -126990,7 +126990,7 @@
 // ********************************************
 #	[4612]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127011,7 +127011,7 @@
 // ********************************************
 #	[4613]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127032,7 +127032,7 @@
 // ********************************************
 #	[4614]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127053,7 +127053,7 @@
 // ********************************************
 #	[4615]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127074,7 +127074,7 @@
 // ********************************************
 #	[4616]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127095,7 +127095,7 @@
 // ********************************************
 #	[4617]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127116,7 +127116,7 @@
 // ********************************************
 #	[4618]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127137,7 +127137,7 @@
 // ********************************************
 #	[4619]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127158,7 +127158,7 @@
 // ********************************************
 #	[4620]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127179,7 +127179,7 @@
 // ********************************************
 #	[4621]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127200,7 +127200,7 @@
 // ********************************************
 #	[4622]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127221,7 +127221,7 @@
 // ********************************************
 #	[4623]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127242,7 +127242,7 @@
 // ********************************************
 #	[4624]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127263,7 +127263,7 @@
 // ********************************************
 #	[4625]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127284,7 +127284,7 @@
 // ********************************************
 #	[4626]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127305,7 +127305,7 @@
 // ********************************************
 #	[4627]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127326,7 +127326,7 @@
 // ********************************************
 #	[4628]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127347,7 +127347,7 @@
 // ********************************************
 #	[4629]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127368,7 +127368,7 @@
 // ********************************************
 #	[4630]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127389,7 +127389,7 @@
 // ********************************************
 #	[4631]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127410,7 +127410,7 @@
 // ********************************************
 #	[4632]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127431,7 +127431,7 @@
 // ********************************************
 #	[4633]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127452,7 +127452,7 @@
 // ********************************************
 #	[4634]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127473,7 +127473,7 @@
 // ********************************************
 #	[4635]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127494,7 +127494,7 @@
 // ********************************************
 #	[4636]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127515,7 +127515,7 @@
 // ********************************************
 #	[4637]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127536,7 +127536,7 @@
 // ********************************************
 #	[4638]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127557,7 +127557,7 @@
 // ********************************************
 #	[4639]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127578,7 +127578,7 @@
 // ********************************************
 #	[4640]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127599,7 +127599,7 @@
 // ********************************************
 #	[4641]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127620,7 +127620,7 @@
 // ********************************************
 #	[4642]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127641,7 +127641,7 @@
 // ********************************************
 #	[4643]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127662,7 +127662,7 @@
 // ********************************************
 #	[4644]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127683,7 +127683,7 @@
 // ********************************************
 #	[4645]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127704,7 +127704,7 @@
 // ********************************************
 #	[4646]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127725,7 +127725,7 @@
 // ********************************************
 #	[4647]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127746,7 +127746,7 @@
 // ********************************************
 #	[4648]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127767,7 +127767,7 @@
 // ********************************************
 #	[4649]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127788,7 +127788,7 @@
 // ********************************************
 #	[4650]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127809,7 +127809,7 @@
 // ********************************************
 #	[4651]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127830,7 +127830,7 @@
 // ********************************************
 #	[4652]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127851,7 +127851,7 @@
 // ********************************************
 #	[4653]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127872,7 +127872,7 @@
 // ********************************************
 #	[4654]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127893,7 +127893,7 @@
 // ********************************************
 #	[4655]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127914,7 +127914,7 @@
 // ********************************************
 #	[4656]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127935,7 +127935,7 @@
 // ********************************************
 #	[4657]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127956,7 +127956,7 @@
 // ********************************************
 #	[4658]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127977,7 +127977,7 @@
 // ********************************************
 #	[4659]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -127998,7 +127998,7 @@
 // ********************************************
 #	[4660]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128019,7 +128019,7 @@
 // ********************************************
 #	[4661]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128040,7 +128040,7 @@
 // ********************************************
 #	[4662]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128061,7 +128061,7 @@
 // ********************************************
 #	[4663]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128082,7 +128082,7 @@
 // ********************************************
 #	[4664]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128103,7 +128103,7 @@
 // ********************************************
 #	[4665]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128124,7 +128124,7 @@
 // ********************************************
 #	[4666]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128145,7 +128145,7 @@
 // ********************************************
 #	[4667]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128166,7 +128166,7 @@
 // ********************************************
 #	[4668]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128187,7 +128187,7 @@
 // ********************************************
 #	[4669]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128208,7 +128208,7 @@
 // ********************************************
 #	[4670]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128229,7 +128229,7 @@
 // ********************************************
 #	[4671]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128250,7 +128250,7 @@
 // ********************************************
 #	[4672]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128271,7 +128271,7 @@
 // ********************************************
 #	[4673]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128292,7 +128292,7 @@
 // ********************************************
 #	[4674]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128313,7 +128313,7 @@
 // ********************************************
 #	[4675]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128334,7 +128334,7 @@
 // ********************************************
 #	[4676]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128355,7 +128355,7 @@
 // ********************************************
 #	[4677]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128376,7 +128376,7 @@
 // ********************************************
 #	[4678]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128397,7 +128397,7 @@
 // ********************************************
 #	[4679]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128418,7 +128418,7 @@
 // ********************************************
 #	[4680]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128439,7 +128439,7 @@
 // ********************************************
 #	[4681]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128460,7 +128460,7 @@
 // ********************************************
 #	[4682]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128481,7 +128481,7 @@
 // ********************************************
 #	[4683]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128502,7 +128502,7 @@
 // ********************************************
 #	[4684]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128523,7 +128523,7 @@
 // ********************************************
 #	[4685]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128544,7 +128544,7 @@
 // ********************************************
 #	[4686]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128565,7 +128565,7 @@
 // ********************************************
 #	[4687]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128586,7 +128586,7 @@
 // ********************************************
 #	[4688]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128607,7 +128607,7 @@
 // ********************************************
 #	[4689]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128628,7 +128628,7 @@
 // ********************************************
 #	[4690]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128649,7 +128649,7 @@
 // ********************************************
 #	[4691]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128670,7 +128670,7 @@
 // ********************************************
 #	[4692]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128691,7 +128691,7 @@
 // ********************************************
 #	[4693]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128712,7 +128712,7 @@
 // ********************************************
 #	[4694]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128733,7 +128733,7 @@
 // ********************************************
 #	[4695]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128754,7 +128754,7 @@
 // ********************************************
 #	[4696]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128775,7 +128775,7 @@
 // ********************************************
 #	[4697]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128796,7 +128796,7 @@
 // ********************************************
 #	[4698]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128817,7 +128817,7 @@
 // ********************************************
 #	[4699]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128838,7 +128838,7 @@
 // ********************************************
 #	[4700]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128859,7 +128859,7 @@
 // ********************************************
 #	[4701]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128880,7 +128880,7 @@
 // ********************************************
 #	[4702]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128901,7 +128901,7 @@
 // ********************************************
 #	[4703]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128922,7 +128922,7 @@
 // ********************************************
 #	[4704]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128943,7 +128943,7 @@
 // ********************************************
 #	[4705]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128964,7 +128964,7 @@
 // ********************************************
 #	[4706]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -128985,7 +128985,7 @@
 // ********************************************
 #	[4707]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129006,7 +129006,7 @@
 // ********************************************
 #	[4708]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129027,7 +129027,7 @@
 // ********************************************
 #	[4709]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129048,7 +129048,7 @@
 // ********************************************
 #	[4710]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129069,7 +129069,7 @@
 // ********************************************
 #	[4711]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129090,7 +129090,7 @@
 // ********************************************
 #	[4712]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129111,7 +129111,7 @@
 // ********************************************
 #	[4713]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129132,7 +129132,7 @@
 // ********************************************
 #	[4714]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129153,7 +129153,7 @@
 // ********************************************
 #	[4715]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129174,7 +129174,7 @@
 // ********************************************
 #	[4716]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129195,7 +129195,7 @@
 // ********************************************
 #	[4717]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129216,7 +129216,7 @@
 // ********************************************
 #	[4718]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129237,7 +129237,7 @@
 // ********************************************
 #	[4719]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129258,7 +129258,7 @@
 // ********************************************
 #	[4720]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129279,7 +129279,7 @@
 // ********************************************
 #	[4721]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129300,7 +129300,7 @@
 // ********************************************
 #	[4722]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129321,7 +129321,7 @@
 // ********************************************
 #	[4723]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129342,7 +129342,7 @@
 // ********************************************
 #	[4724]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129363,7 +129363,7 @@
 // ********************************************
 #	[4725]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129384,7 +129384,7 @@
 // ********************************************
 #	[4726]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129405,7 +129405,7 @@
 // ********************************************
 #	[4727]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129426,7 +129426,7 @@
 // ********************************************
 #	[4728]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129447,7 +129447,7 @@
 // ********************************************
 #	[4729]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129468,7 +129468,7 @@
 // ********************************************
 #	[4730]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129489,7 +129489,7 @@
 // ********************************************
 #	[4731]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129510,7 +129510,7 @@
 // ********************************************
 #	[4732]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129531,7 +129531,7 @@
 // ********************************************
 #	[4733]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129552,7 +129552,7 @@
 // ********************************************
 #	[4734]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129573,7 +129573,7 @@
 // ********************************************
 #	[4735]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129594,7 +129594,7 @@
 // ********************************************
 #	[4736]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129615,7 +129615,7 @@
 // ********************************************
 #	[4737]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129636,7 +129636,7 @@
 // ********************************************
 #	[4738]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129657,7 +129657,7 @@
 // ********************************************
 #	[4739]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129678,7 +129678,7 @@
 // ********************************************
 #	[4740]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129699,7 +129699,7 @@
 // ********************************************
 #	[4741]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129720,7 +129720,7 @@
 // ********************************************
 #	[4742]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129741,7 +129741,7 @@
 // ********************************************
 #	[4743]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129762,7 +129762,7 @@
 // ********************************************
 #	[4744]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129783,7 +129783,7 @@
 // ********************************************
 #	[4745]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129804,7 +129804,7 @@
 // ********************************************
 #	[4746]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129825,7 +129825,7 @@
 // ********************************************
 #	[4747]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129846,7 +129846,7 @@
 // ********************************************
 #	[4748]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129867,7 +129867,7 @@
 // ********************************************
 #	[4749]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129888,7 +129888,7 @@
 // ********************************************
 #	[4750]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129909,7 +129909,7 @@
 // ********************************************
 #	[4751]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129930,7 +129930,7 @@
 // ********************************************
 #	[4752]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129951,7 +129951,7 @@
 // ********************************************
 #	[4753]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129972,7 +129972,7 @@
 // ********************************************
 #	[4754]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -129993,7 +129993,7 @@
 // ********************************************
 #	[4755]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -130014,7 +130014,7 @@
 // ********************************************
 #	[4756]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -130035,7 +130035,7 @@
 // ********************************************
 #	[4757]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -130056,7 +130056,7 @@
 // ********************************************
 #	[4758]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -130077,7 +130077,7 @@
 // ********************************************
 #	[4759]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -130098,7 +130098,7 @@
 // ********************************************
 #	[4760]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -130119,7 +130119,7 @@
 // ********************************************
 #	[4761]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -130140,7 +130140,7 @@
 // ********************************************
 #	[4762]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -130161,7 +130161,7 @@
 // ********************************************
 #	[4763]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma
@@ -130182,7 +130182,7 @@
 // ********************************************
 #	[4764]
 	MinuteGenerate:	-1
-	MaxNumMob:	7
+	MaxNumMob:	0
 	MinGroup:	7
 	MaxGroup:	7
 	Leader:		Fantasma

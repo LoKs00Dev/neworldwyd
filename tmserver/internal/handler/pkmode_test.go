@@ -149,7 +149,7 @@ func TestGuiltyDecaysOverRealTicks(t *testing.T) {
 	}
 }
 
-// readChaosPointsText reads frames until the /cp command's MessageChat reply
+// readChaosPointsText reads frames until the /cp command's MessagePanel reply
 // arrives, skipping incidental broadcasts a fast-ticking world can interleave
 // (e.g. the passive HP-regen UpdateScore as the target's damage heals back).
 func readChaosPointsText(t *testing.T, c net.Conn) (string, bool) {
@@ -159,7 +159,7 @@ func readChaosPointsText(t *testing.T, c net.Conn) (string, bool) {
 		if !ok {
 			return "", false
 		}
-		if ty == protocol.MsgMessageChat {
+		if ty == protocol.MsgMessagePanel {
 			return string(payload), true
 		}
 	}

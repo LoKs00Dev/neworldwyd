@@ -71,7 +71,6 @@ func TestCommandTeleportTellsDestination(t *testing.T) {
 
 	for cmd, want := range map[string]string{
 		"armia": "Teleportado para Armia.",
-		"agua":  "Bem vindo \xe0 Zona Elemental da \xc1gua",
 	} {
 		whisperFrame(t, a, cmd, "")
 		if got := readPanelText(t, a); got != want {
@@ -80,25 +79,24 @@ func TestCommandTeleportTellsDestination(t *testing.T) {
 	}
 }
 
-// TestCommandNoatunTeleport verifies /noatun teleports to Noatun with the same
-// rand%3 spread used by the other free teleport commands.
-func TestCommandNoatunTeleport(t *testing.T) {
+// TestRemovedCityCommands: /armia is the only city command left (user request).
+func TestRemovedCityCommands(t *testing.T) {
 	addr, stop, _ := startServerClock(t, chatDB())
 	defer stop()
 	a := enterWorldAs(t, addr, "tester")
 	defer a.Close()
 
-	whisperFrame(t, a, "noatun", "")
-	ty, payload, ok := readMaybe(t, a)
-	if !ok || ty != protocol.MsgAction {
-		t.Fatalf("got %#x ok=%v, want MsgAction (teleport)", ty, ok)
-	}
-	var body protocol.MsgActionBody
-	if err := body.Decode(payload); err != nil {
-		t.Fatalf("decode MsgAction: %v", err)
-	}
-	if body.TargetX < 1052 || body.TargetX > 1054 || body.TargetY < 1726 || body.TargetY > 1728 {
-		t.Errorf("/noatun target = %d,%d, want within 1052..1054,1726..1728", body.TargetX, body.TargetY)
+	for _, cmd := range []string{"azran", "erion", "gelo", "torre", "arch", "selados", "amagos", "agua", "noatun"} {
+		whisperFrame(t, a, cmd, "")
+		for {
+			ty, _, ok := readMaybe(t, a)
+			if !ok {
+				break
+			}
+			if ty == protocol.MsgAction {
+				t.Errorf("/%s still teleports", cmd)
+			}
+		}
 	}
 }
 
@@ -111,16 +109,16 @@ func TestCommandKingdomAliases(t *testing.T) {
 		cape int16
 		want [2]int16
 	}{
-		{"reino no cape", "reino", 0, kingdomDestNeutral},
-		{"kingdom white cape", "kingdom", capaBrancaDoMonstroIndex, kingdomDestNeutral},
-		{"reino green cape", "reino", greenCapeItem, kingdomDestNeutral},
-		{"kingdom other neutral cape", "kingdom", 100, kingdomDestNeutral},
-		{"reino hekalotia base", "reino", 545, kingdomDestHekalotia},
-		{"kingdom hekalotia elite", "kingdom", 3191, kingdomDestHekalotia},
-		{"reino hekalotia advanced", "reino", 3197, kingdomDestHekalotia},
-		{"kingdom akelonia base", "kingdom", 546, kingdomDestAkelonia},
-		{"reino akelonia elite", "reino", 3192, kingdomDestAkelonia},
-		{"kingdom akelonia advanced", "kingdom", 3198, kingdomDestAkelonia},
+		{"reino no cape", "Reino", 0, kingdomDestNeutral},
+		{"kingdom white cape", "Reino", capaBrancaDoMonstroIndex, kingdomDestNeutral},
+		{"reino green cape", "Reino", greenCapeItem, kingdomDestNeutral},
+		{"kingdom other neutral cape", "Reino", 100, kingdomDestNeutral},
+		{"reino hekalotia base", "Reino", 545, kingdomDestHekalotia},
+		{"kingdom hekalotia elite", "Reino", 3191, kingdomDestHekalotia},
+		{"reino hekalotia advanced", "Reino", 3197, kingdomDestHekalotia},
+		{"kingdom akelonia base", "Reino", 546, kingdomDestAkelonia},
+		{"reino akelonia elite", "Reino", 3192, kingdomDestAkelonia},
+		{"kingdom akelonia advanced", "Reino", 3198, kingdomDestAkelonia},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -136,57 +134,6 @@ func TestCommandKingdomAliases(t *testing.T) {
 
 			whisperFrame(t, a, tc.cmd, "")
 			ty, payload, ok := readMaybe(t, a)
-			if !ok || ty != protocol.MsgAction {
-				t.Fatalf("got %#x ok=%v, want MsgAction (teleport)", ty, ok)
-			}
-			var body protocol.MsgActionBody
-			if err := body.Decode(payload); err != nil {
-				t.Fatalf("decode MsgAction: %v", err)
-			}
-			if body.TargetX != tc.want[0] || body.TargetY != tc.want[1] {
-				t.Errorf("/%s target = %d,%d, want %d,%d",
-					tc.cmd, body.TargetX, body.TargetY, tc.want[0], tc.want[1])
-			}
-		})
-	}
-}
-
-func TestCommandKingAliases(t *testing.T) {
-	tests := []struct {
-		name     string
-		cmd      string
-		cape     int16
-		want     [2]int16
-		teleport bool
-	}{
-		{"rei hekalotia base", "rei", 545, kingDestHekalotia, true},
-		{"king hekalotia advanced", "king", 3197, kingDestHekalotia, true},
-		{"rei akelonia base", "rei", 546, kingDestAkelonia, true},
-		{"king akelonia advanced", "king", 3198, kingDestAkelonia, true},
-		{"rei no cape", "rei", 0, [2]int16{}, false},
-		{"king white cape", "king", capaBrancaDoMonstroIndex, [2]int16{}, false},
-		{"rei green cape", "rei", greenCapeItem, [2]int16{}, false},
-	}
-	for _, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
-			db := newDB()
-			db.loads = map[int64]world.CharacterState{
-				7: {Slot: 0, Name: "Hero", X: 5, Y: 5, Coin: teleportFee, HP: 1000, MaxHP: 1000,
-					Equip: [world.MaxEquip]world.Item{reinoCapeSlot: {Index: tc.cape}}},
-			}
-			addr, stop, _ := startServerClock(t, db)
-			defer stop()
-			a := enterWorldAs(t, addr, "tester")
-			defer a.Close()
-
-			whisperFrame(t, a, tc.cmd, "")
-			ty, payload, ok := readMaybe(t, a)
-			if !tc.teleport {
-				if ok {
-					t.Fatalf("neutral /%s produced %#x; want handled no-op", tc.cmd, ty)
-				}
-				return
-			}
 			if !ok || ty != protocol.MsgAction {
 				t.Fatalf("got %#x ok=%v, want MsgAction (teleport)", ty, ok)
 			}
@@ -203,7 +150,7 @@ func TestCommandKingAliases(t *testing.T) {
 }
 
 func TestCommandColorTeleportsRetired(t *testing.T) {
-	for _, cmd := range []string{"red", "blue"} {
+	for _, cmd := range []string{"red", "blue", "rei", "king", "kingdom", "kefra", "reino", "selados"} {
 		t.Run(cmd, func(t *testing.T) {
 			addr, stop, _ := startServerClock(t, chatDB())
 			defer stop()
@@ -356,8 +303,8 @@ func TestCommandChaosPoints(t *testing.T) {
 
 	whisperFrame(t, a, "cp", "")
 	ty, payload, ok := readMaybe(t, a)
-	if !ok || ty != protocol.MsgMessageChat {
-		t.Fatalf("got %#x ok=%v, want MessageChat", ty, ok)
+	if !ok || ty != protocol.MsgMessagePanel {
+		t.Fatalf("got %#x ok=%v, want MessagePanel", ty, ok)
 	}
 	want := "Pontos Caos atual: 0"
 	if string(payload[:len(want)]) != want {
@@ -776,39 +723,6 @@ func TestApplyBonusScore(t *testing.T) {
 	want := baseDamageChar + 12/2 + 10/3 + 10
 	if dmg := scoreDamage(payload); dmg != want {
 		t.Errorf("UpdateScore Damage = %d, want %d after +1 STR (11→12)", dmg, want)
-	}
-}
-
-// TestCommandKefra covers issue #410: /kefra stops at the boss gate while the
-// Kefra lives and opens the Urnammu's continent once it is defeated, with the
-// legacy message in both cases.
-func TestCommandKefra(t *testing.T) {
-	d, w, s, e := startOnePlayer(t)
-	for _, tc := range []struct {
-		name     string
-		defeated bool
-		dest     [2]int16
-	}{
-		{"kefra alive", false, kefraDestAlive},
-		{"kefra defeated", true, kefraDestDefeated},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			runInLoop(t, w, func() {
-				d.expEvents.KefraLive = tc.defeated
-				w.SetEntityPos(s.Conn, 2100, 2100)
-				e.Coin = teleportFee
-				panels := w.SentOfType(s, protocol.MsgMessagePanel)
-				if !d.runCommand(w, s, "kefra", nil) {
-					t.Fatal("/kefra not handled")
-				}
-				if e.X < tc.dest[0] || e.X > tc.dest[0]+2 || e.Y < tc.dest[1] || e.Y > tc.dest[1]+2 {
-					t.Errorf("teleported to (%d,%d), want (%d..+2,%d..+2)", e.X, e.Y, tc.dest[0], tc.dest[1])
-				}
-				if w.SentOfType(s, protocol.MsgMessagePanel) == panels {
-					t.Error("no message sent")
-				}
-			})
-		})
 	}
 }
 

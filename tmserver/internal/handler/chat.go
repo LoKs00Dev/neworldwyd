@@ -333,16 +333,11 @@ func (d *Dispatcher) guildChat(w *world.World, s *world.Session, body protocol.M
 	})
 }
 
-// teleportCmds maps a chat slash command to its destination tile. The client sends
-// "/armia" as a whisper whose target name is "armia", so the command keyword IS the
-// whisper name (_MSG_MessageWhisper.cpp). Coordinates are the peacetime ones; the
-// war-time refusals live in warBlocksTeleport (castle siege not modeled).
+// teleportCmds holds the city destinations. Only "armia" is still a chat command
+// (user request); "azran" and "gelo" serve the NPC teleports (juliTeleport). The
+// client sends "/armia" as a whisper to "armia" (_MSG_MessageWhisper.cpp).
 var teleportCmds = map[string][2]int16{
-	"armia": {2100, 2100}, "azran": {2500, 1716}, "erion": {2461, 2003},
-	"gelo": {3650, 3130}, "torre": {2506, 1878},
-	"arch":    {1706, 1723},
-	"selados": {1843, 3652}, "amagos": {3910, 2878}, "agua": {1966, 1770},
-	"noatun": {1052, 1726},
+	"armia": {2100, 2100}, "azran": {2500, 1716}, "gelo": {3650, 3130},
 }
 
 // teleportCmdText is the panel each city command shows after the jump
@@ -350,35 +345,7 @@ var teleportCmds = map[string][2]int16{
 var teleportCmdText = map[string]string{
 	"armia": "Teleportado para Armia.", // _NN_TP_ARMIA
 	"azran": "Teleportado para Azran.", // _NN_TP_AZRAN
-	"torre": "Teleportado para Torre.", // _NN_TP_TORRE
-	"erion": "Teleportado para Erion.", // _NN_TP_ERION
 	"gelo":  "Teleportado para Gelo.",  // _NN_TP_GELO
-	"agua":  "Bem vindo \xe0 Zona Elemental da \xc1gua",
-}
-
-// /kefra destinations and texts (_MSG_MessageWhisper.cpp:836-850). With the
-// Kefra alive the command stops at the boss gate; once it is defeated it opens
-// the "Continente desconhecido", where the Urnammu stands (issue #410).
-var (
-	kefraDestAlive    = [2]int16{2365, 3884}
-	kefraDestDefeated = [2]int16{3250, 1695}
-)
-
-const (
-	msgKefraStillAlive = "O kefra ainda esta vivo, precisa ser derrotado"
-	msgTeleportKefra   = "Teleportado para Kefra." // _NN_TP_KEFRA (548)
-)
-
-// teleportKefra is /kefra. The war-state guard is warBlocksTeleport; the
-// castle siege is not modeled.
-func (d *Dispatcher) teleportKefra(w *world.World, s *world.Session) {
-	dest, msg := kefraDestAlive, msgKefraStillAlive
-	if d.expEvents.KefraLive { // legacy name: true means defeated
-		dest, msg = kefraDestDefeated, msgTeleportKefra
-	}
-	if d.paidTeleport(w, s, dest[0]+int16(w.Rand().Intn(3)), dest[1]+int16(w.Rand().Intn(3))) {
-		d.sendClientMessage(w, s, msg)
-	}
 }
 
 // reinoCapeSlot is the cape equip slot (Equip[15]), confirmed by _MSG_Quest.cpp:702
@@ -387,17 +354,13 @@ func (d *Dispatcher) teleportKefra(w *world.World, s *world.Session) {
 const reinoCapeSlot = 15
 
 // capaBrancaDoMonstroIndex is ItemList.csv #550 "Capa_Branca_do_Monstro" — the neutral
-// white cape. Like every other non-kingdom cape it routes /reino to the neutral
+// white cape. Like every other non-kingdom cape it routes /Reino to the neutral
 // destination (issue #208); it is named here because it is the cape players mean by
 // "capa branca".
 const capaBrancaDoMonstroIndex = 550
 
-// Kingdom command destinations remain fixed like the legacy /king and /kingdom
-// handlers. King and commerce destinations are intentionally distinct (issue #318).
+// /Reino destinations, the legacy /kingdom ones (issue #318).
 var (
-	kingDestHekalotia = [2]int16{1748, 1574}
-	kingDestAkelonia  = [2]int16{1748, 1880}
-
 	kingdomDestNeutral   = [2]int16{1702, 1726}
 	kingdomDestHekalotia = [2]int16{1690, 1618}
 	kingdomDestAkelonia  = [2]int16{1690, 1842}
@@ -436,10 +399,6 @@ func (d *Dispatcher) runCommand(w *world.World, s *world.Session, name string, a
 		return true
 	}
 	if d.warBlocksTeleport(w, s, cmd) {
-		return true
-	}
-	if cmd == "kefra" {
-		d.teleportKefra(w, s)
 		return true
 	}
 	if cmd == "tab" {
@@ -482,17 +441,14 @@ func (d *Dispatcher) runCommand(w *world.World, s *world.Session, name string, a
 		d.runGMCommand(w, s, append([]byte("notice "), []byte(cstr(args))...))
 		return true
 	}
-	if dest, ok := teleportCmds[cmd]; ok {
-		if d.paidTeleport(w, s, dest[0]+int16(w.Rand().Intn(3)), dest[1]+int16(w.Rand().Intn(3))) && teleportCmdText[cmd] != "" {
+	if cmd == "armia" {
+		dest := teleportCmds[cmd]
+		if d.paidTeleport(w, s, dest[0]+int16(w.Rand().Intn(3)), dest[1]+int16(w.Rand().Intn(3))) {
 			d.sendClientMessage(w, s, teleportCmdText[cmd])
 		}
 		return true
 	}
-	if cmd == "rei" || cmd == "king" {
-		d.teleportKing(w, s)
-		return true
-	}
-	if cmd == "reino" || cmd == "kingdom" {
+	if cmd == "Reino" { // only this spelling (user request)
 		d.teleportKingdom(w, s)
 		return true
 	}
@@ -551,26 +507,7 @@ func (d *Dispatcher) runCommand(w *world.World, s *world.Session, name string, a
 	return false
 }
 
-// teleportKing routes /rei and /king by the equipped cape. Neutral cape states
-// are handled no-ops because the legacy /king command has no neutral destination.
-func (d *Dispatcher) teleportKing(w *world.World, s *world.Session) {
-	e := w.Entity(s.Conn)
-	if e == nil {
-		return
-	}
-	var dest [2]int16
-	switch kingClanFromCape(0, e.Equip[reinoCapeSlot].Index) {
-	case clanHekalotia:
-		dest = kingDestHekalotia
-	case clanAkelonia:
-		dest = kingDestAkelonia
-	default:
-		return
-	}
-	d.paidTeleport(w, s, dest[0], dest[1])
-}
-
-// teleportKingdom routes /reino and /kingdom by the equipped cape. Kingdom
+// teleportKingdom routes /Reino by the equipped cape. Kingdom
 // capes land by their commerce NPCs; neutral cape states land between kingdoms.
 func (d *Dispatcher) teleportKingdom(w *world.World, s *world.Session) {
 	e := w.Entity(s.Conn)
@@ -700,7 +637,7 @@ func (d *Dispatcher) showChaosPoints(w *world.World, s *world.Session) {
 	}
 	chaos := int(pkPoint(e)) - 75
 	msg := fmt.Sprintf("Pontos Caos atual: %d", chaos)
-	d.sendChatText(w, s, msg)
+	d.sendClientMessage(w, s, msg) // notice panel like /nt (pedido do usuário)
 }
 
 // itemMagicTrumpet is the Trombeta Mágica (ItemList.csv:5031 —
