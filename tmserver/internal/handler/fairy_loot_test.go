@@ -3,6 +3,7 @@ package handler
 import (
 	"testing"
 
+	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/content"
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/world"
 )
 
@@ -56,5 +57,20 @@ func TestFairyLoot(t *testing.T) {
 	f.e.Coin = coinCap
 	if loot(world.Item{Index: sword}) || f.e.Coin != coinCap {
 		t.Error("at the gold cap the item is kept, not lost")
+	}
+}
+
+// ItemList.csv tags the 30-day fairy EF_MOBTYPE 2 (mortal only); every tier wears it.
+func TestFairy30DaysAnyTier(t *testing.T) {
+	f := newRefineFixture(t, alwaysRate(0), nil)
+	f.d.itemPos = map[int]int{fairy30Days: 8192}
+	f.d.itemEffects = map[int][]content.BaseEffect{
+		fairy30Days: {{Eff: efClass, Val: 255}, {Eff: efMobType, Val: classMasterMortal}},
+	}
+	for _, tier := range []uint8{classMasterMortal, classMasterArch, classMasterCelestial} {
+		f.e.ClassMaster = tier
+		if !f.d.canWear(f.e, world.Item{Index: fairy30Days}, fairyEquipSlot) {
+			t.Errorf("tier %d cannot wear the 30-day fairy", tier)
+		}
 	}
 }

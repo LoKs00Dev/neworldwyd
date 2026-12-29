@@ -39,6 +39,11 @@ func (d *Dispatcher) canWear(e *world.Entity, it world.Item, dst int) bool {
 	if mortal && d.itemAbility(it, efClass)>>e.Class&1 == 0 {
 		return false
 	}
+	// ItemList.csv tags the 30-day fairy mortal-only; every tier wears it
+	// (user's request; the client's ItemList.bin has no such tag).
+	if it.Index == fairy30Days {
+		return true
+	}
 	switch d.itemAbility(it, efMobType) {
 	case classMasterArch:
 		if mortal {
