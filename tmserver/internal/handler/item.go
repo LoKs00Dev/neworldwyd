@@ -225,10 +225,11 @@ func (d *Dispatcher) deleteItem(w *world.World, s *world.Session, _ protocol.Hea
 // must be able to peel units off the stack (issue #268).
 func isSplittable(index int16) bool {
 	switch index {
-	case 412, 413, 414, 416, 419, 420, itemPedraDoSabio:
+	case 412, 413, 414, 416, 419, 420, 4019, 4020, itemPedraDoSabio:
 		return true
 	}
-	return index >= 2390 && index <= 2419 || index >= itemQuestRewardBase && index <= itemQuestRewardLast
+	// 4024-4028: the rest of the 30-day fairy's list (CMob.cpp:1281-1296).
+	return index >= 4024 && index <= 4028 || index >= 2390 && index <= 2419 || index >= itemQuestRewardBase && index <= itemQuestRewardLast
 }
 
 // itemPedraDoSabio is the Pedra do Sábio (ItemList.csv:2903), the Huntress

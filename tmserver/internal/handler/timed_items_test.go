@@ -17,7 +17,7 @@ func fairyTime(index int16, day, hour, minute uint8) world.Item {
 // (_MSG_TradingItem.cpp:275-370).
 func TestStampTimedItem(t *testing.T) {
 	now := time.Date(2026, 12, 1, 12, 0, 0, 0, time.Local)
-	for index, days := range map[int16]uint8{3900: 3, 3902: 3, 3903: 5, 3908: 7, 3911: 7, 3912: 15, 3913: 30} {
+	for index, days := range map[int16]uint8{3900: 3, 3902: 3, 3903: 5, 3908: 7, 3911: 7, 3912: 15, 3913: 30, 3914: 7, 3915: 7} {
 		it := world.Item{Index: index}
 		stampTimedItem(&it, now)
 		if it != fairyTime(index, days, 0, 0) {
@@ -133,5 +133,24 @@ func TestTradingItemStampsFairy(t *testing.T) {
 	run(func(_, _ *world.Session, killer, _ *world.Entity) { moved = killer.Carry[1] })
 	if moved != fairyTime(3900, 3, 0, 0) {
 		t.Errorf("moved fairy = %+v, want 3 days", moved)
+	}
+}
+
+// Fada Prateada/Dourada: the bonuses itemhelp.dat promises (the legacy Source has
+// no rule for them), counting down like the other fairies.
+func TestSilverGoldFairy(t *testing.T) {
+	for _, tc := range []struct {
+		index     int16
+		exp, drop int32
+	}{{itemFadaPrateada, 16, 32}, {itemFadaDourada, 18, 50}} {
+		if exp, drop := fairyExpBonus(tc.index), fairyDropBonus(tc.index); exp != tc.exp || drop != tc.drop {
+			t.Errorf("fairy %d: exp %d drop %d, want %d %d", tc.index, exp, drop, tc.exp, tc.drop)
+		}
+		// Transformed by a Flash from a red fairy: the time it had keeps running.
+		it := fairyTime(tc.index, 2, 0, 0)
+		fairyMinute(&it)
+		if it != fairyTime(tc.index, 1, 23, 59) {
+			t.Errorf("fairy %d after a minute = %+v", tc.index, it.Effects)
+		}
 	}
 }

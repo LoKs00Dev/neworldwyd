@@ -196,6 +196,19 @@ func itemToSel(it world.Item) protocol.SelItem {
 	}
 }
 
+// sellPrice is what an NPC pays for an item of this catalog price
+// (_MSG_Sell.cpp:143-153).
+func sellPrice(price int32) int32 {
+	sp := price / 4
+	if sp > 10000 {
+		return sp / 2
+	}
+	if sp > 5000 {
+		return 2 * sp / 3
+	}
+	return sp
+}
+
 // sell handles _MSG_Sell (0x037A): sell a Carry item to an NPC. Only the plain
 // merchant in view buys (merchantInView), except for a Huntress with the
 // 0x1000 skill, who sells anywhere (_MSG_Sell.cpp:94-95). Potions and items
@@ -264,13 +277,7 @@ func (d *Dispatcher) sell(w *world.World, s *world.Session, _ protocol.Header, p
 		d.sendClientMessage(w, s, cantSellPotion)
 		return
 	}
-	price := d.itemPrices[int(index)]
-	sp := price / 4
-	if sp > 10000 {
-		sp /= 2
-	} else if sp > 5000 {
-		sp = 2 * sp / 3
-	}
+	sp := sellPrice(d.itemPrices[int(index)])
 	// Huntress sale bonus, skill 0x200 (_MSG_Sell.cpp:155-169): +12% to +26%.
 	if sp > 1000 && (index < 693 || index > 695) && e.Class == 3 && e.LearnedSkill&0x200 != 0 {
 		if bonus := min(int(e.Special[2])/10+6, 26); bonus >= 5 {

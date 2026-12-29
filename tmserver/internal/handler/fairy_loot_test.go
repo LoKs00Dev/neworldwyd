@@ -1,0 +1,60 @@
+package handler
+
+import (
+	"testing"
+
+	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/world"
+)
+
+// The 30-day fairy sells common gear and stacks the legacy fairy list
+// (CMob.cpp:1281-1296); everything else reaches the bag as before.
+func TestFairyLoot(t *testing.T) {
+	const sword, ancient, ring, stoneOfLight = 1000, 1001, 1002, 3140
+	f := newRefineFixture(t, alwaysRate(0), nil)
+	f.d.itemPos = map[int]int{sword: 64, ancient: 64, ring: 256}
+	f.d.itemPrices = map[int]int32{sword: 8000, ancient: 8000, ring: 8000, stoneOfLight: 700}
+	f.d.itemGrades = map[int]int{ancient: 5}
+	reset := func(fairy int16) {
+		f.e.Carry = [world.MaxCarry]world.Item{}
+		f.e.Coin = 0
+		f.e.Equip[fairyEquipSlot] = world.Item{Index: fairy}
+	}
+	loot := func(it world.Item) bool { return f.d.fairyLoot(f.w, f.s, f.e, &it) }
+
+	reset(3913)
+	if !loot(world.Item{Index: sword}) || f.e.Coin != 8000/4 {
+		t.Errorf("common sword: coin = %d, want sold for %d", f.e.Coin, 8000/4)
+	}
+	refined := world.Item{Index: sword, Effects: [3]world.Effect{{Effect: efSanc, Value: 2}}}
+	for name, it := range map[string]world.Item{
+		"refined": refined, "ancient": {Index: ancient}, "ring": {Index: ring}, "pedra da luz": {Index: stoneOfLight},
+	} {
+		if loot(it) || f.e.Coin != 8000/4 {
+			t.Errorf("%s: taken by the fairy, coin %d", name, f.e.Coin)
+		}
+	}
+
+	for _, index := range []int16{412, 4019, 4028, 4121} {
+		reset(3913)
+		f.e.Carry[3] = world.Item{Index: index}
+		if !loot(world.Item{Index: index}) || itemAmount(f.e.Carry[3]) != 2 {
+			t.Errorf("item %d not stacked: %+v", index, f.e.Carry[3])
+		}
+	}
+	reset(3913)
+	if loot(world.Item{Index: 412}) {
+		t.Error("first unit must go to an empty slot by the normal path")
+	}
+
+	reset(3914)
+	f.e.Carry[0] = world.Item{Index: 412}
+	if loot(world.Item{Index: sword}) || loot(world.Item{Index: 412}) || f.e.Coin != 0 {
+		t.Error("only the 30-day fairy sells and stacks")
+	}
+
+	reset(3913)
+	f.e.Coin = coinCap
+	if loot(world.Item{Index: sword}) || f.e.Coin != coinCap {
+		t.Error("at the gold cap the item is kept, not lost")
+	}
+}

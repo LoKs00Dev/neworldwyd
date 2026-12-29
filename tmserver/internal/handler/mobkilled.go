@@ -146,7 +146,7 @@ func (d *Dispatcher) mobKilled(w *world.World, killer, mob *world.Entity) {
 			// Ordinary legacy mob loot goes through PutItem: it is delivered
 			// directly to the killer's Carry and synchronized with SendItem. It is
 			// not a floor object and therefore must not use CreateGroundItem.
-			if !d.castleKeyDrop(w, reward, it) {
+			if !d.castleKeyDrop(w, reward, it) && !d.fairyLoot(w, ks, reward, &it) {
 				d.putMobDrop(w, reward, it)
 			}
 			if slot >= 8 && slot <= 10 {

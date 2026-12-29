@@ -49,12 +49,17 @@ func (d *Dispatcher) equipDropBonus(e *world.Entity) int32 {
 }
 
 // fairyDropBonus: Fada Azul 3D +32, Fada Vermelha +16 (CMob.cpp:715-724).
+// Prateada/Dourada are not in the legacy Source; values from itemhelp.dat.
 func fairyDropBonus(idx int16) int32 {
 	switch idx {
 	case 3901:
 		return 32
 	case 3902, 3905, 3908:
 		return 16
+	case itemFadaPrateada:
+		return 32
+	case itemFadaDourada:
+		return 50
 	default:
 		return 0
 	}
@@ -70,6 +75,10 @@ func fairyExpBonus(idx int16) int32 {
 		return 16
 	case 3904, 3907:
 		return 32
+	case itemFadaPrateada:
+		return 16
+	case itemFadaDourada:
+		return 18
 	default:
 		return 0
 	}

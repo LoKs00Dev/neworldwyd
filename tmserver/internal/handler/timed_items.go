@@ -11,7 +11,7 @@ import (
 const (
 	costumeEquipSlot = 12
 
-	fairyFirst, fairyLast     = 3900, 3913 // 3909/3910 in between are maps
+	fairyFirst, fairyLast     = 3900, 3915 // 3909/3910 in between are maps
 	mountTimeFirst            = 3980
 	mountTimeLast             = 3989
 	costumeFirst, costumeLast = 4150, 4188
@@ -37,8 +37,10 @@ func fairyDays(index int16) uint8 {
 		return 7
 	case index == 3912:
 		return 15
+	case index == 3913:
+		return 30
 	}
-	return 30
+	return 7 // Prateada/Dourada: a Flash keeps the red fairy's time; this is for a bare one
 }
 
 // stampTimedItem gives a bare fairy or costume its lifetime. A costume keeps
