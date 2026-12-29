@@ -22,11 +22,11 @@ func fairyStacks(index int16) bool {
 	return index >= 4024 && index <= 4028 || index >= itemQuestRewardBase && index <= itemQuestRewardLast
 }
 
-// fairyLoot applies the 30-day fairy to a mob drop (user's rule, the legacy
+// fairyLoot applies the 30-day fairy or the Fada Dourada to a mob drop (user's rule, the legacy
 // Source only lists what stacks). It reports true when the item was sold or
 // stacked whole; whatever is left in it goes to the bag as usual.
 func (d *Dispatcher) fairyLoot(w *world.World, s *world.Session, e *world.Entity, it *world.Item) bool {
-	if s == nil || e.Equip[fairyEquipSlot].Index != fairy30Days {
+	if f := e.Equip[fairyEquipSlot].Index; s == nil || f != fairy30Days && f != itemFadaDourada {
 		return false
 	}
 	if fairyStacks(it.Index) {

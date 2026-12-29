@@ -7,7 +7,7 @@ import (
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/world"
 )
 
-// The 30-day fairy sells common gear and stacks the legacy fairy list
+// The 30-day fairy and the Fada Dourada sell common gear and stacks the legacy fairy list
 // (CMob.cpp:1281-1296); everything else reaches the bag as before.
 func TestFairyLoot(t *testing.T) {
 	const sword, ancient, ring, stoneOfLight = 1000, 1001, 1002, 3140
@@ -50,7 +50,13 @@ func TestFairyLoot(t *testing.T) {
 	reset(3914)
 	f.e.Carry[0] = world.Item{Index: 412}
 	if loot(world.Item{Index: sword}) || loot(world.Item{Index: 412}) || f.e.Coin != 0 {
-		t.Error("only the 30-day fairy sells and stacks")
+		t.Error("only the 30-day and golden fairies sell and stack")
+	}
+
+	reset(itemFadaDourada)
+	f.e.Carry[0] = world.Item{Index: 412}
+	if !loot(world.Item{Index: sword}) || !loot(world.Item{Index: 412}) || f.e.Coin != 8000/4 {
+		t.Errorf("golden fairy: coin %d, stack %+v", f.e.Coin, f.e.Carry[0])
 	}
 
 	reset(3913)
