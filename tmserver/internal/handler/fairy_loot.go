@@ -15,8 +15,8 @@ const (
 
 // fairyStacks is g_pFairyAmounts (CMob.cpp:1281-1296).
 func fairyStacks(index int16) bool {
-	switch {
-	case index == 412, index == 413, index == 419, index == 420, index == 4019, index == 4020:
+	switch index {
+	case 412, 413, 419, 420, 4019, 4020:
 		return true
 	}
 	return index >= 4024 && index <= 4028 || index >= itemQuestRewardBase && index <= itemQuestRewardLast
