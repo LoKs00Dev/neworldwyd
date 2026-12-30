@@ -173,11 +173,31 @@ func TestRedFairyMinutesUntyped(t *testing.T) {
 	if old.Effects[2] != (world.Effect{Value: 58}) {
 		t.Errorf("untyped minutes = %+v", old.Effects)
 	}
-	// A Flash keeps the slots: the golden fairy made from it still counts down.
+	// A golden fairy made before the slot was typed again is repaired.
 	gold := old
 	gold.Index = itemFadaDourada
 	fairyMinute(&gold)
-	if gold.Effects[2].Value != 57 {
+	if gold.Effects[2] != (world.Effect{Effect: efMin, Value: 57}) {
 		t.Errorf("golden from red = %+v", gold.Effects)
+	}
+}
+
+// One Flash per red fairy: the silver or gold one it becomes is no longer
+// refinable for the client, and a second Flash is refused and kept.
+func TestFlashOnlyOnce(t *testing.T) {
+	f := newRefineFixture(t, alwaysRate(0), nil)
+	red := fairyTime(3908, 2, 0, 0)
+	red.Effects[2].Effect = 0
+	f.e.Equip[fairyEquipSlot] = red
+	f.e.Carry[0] = world.Item{Index: itemFlashDourado}
+	f.e.Carry[1] = world.Item{Index: itemFlashPrateado}
+
+	f.d.useFairyFlash(f.w, f.s, f.e, 0)
+	if got := f.e.Equip[fairyEquipSlot]; got != fairyTime(itemFadaDourada, 2, 0, 0) {
+		t.Fatalf("after the Flash = %+v", got)
+	}
+	f.d.useFairyFlash(f.w, f.s, f.e, 1)
+	if f.e.Equip[fairyEquipSlot].Index != itemFadaDourada || f.e.Carry[1].Empty() {
+		t.Error("a second Flash was accepted")
 	}
 }

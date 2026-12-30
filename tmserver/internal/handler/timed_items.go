@@ -96,9 +96,7 @@ func fairyMinute(it *world.Item) {
 		return
 	}
 	e[0].Value, e[1].Value, e[2].Value = uint8(left/(24*60)), uint8(left/60%24), uint8(left%60)
-	if fairyMinuteEffect(it.Index) == 0 {
-		e[2].Effect = 0
-	}
+	e[2].Effect = fairyMinuteEffect(it.Index)
 }
 
 // timedItemExpired reports whether a costume or premium mount ran out: by its

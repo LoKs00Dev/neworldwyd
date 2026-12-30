@@ -494,6 +494,10 @@ func (d *Dispatcher) useFairyFlash(w *world.World, s *world.Session, e *world.En
 	}
 	transformed, _ := fairyFlashTarget(e.Carry[src].Index)
 	target.Index = transformed
+	if target.Effects[0].Effect == efWDay {
+		// Type the minutes slot again: only red fairies stay open to a Flash.
+		target.Effects[2].Effect = efMin
+	}
 	consumeOneItem(&e.Carry[src])
 	d.sendSlot(w, s, world.ItemPlaceCarry, src, e.Carry[src])
 	d.sendSlot(w, s, world.ItemPlaceEquip, fairyEquipSlot, *target)
