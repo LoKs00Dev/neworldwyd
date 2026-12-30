@@ -43,6 +43,16 @@ func fairyDays(index int16) uint8 {
 	return 7 // Prateada/Dourada: a Flash keeps the red fairy's time; this is for a bare one
 }
 
+// fairyMinuteEffect is the effect id of the minutes slot. Red fairies leave it
+// untyped: the client calls an item with three typed effects unrefinable.
+func fairyMinuteEffect(index int16) uint8 {
+	switch index {
+	case itemFadaVermelha3d, itemFadaVermelha5d, itemFadaVermelha7d:
+		return 0
+	}
+	return efMin
+}
+
 // stampTimedItem gives a bare fairy or costume its lifetime. A costume keeps
 // the real deadline in ExpiresAt, like the Wanderer Bag, because the legacy
 // date arithmetic (BASE_SetItemDate / BASE_CheckItemDate) lands on wrong days.
@@ -62,7 +72,7 @@ func stampTimedItem(it *world.Item, now time.Time) {
 	switch {
 	case isTimedFairy(it.Index):
 		it.Effects = [3]world.Effect{
-			{Effect: efWDay, Value: fairyDays(it.Index)}, {Effect: efHour}, {Effect: efMin},
+			{Effect: efWDay, Value: fairyDays(it.Index)}, {Effect: efHour}, {Effect: fairyMinuteEffect(it.Index)},
 		}
 	case it.Index >= costumeFirst && it.Index <= costumeLast:
 		until := now.Add(costumeLifetime)
@@ -76,7 +86,8 @@ func stampTimedItem(it *world.Item, now time.Time) {
 // permanent; fixed at the user's request (01/12).
 func fairyMinute(it *world.Item) {
 	e := &it.Effects
-	if !isTimedFairy(it.Index) || e[0].Effect != efWDay || e[1].Effect != efHour || e[2].Effect != efMin {
+	if !isTimedFairy(it.Index) || e[0].Effect != efWDay || e[1].Effect != efHour ||
+		e[2].Effect != efMin && e[2].Effect != 0 {
 		return
 	}
 	left := int(e[0].Value)*24*60 + int(e[1].Value)*60 + int(e[2].Value) - 1
@@ -85,6 +96,9 @@ func fairyMinute(it *world.Item) {
 		return
 	}
 	e[0].Value, e[1].Value, e[2].Value = uint8(left/(24*60)), uint8(left/60%24), uint8(left%60)
+	if fairyMinuteEffect(it.Index) == 0 {
+		e[2].Effect = 0
+	}
 }
 
 // timedItemExpired reports whether a costume or premium mount ran out: by its

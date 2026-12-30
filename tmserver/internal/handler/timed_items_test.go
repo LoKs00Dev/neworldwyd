@@ -20,7 +20,11 @@ func TestStampTimedItem(t *testing.T) {
 	for index, days := range map[int16]uint8{3900: 3, 3902: 3, 3903: 5, 3908: 7, 3911: 7, 3912: 15, 3913: 30, 3914: 7, 3915: 7} {
 		it := world.Item{Index: index}
 		stampTimedItem(&it, now)
-		if it != fairyTime(index, days, 0, 0) {
+		want := fairyTime(index, days, 0, 0)
+		if index == 3902 || index == 3908 {
+			want.Effects[2].Effect = 0
+		}
+		if it != want {
 			t.Errorf("fairy %d = %+v, want %d days", index, it, days)
 		}
 	}
@@ -152,5 +156,28 @@ func TestSilverGoldFairy(t *testing.T) {
 		if it != fairyTime(tc.index, 1, 23, 59) {
 			t.Errorf("fairy %d after a minute = %+v", tc.index, it.Effects)
 		}
+	}
+}
+
+// The client labels an item with three effect types "(Impossivel de Refinar)",
+// so a red fairy keeps its minutes in an untyped third slot.
+func TestRedFairyMinutesUntyped(t *testing.T) {
+	old := fairyTime(3905, 0, 1, 0) // stamped before this rule
+	fairyMinute(&old)
+	want := fairyTime(3905, 0, 0, 59)
+	want.Effects[2].Effect = 0
+	if old != want {
+		t.Fatalf("converted = %+v", old.Effects)
+	}
+	fairyMinute(&old)
+	if old.Effects[2] != (world.Effect{Value: 58}) {
+		t.Errorf("untyped minutes = %+v", old.Effects)
+	}
+	// A Flash keeps the slots: the golden fairy made from it still counts down.
+	gold := old
+	gold.Index = itemFadaDourada
+	fairyMinute(&gold)
+	if gold.Effects[2].Value != 57 {
+		t.Errorf("golden from red = %+v", gold.Effects)
 	}
 }
