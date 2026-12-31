@@ -111,6 +111,9 @@ func run(logger *slog.Logger) error {
 		defStatusAddr = ":80"
 	}
 	statusAddr := flag.String("status-addr", defStatusAddr, "HTTP channel-status listen address (serv00.htm); real WYD serves status on :80, separate from the game port. Empty disables")
+	peerURL := flag.String("peer", os.Getenv("NWYD_PEER"), "other channel's internal address (http://host:9100); gates duplicate logins across channels")
+	peerListen := flag.String("peer-listen", os.Getenv("NWYD_PEER_LISTEN"), "listen address that answers the other channel; never publish it")
+	secondary := flag.Bool("secondary-channel", envBool("NWYD_SECONDARY_CHANNEL", false), "channel 2: no city, guild or weekly events, whose state belongs to channel 1")
 	maxNightmare := flag.Int("max-nightmare", envInt("NWYD_MAX_NIGHTMARE", 3), "counted Nightmare admissions per map and cycle")
 	kefraEntriesPerScroll := flag.Int("kefra-entries-per-scroll", envInt("NWYD_KEFRA_ENTRIES_PER_SCROLL", 100), "Hall of Kefra entries one sealed scroll grants at the Sobrevivente (legacy 100; servers commonly use 50 or 100)")
 	clientVersion := flag.Int("client-version", envInt("NWYD_CLIENT_VERSION", 7640), "MSG_AccountLogin.ClientVersion the client must send (protocol-spec says 7640; this 7662 'Cavaleiros de Kersef' build sends 12000)")
@@ -225,6 +228,9 @@ func run(logger *slog.Logger) error {
 		defer func() { _ = conn.Close() }()
 		dbConn = conn
 		persist = dbclient.New(conn)
+		if *secondary {
+			persist = secondaryStore{dbclient.New(conn)}
+		}
 		worldEvents = dbclient.NewWorldEventConfig(conn)
 		logger.Info("dbServer wired", "addr", *dbAddr)
 	} else {
@@ -353,6 +359,8 @@ func run(logger *slog.Logger) error {
 	}
 	dispatch := handler.New(handler.Config{
 		MaxNightmare:          *maxNightmare,
+		PeerURL:               *peerURL,
+		SecondaryChannel:      *secondary,
 		KefraEntriesPerScroll: *kefraEntriesPerScroll,
 		Log:                   logger, ClientVersion: int32(*clientVersion), BaseMobs: baseMobs, SummonMobs: summonMobs, BossMobs: bossMobs, VineMob: vineMob, CastleGateMob: castleGateMob, ItemPrices: itemPrices, ItemEffects: itemEffects, ItemReqs: itemReqs,
 		ItemVolatiles: itemVolatiles, ItemPos: itemPos, ItemUnique: itemUnique, ItemGrades: itemGrades, ItemExtra: itemExtra, ItemGrids: itemGrids, ItemNames: itemNames, Spells: spells, Heights: heights, Attrs: attrs,
@@ -390,6 +398,16 @@ func run(logger *slog.Logger) error {
 		LogSends:       *logSends,
 		ShutdownGrace:  1500 * time.Millisecond,
 	}, logger, persist, dispatch.Handle)
+	if *peerListen != "" {
+		peerSrv := &http.Server{Addr: *peerListen, Handler: dispatch.PeerHandler(w), ReadHeaderTimeout: 3 * time.Second}
+		go func() {
+			if err := peerSrv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+				logger.Error("peer channel listener failed", "err", err)
+			}
+		}()
+		// Closed when run returns, after the world has saved everyone.
+		defer func() { _ = peerSrv.Close() }()
+	}
 	// Mob-AI pulse: monsters acquire/chase/melee nearby players each tick (mobai.go).
 	online := &onlineStats{}
 	w.SetTickHandler(world.DefaultMobTick, func(w *world.World) {

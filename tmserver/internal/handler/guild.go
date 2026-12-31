@@ -80,6 +80,10 @@ func (d *Dispatcher) createGuild(w *world.World, s *world.Session, args []byte) 
 	if e == nil || s.Mode != world.UserPlay {
 		return
 	}
+	if d.cfg.SecondaryChannel {
+		d.sendClientMessage(w, s, msgChannelOneOnly)
+		return
+	}
 	name := strings.TrimSpace(cstr(args))
 	// Gate order and panel texts of _MSG_MessageWhisper.cpp:189-224; the
 	// legacy derives Clan from the cape (Basedef.cpp:3212-3247).
@@ -507,6 +511,10 @@ func (d *Dispatcher) war(w *world.World, s *world.Session, _ protocol.Header, pa
 }
 
 func (d *Dispatcher) guildRelay(w *world.World, s *world.Session, payload []byte, kind world.GuildRelationKind) {
+	if d.cfg.SecondaryChannel {
+		d.sendClientMessage(w, s, msgChannelOneOnly)
+		return
+	}
 	e := w.Entity(s.Conn)
 	if e == nil {
 		return

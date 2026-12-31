@@ -1,0 +1,25 @@
+# Two channels over one database. Each asks the other (port 9100, internal only)
+# before finishing a login, so an account is never online twice.
+#   docker compose -f docker-compose.yaml -f docker-compose.2channels.yaml up -d
+# The client always connects to port 8281, so each channel needs its own IP.
+services:
+  tmserver:
+    image: neworldwyd-tmserver:latest
+    environment:
+      NWYD_PEER: http://tmserver2:9100
+      NWYD_PEER_LISTEN: ":9100"
+    ports: !override
+      - "127.0.0.1:8281:8281"
+      - "80:80"
+  tmserver2:
+    extends:
+      file: docker-compose.yaml
+      service: tmserver
+    image: neworldwyd-tmserver:latest
+    build: !reset null
+    environment:
+      NWYD_PEER: http://tmserver:9100
+      NWYD_PEER_LISTEN: ":9100"
+      NWYD_SECONDARY_CHANNEL: "1"
+    ports: !override
+      - "${NWYD_CH2_IP:-127.0.0.2}:8281:8281"

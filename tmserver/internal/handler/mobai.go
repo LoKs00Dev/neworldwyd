@@ -51,9 +51,14 @@ func (d *Dispatcher) Tick(w *world.World) {
 	if d.tickCount%autoSaveTicks == 0 {
 		w.SaveNextPlayer()
 	}
-	d.resetGuildFameWeekly(w)
+	events := !d.cfg.SecondaryChannel // state shared with channel 1 (presence.go)
+	if events {
+		d.resetGuildFameWeekly(w)
+	}
 	d.clearFailedLogins()
-	d.tickKefra(w)
+	if events {
+		d.tickKefra(w)
+	}
 	d.tickNightmare(w)
 	d.tickRuneQuest(w)
 	d.tickRuneQuestRooms(w)
@@ -136,20 +141,30 @@ func (d *Dispatcher) Tick(w *world.World) {
 	d.sweepDuelInvites(w)
 	d.sweepDuelArena(w)
 	d.tickKingdomRvR(w)
-	d.tickTowerWar(w)
+	if events {
+		d.tickTowerWar(w)
+	}
 	d.tickKingdomWar(w)
-	d.tickGuildWar(w)
+	if events {
+		d.tickGuildWar(w)
+	}
 	if d.tickCount%minTimerTickPeriod == 0 {
-		d.reserveGuildMedal(w)
+		if events {
+			d.reserveGuildMedal(w)
+		}
 		d.relockGates(w)
 		d.tickBattleRoyale(w)
 		d.tickColiseum(w)
-		d.tickCastleWar(w)
+		if events {
+			d.tickCastleWar(w)
+		}
 	}
 	d.tickRoyaleWalls(w)
 	d.decayGroundItems(w)
-	d.tickCityTaxSave(w)
-	d.tickCastle(w)
+	if events {
+		d.tickCityTaxSave(w)
+		d.tickCastle(w)
+	}
 	d.tickWater(w)
 	d.tickCarta(w)
 	d.tickLottery(w)

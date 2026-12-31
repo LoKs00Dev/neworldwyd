@@ -29,12 +29,18 @@ import (
 
 // Config tunes the dispatcher. Zero values get sensible defaults.
 type Config struct {
-	ClientVersion int32            // required client version (default AppVersion 7640)
-	MaxNightmare  int              // Counted admissions per map/cycle; default 3.
-	MaxFailLogin  int              // wrong-password lockout threshold (default 3)
-	ServerIndex   int              // legacy guild id high bits (server_index * 4096)
-	Log           *slog.Logger     // default slog.Default()
-	Now           func() time.Time // wall clock for calendar-gated guild ops
+	ClientVersion int32 // required client version (default AppVersion 7640)
+	MaxNightmare  int   // Counted admissions per map/cycle; default 3.
+	MaxFailLogin  int   // wrong-password lockout threshold (default 3)
+	ServerIndex   int   // legacy guild id high bits (server_index * 4096)
+	// Two-channel setup (presence.go): PeerURL is the other channel's internal
+	// address. SecondaryChannel turns off the weekly and city events, whose state
+	// is one row in the database and belongs to channel 1.
+	PeerURL          string
+	SecondaryChannel bool
+
+	Log *slog.Logger     // default slog.Default()
+	Now func() time.Time // wall clock for calendar-gated guild ops
 
 	// KefraEntriesPerScroll is how many Hall of Kefra entries one sealed
 	// scroll grants at the Sobrevivente; default 100 (the legacy value).
@@ -241,6 +247,7 @@ type Dispatcher struct {
 	tickCount           int                          // loop-only tick counter (affect sweep phase)
 	affectDur           world.AffectDuration         // cast-affect duration tuning (issue #229)
 	serverIndex         int                          // legacy guild id high bits
+	peerClaims          map[string]time.Time         // accounts with a login in flight (presence.go)
 	guildZones          [5]world.GuildZone           // loop-owned city/guild-zone cache
 	guildWar            guildWar                     // loop-owned weekly guild war
 	coliseum            coliseumState                // loop-owned daily Coliseum
@@ -410,6 +417,7 @@ func New(cfg Config) *Dispatcher {
 		now:              cfg.Now,
 		affectDur:        cfg.AffectDuration,
 		serverIndex:      cfg.ServerIndex,
+		peerClaims:       make(map[string]time.Time),
 		guildWars:        make(map[uint16]uint16),
 		guildAllies:      make(map[uint16]uint16),
 		npcSource:        cfg.NpcConfig,

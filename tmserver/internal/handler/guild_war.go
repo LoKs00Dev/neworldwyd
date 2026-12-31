@@ -34,6 +34,7 @@ const (
 	msgGuildResult         = "Guilda %s venceu Guilda %s com pontua\xe7\xe3o de %d:%d."
 	msgGuildTaxNow         = "Imposto no momento \xe9 %d."
 	msgGuildTaxTaken       = "Voc\xea coletou imposto."
+	msgChannelOneOnly      = "Dispon\xedvel somente no canal 1."
 	msgGuildOtherTown      = "Voc\xea j\xe1 possui cidadania em outro servidor."
 )
 
@@ -284,6 +285,10 @@ func (d *Dispatcher) challange(w *world.World, s *world.Session, _ protocol.Head
 	if !ok || e == nil || s.Mode != world.UserPlay {
 		return
 	}
+	if d.cfg.SecondaryChannel {
+		d.sendClientMessage(w, s, msgChannelOneOnly)
+		return
+	}
 	npc := zoneNPC(w, e, id)
 	if npc == nil || npc.Level < 0 || int(npc.Level) >= len(d.guildZones) {
 		return
@@ -354,6 +359,10 @@ func (d *Dispatcher) collectGuildTax(w *world.World, s *world.Session, e *world.
 // challenger. The NPC's MOB.Merchant is 6+zone.
 // Legacy: Challange (Server.cpp:2863-2954).
 func (d *Dispatcher) challangeConfirm(w *world.World, s *world.Session, _ protocol.Header, payload []byte) {
+	if d.cfg.SecondaryChannel {
+		d.sendClientMessage(w, s, msgChannelOneOnly)
+		return
+	}
 	id, _, ok := protocol.StandardParm2(payload)
 	e := w.Entity(s.Conn)
 	// The legacy trusts the client to confirm only in mode 5; the server checks it.

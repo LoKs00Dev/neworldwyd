@@ -51,6 +51,14 @@ func (d *Dispatcher) accountLogin(w *world.World, s *world.Session, _ protocol.H
 		d.notify(w, s, Notice3WrongPass)
 		return
 	}
+	peer := d.cfg.PeerURL
+	if peer != "" {
+		if d.now().Sub(d.peerClaims[name]) < peerClaimTTL {
+			w.SendTo(s, protocol.Header{Type: protocol.MsgAlreadyPlaying, ID: protocol.IDScene + 2}, nil)
+			return
+		}
+		d.peerClaims[name] = d.now()
+	}
 
 	pass := cstr(body.AccountPassword[:])
 	s.AccountName = name
@@ -61,8 +69,11 @@ func (d *Dispatcher) accountLogin(w *world.World, s *world.Session, _ protocol.H
 	w.Go(s, func() func(*world.World, *world.Session) {
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
-		out, err := p.AccountLogin(ctx, name, pass)
-		return func(w *world.World, s *world.Session) { d.completeAccountLogin(w, s, out, err) }
+		out, err := loginWithPeer(ctx, p, peer, name, pass)
+		return func(w *world.World, s *world.Session) {
+			delete(d.peerClaims, name)
+			d.completeAccountLogin(w, s, out, err)
+		}
 	})
 }
 
