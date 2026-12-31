@@ -114,7 +114,7 @@ func (d *Dispatcher) sendAutoTrade(w *world.World, s *world.Session, _ protocol.
 		}
 		// EF_NOTRADE (_MSG_SendAutoTrade.cpp:85). The legacy tests the client's
 		// copy before the memcmp; after sameItem it is the same item.
-		if d.itemAbility(cargo.Items[pos], efNoTrade) != 0 {
+		if d.itemAbility(cargo.Items[pos], efNoTrade) != 0 || boundFairy(cargo.Items[pos].Index) {
 			d.sendClientMessage(w, s, cantMoveItem)
 			return
 		}

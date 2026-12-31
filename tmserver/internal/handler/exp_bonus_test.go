@@ -59,11 +59,16 @@ func TestFairyDropBonus(t *testing.T) {
 	for _, tc := range []struct {
 		fairy int16
 		want  int32
-	}{{3900, 0}, {3901, 32}, {3902, 16}, {3905, 16}, {3908, 16}, {3904, 0}} {
+	}{{3900, 0}, {3901, 32}, {3902, 16}, {3905, 16}, {3908, 16}, {3904, 32}, {3907, 32}} {
 		e := &world.Entity{}
 		e.Equip[fairyEquipSlot] = world.Item{Index: tc.fairy}
 		if got := d.equipDropBonus(e); got != tc.want {
 			t.Errorf("fada %d drop = %d, want %d", tc.fairy, got, tc.want)
+		}
+	}
+	for _, blue := range []int16{3904, 3907} {
+		if got := fairyExpBonus(blue); got != 0 {
+			t.Errorf("fada %d exp = %d, want 0", blue, got)
 		}
 	}
 	e := &world.Entity{}

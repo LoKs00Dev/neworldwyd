@@ -158,7 +158,7 @@ func (d *Dispatcher) tradeOffer(e *world.Entity, body *protocol.MsgTradeBody) (w
 		if pos >= maxTradeSlot || !carrySlotAccessible(e, pos) || used[pos] || e.Carry[pos].Empty() || !sameItem(body.Item[i], e.Carry[pos]) {
 			return world.TradeState{}, false
 		}
-		if d.itemAbility(e.Carry[pos], efNoTrade) != 0 {
+		if d.itemAbility(e.Carry[pos], efNoTrade) != 0 || boundFairy(e.Carry[pos].Index) {
 			return world.TradeState{}, false
 		}
 		used[pos] = true

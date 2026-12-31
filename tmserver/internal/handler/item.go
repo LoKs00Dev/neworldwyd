@@ -478,17 +478,23 @@ var huntingScrollDestinations = [6][10][2]int16{
 // (Basedef.cpp:353-529) — is fully present in Source/.
 const volClasses = 190
 
+const msgFlashNeedsRed = "O Flash s\xf3 funciona em uma Fada Vermelha equipada."
+
+// boundFairy: the fairies made by a Flash stay with their owner: no trade, no
+// personal shop, no NPC sale.
+func boundFairy(index int16) bool { return index == itemFadaPrateada || index == itemFadaDourada }
+
 // useFairyFlash transforms an equipped red fairy while retaining its effects
 // and absolute expiry. The Flash items have no EF_VOLATILE entry in the catalog.
 func (d *Dispatcher) useFairyFlash(w *world.World, s *world.Session, e *world.Entity, src int) {
 	target := &e.Equip[fairyEquipSlot]
 	if target.Index != itemFadaVermelha3d && target.Index != itemFadaVermelha5d && target.Index != itemFadaVermelha7d {
-		d.notify(w, s, NoticeReqNotMet)
+		d.sendClientMessage(w, s, msgFlashNeedsRed)
 		d.sendSlot(w, s, world.ItemPlaceCarry, src, e.Carry[src])
 		return
 	}
 	if target.ExpiresAt != 0 && time.Now().Unix() >= target.ExpiresAt {
-		d.notify(w, s, NoticeReqNotMet)
+		d.sendClientMessage(w, s, msgFlashNeedsRed)
 		d.sendSlot(w, s, world.ItemPlaceCarry, src, e.Carry[src])
 		return
 	}
@@ -502,6 +508,11 @@ func (d *Dispatcher) useFairyFlash(w *world.World, s *world.Session, e *world.En
 	d.sendSlot(w, s, world.ItemPlaceCarry, src, e.Carry[src])
 	d.sendSlot(w, s, world.ItemPlaceEquip, fairyEquipSlot, *target)
 	d.refreshEquip(w, s, e)
+	name := "Prateada"
+	if transformed == itemFadaDourada {
+		name = "Dourada"
+	}
+	d.sendClientMessage(w, s, "Sua fada se transformou na Fada "+name+".")
 }
 
 func fairyFlashTarget(index int16) (int16, bool) {

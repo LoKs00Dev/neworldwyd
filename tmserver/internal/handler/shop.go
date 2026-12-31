@@ -265,12 +265,20 @@ func (d *Dispatcher) sell(w *world.World, s *world.Session, _ protocol.Header, p
 	if index == 747 || index == 3193 || index == 3194 {
 		return // _MSG_Sell.cpp:93: never bought, no answer
 	}
-	if e.Class != 3 || e.LearnedSkill&0x1000 == 0 {
+	// Shift+right-click with Prateada/Dourada equipped: the client sends merchant 0
+	// (TMFieldScene.cpp case 890); inventory only.
+	fairy := e.Equip[fairyEquipSlot].Index
+	fairySale := target == 0 && myType == protocol.ItemPlaceCarry && (fairy == itemFadaPrateada || fairy == itemFadaDourada)
+	if !fairySale && (e.Class != 3 || e.LearnedSkill&0x1000 == 0) {
 		if npc == nil || target < world.MaxUser || !d.merchantInView(w, s, e, npc, onlyMerchantBuyYours) {
 			return
 		}
 	}
 	if index == 0 {
+		return
+	}
+	if boundFairy(index) {
+		d.sendClientMessage(w, s, cantMoveItem)
 		return
 	}
 	if d.itemVolatiles[int(index)] == 1 {

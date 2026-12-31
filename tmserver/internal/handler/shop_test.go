@@ -355,6 +355,31 @@ func TestSellFromEquipment(t *testing.T) {
 	}
 }
 
+// TestFairyShiftSell: Prateada/Dourada sell from the inventory with no merchant
+// (client Shift+right-click sends MerchantID 0).
+func TestFairyShiftSell(t *testing.T) {
+	for _, tt := range []struct {
+		fairy int16
+		sells bool
+	}{{itemFadaPrateada, true}, {itemFadaDourada, true}, {3901, false}, {0, false}} {
+		db := newDB()
+		st := world.CharacterState{Slot: 0, Name: "Hero", X: 5, Y: 5, HP: 1000, MaxHP: 1000}
+		st.Equip[fairyEquipSlot] = world.Item{Index: tt.fairy}
+		st.Carry[0] = world.Item{Index: 1100}
+		db.loadResult = st
+		addr, stop := startServerShop(t, db, map[int]int32{1100: 400})
+		c := enterWorld(t, addr)
+
+		sellFrame(t, c, 0, 0)
+		ty, _, ok := readMaybe(t, c)
+		if got := ok && ty == protocol.MsgSell; got != tt.sells {
+			t.Errorf("fada %d: sold = %v, want %v", tt.fairy, got, tt.sells)
+		}
+		c.Close()
+		stop()
+	}
+}
+
 // TestShopNPCLeavesAfterPotionSales: an NPC selling 787/481 leaves once it has
 // made more than POTIONCOUNT (10) sales (_MSG_Buy.cpp:302-308).
 func TestShopNPCLeavesAfterPotionSales(t *testing.T) {
