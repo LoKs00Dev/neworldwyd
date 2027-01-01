@@ -9,11 +9,11 @@ Para ver o número atualizado a qualquer momento, rode `make port-status`.
 <!-- port-status:start -->
 | Módulo legado | Progresso | % | Linhas portadas |
 |---|---|---:|---:|
-| TMSrv | `[####################]` | 99.9% | 42417 / 42446 |
+| TMSrv | `[####################]` | 100.0% | 42446 / 42446 |
 | Raiz (Basedef, CPSock) | `[####################]` | 100.0% | 6392 / 6392 |
 | DBSrv | `[####################]` | 100.0% | 2244 / 2244 |
 | BISrv | `[####################]` | 100.0% | 23 / 23 |
-| **TOTAL** | `[####################]` | **99.9%** | 51076 / 51105 |
+| **TOTAL** | `[####################]` | **100.0%** | 51105 / 51105 |
 
 Fora da conta: 11310 linhas do legado sem nada a portar (janela do Windows, logs, ferramentas, código morto, substituído pelo desenho novo). Motivo de cada item em `tools/portstat/excluded.txt`.
 <!-- port-status:end -->

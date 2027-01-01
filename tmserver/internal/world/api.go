@@ -165,6 +165,7 @@ func (w *World) SpawnMobAt(sp MobSpawn) int {
 			e.Grade = ef[1]
 		}
 	}
+	w.applySpawnBuff(e, sp)
 	// For a merchant NPC, Carry[] is its shop stock (sent in MSG_ShopList).
 	carry := protocol.MobCarry(template)
 	for i := range carry {

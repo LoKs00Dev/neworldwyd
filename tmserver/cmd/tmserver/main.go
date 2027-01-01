@@ -395,6 +395,7 @@ func run(logger *slog.Logger) error {
 		MsgBurst:       *msgBurst,
 		StatusFile:     statusFile,
 		ItemRanges:     itemRanges,
+		SpawnBuffs:     handler.SpawnBuffs(spells),
 		LogSends:       *logSends,
 		ShutdownGrace:  1500 * time.Millisecond,
 	}, logger, persist, dispatch.Handle)

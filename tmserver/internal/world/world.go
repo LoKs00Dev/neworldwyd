@@ -113,6 +113,9 @@ type Config struct {
 	// template equips (BASE_GetMobAbility, Basedef.cpp:2415). Immutable after
 	// boot; nil means no catalog (every mob fights at melee reach).
 	ItemRanges map[int]int16
+	// SpawnBuffs maps a skill index to the affects a mob carrying it in
+	// BaseScore.MaxMp is born with (spawnbuff.go).
+	SpawnBuffs map[int][]Affect
 
 	// LogSends logs every queued S→C frame (conn/type/id/len) at INFO — the
 	// outbound mirror of the dispatcher's "recv packet" log. High volume: enable
