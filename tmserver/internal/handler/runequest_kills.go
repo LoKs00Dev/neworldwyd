@@ -81,6 +81,7 @@ const (
 )
 
 var (
+	// SendSignalParmArea: SendFunc.cpp:1825-1845.
 	// runeQuestCoelhoBox is the counter's SendSignalParmArea rectangle
 	// (3330,1475)-(3448,1525), whose upper edges are exclusive.
 	runeQuestCoelhoBox = areaBox{3330, 1475, 3448, 1525}

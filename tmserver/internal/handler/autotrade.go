@@ -286,6 +286,7 @@ func (d *Dispatcher) sendShopPose(w *world.World, s *world.Session, e *world.Ent
 	data.Con = 0 // _MSG_SendAutoTrade.cpp:118
 	tab := make([]byte, 26)
 	copy(tab[:tabMaxLen], e.Tab)
+	// GetCreateMobTrade (GetFunc.cpp:1198-1298).
 	body := protocol.EncodeCreateMobTradeBody(data, tab, s.AutoTrade.Title)
 	w.SendTo(s, protocol.Header{Type: protocol.MsgCreateMobTrade, ID: protocol.IDScene}, body)
 	w.BroadcastInView(s.Conn, protocol.MsgCreateMobTrade, body)

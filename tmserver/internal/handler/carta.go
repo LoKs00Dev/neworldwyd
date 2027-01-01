@@ -58,6 +58,7 @@ func cartaKind(index int16) int {
 	return 2
 }
 
+// MapaMulticast: SendFunc.cpp:1794-1806.
 // sendCartaTime is the MapaMulticast(6, 28) of _MSG_StartTime.
 func (d *Dispatcher) sendCartaTime(w *world.World) {
 	body := protocol.EncodeStandardParm(int32(d.carta.time * 2))

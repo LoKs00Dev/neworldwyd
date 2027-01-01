@@ -10,6 +10,8 @@ import (
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/world"
 )
 
+const msgNoCitizenship = "Voc\xea n\xe3o possui cidadania." // _DN_NO_TOWNSPEOPLE (513)
+
 // messageChat handles _MSG_MessageChat (0x0333): public chat plus a few slash
 // commands (lote2-chat.md). A non-command line is multicast to players in view.
 //
@@ -429,6 +431,13 @@ func (d *Dispatcher) runCommand(w *world.World, s *world.Session, name string, a
 		return true
 	case "summon":
 		d.summonPlayer(w, s, strings.TrimSpace(cstr(args)))
+		return true
+	case "getout":
+		// Drops citizenship (_MSG_MessageWhisper.cpp:57-65).
+		if e := w.Entity(s.Conn); e != nil {
+			e.Citizen = 0
+			d.sendClientMessage(w, s, msgNoCitizenship)
+		}
 		return true
 	case "online":
 		d.showOnline(w, s)

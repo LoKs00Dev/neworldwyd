@@ -16,6 +16,10 @@
 //	go run ./tools/portstat                 # summary per module
 //	go run ./tools/portstat -files          # also per file
 //	go run ./tools/portstat -missing        # list units not ported yet
+//
+// Units that have nothing to port are listed, each with its reason, in the
+// -exclude file and leave the total. The summary says how many lines left.
+//
 //	go run ./tools/portstat -all            # include tools and client patch
 //	go run ./tools/portstat -json           # machine-readable output
 package main
@@ -72,6 +76,7 @@ func main() {
 	chunk := flag.Int("chunk", 100, "split units longer than this many lines into blocks (0 = off)")
 	names := flag.Bool("names", true, "also count legacy C-style functions (name with '_') mentioned in Go")
 	docs := flag.String("readme", "", "comma-separated markdown files whose port-status block is rewritten")
+	excl := flag.String("exclude", "tools/portstat/excluded.txt", "units with nothing to port, one \"File.cpp Unit # reason\" per line (\"\" = count everything)")
 	flag.Parse()
 
 	files, err := loadCpp(*src, *all, *chunk)
@@ -89,7 +94,30 @@ func main() {
 		markNamed(files, idents)
 	}
 
+	var out stat
+	if *excl != "" {
+		b, err := os.ReadFile(*excl)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "portstat:", err)
+			os.Exit(1)
+		}
+		list, err := parseExclusions(string(b))
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "portstat:", err)
+			os.Exit(1)
+		}
+		var stale []exclusion
+		out, stale = exclude(files, list)
+		for _, e := range stale {
+			fmt.Fprintf(os.Stderr, "portstat: exclusion matches nothing missing: %s %s\n", e.file, e.unit)
+		}
+		if len(stale) > 0 && !*all {
+			os.Exit(1)
+		}
+	}
+
 	r := report(files)
+	r.Excluded = out
 	if *asJSON {
 		enc := json.NewEncoder(os.Stdout)
 		enc.SetIndent("", "  ")
@@ -129,6 +157,9 @@ func markdownTable(r fullReport) string {
 		row(m, false)
 	}
 	row(r.Total, true)
+	if r.Excluded.Lines > 0 {
+		fmt.Fprintf(&b, "\nFora da conta: %d linhas do legado sem nada a portar (janela do Windows, logs, ferramentas, código morto, substituído pelo desenho novo). Motivo de cada item em `tools/portstat/excluded.txt`.\n", r.Excluded.Lines)
+	}
 	return b.String()
 }
 
@@ -491,10 +522,65 @@ func (s *stat) done() {
 }
 
 type fullReport struct {
-	Total   stat     `json:"total"`
-	Modules []stat   `json:"modules"`
-	Files   []stat   `json:"files"`
-	Missing []string `json:"missing"`
+	Total    stat     `json:"total"`
+	Modules  []stat   `json:"modules"`
+	Files    []stat   `json:"files"`
+	Missing  []string `json:"missing"`
+	Excluded stat     `json:"excluded"`
+}
+
+type exclusion struct{ file, unit, reason string }
+
+// parseExclusions reads "File.cpp Unit # reason" lines; blank lines and lines
+// starting with '#' are comments. Unit "*" means every unit of the file.
+func parseExclusions(text string) ([]exclusion, error) {
+	var out []exclusion
+	for i, line := range strings.Split(text, "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		// " # " and not "#": split units are named "Name#2".
+		entry, reason, ok := strings.Cut(line, " # ")
+		file, name, ok2 := strings.Cut(strings.TrimSpace(entry), " ")
+		if !ok || !ok2 || strings.TrimSpace(reason) == "" {
+			return nil, fmt.Errorf("exclusion line %d: want \"File.cpp Unit # reason\"", i+1)
+		}
+		out = append(out, exclusion{file, strings.TrimSpace(name), strings.TrimSpace(reason)})
+	}
+	return out, nil
+}
+
+// exclude drops the listed units from the files and returns what left, plus the
+// entries that matched nothing. A ported unit is never dropped, so excluding
+// can not inflate the ported lines and a rotten entry is reported.
+func exclude(files []*cppFile, list []exclusion) (stat, []exclusion) {
+	out := stat{Name: "EXCLUDED"}
+	used := make([]bool, len(list))
+	for _, f := range files {
+		kept := f.Units[:0]
+		for _, u := range f.Units {
+			hit := false
+			for i, e := range list {
+				if !u.Ported && e.file == f.Path && (e.unit == "*" || e.unit == u.Name) {
+					used[i], hit = true, true
+				}
+			}
+			if hit {
+				out.add(u)
+				continue
+			}
+			kept = append(kept, u)
+		}
+		f.Units = kept
+	}
+	var stale []exclusion
+	for i, e := range list {
+		if !used[i] {
+			stale = append(stale, e)
+		}
+	}
+	return out, stale
 }
 
 func report(files []*cppFile) fullReport {
@@ -543,6 +629,9 @@ func printTable(r fullReport, perFile, missing bool) {
 	}
 	fmt.Println(sep)
 	row(r.Total)
+	if r.Excluded.Lines > 0 {
+		fmt.Printf("Fora da conta (ver excluded.txt): %d unidades, %d linhas\n", r.Excluded.Units, r.Excluded.Lines)
+	}
 	if perFile {
 		fmt.Println("\nPor arquivo:")
 		for _, f := range r.Files {

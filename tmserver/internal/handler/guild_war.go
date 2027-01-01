@@ -140,6 +140,7 @@ func (d *Dispatcher) tickGuildWar(w *world.World) {
 		d.clearGuildWarFields(w)
 		d.setDoors(w, arenaDoors[:], world.StateLocked)
 		for i := range d.guildZones {
+			// ClearChallanger (Server.cpp:8004-8011).
 			d.guildZones[i].ChallengeGuild, d.guildZones[i].ChallengeMoney = 0, 0
 		}
 		d.saveGuildZones(w)
@@ -248,6 +249,7 @@ func guildName(w *world.World, id uint16) string {
 	return fmt.Sprintf("guilda %d", id)
 }
 
+// GuildZoneReport (Server.cpp:1089-1104): the zones go to the dbServer.
 func (d *Dispatcher) saveGuildZones(w *world.World) {
 	p := w.Persistence()
 	if p == nil {
@@ -276,6 +278,7 @@ func zoneNPC(w *world.World, e *world.Entity, id int32) *world.Entity {
 	return npc
 }
 
+// Champion/challenger talk: _MSG_Challange.cpp:121-135.
 // challange handles _MSG_Challange (0x028E): a click on a city's war NPC, whose
 // level names the zone. It reports the contest, collects the champion's tax or
 // opens the application window, by weekly mode.

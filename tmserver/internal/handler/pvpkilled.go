@@ -9,6 +9,7 @@ import (
 	"github.com/LoKs00Dev/neworldwyd/tmserver/internal/worldevents"
 )
 
+// Legacy: GetFunc.cpp:2197-2229.
 // Kill-streak clamps (GetFunc.cpp SetCurKill/SetTotKill).
 const (
 	maxCurKill = 200

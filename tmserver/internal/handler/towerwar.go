@@ -105,6 +105,7 @@ const (
 	msgTowerDestroyed  = "O jogador %s da Guild %s destruiu a Torre."         // _SS_BASEWORKILLTOWER (536)
 )
 
+// CWarTower::TowerAttack (CWarTower.cpp:311-320).
 func (d *Dispatcher) towerAttackAllowed(attacker, target *world.Entity) bool {
 	if target.GenIndex != towerGenerator || d.events.tower.Phase() == worldevents.TowerIdle {
 		return true

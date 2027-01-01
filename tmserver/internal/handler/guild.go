@@ -500,6 +500,7 @@ func parseSmallInt(s string) (int, bool) {
 	return n, true
 }
 
+// dbServer side of war and ally: DBSrv/CFileDB.cpp:388-450.
 // guildAlly handles _MSG_GuildAlly (0x0E12).
 func (d *Dispatcher) guildAlly(w *world.World, s *world.Session, _ protocol.Header, payload []byte) {
 	d.guildRelay(w, s, payload, world.GuildRelationAlly)
@@ -573,6 +574,7 @@ func (d *Dispatcher) guildRelationOutcome(w *world.World, guildID, targetID uint
 		return gi.Name
 	}
 	noop := func(*world.World) {}
+	// SendFunc.cpp:259-269.
 	guildNotice := func(w *world.World, id uint16, text string) { // SendGuildNotice
 		w.ForEachPlaying(-1, func(s *world.Session, e *world.Entity) {
 			if e.Guild == id {

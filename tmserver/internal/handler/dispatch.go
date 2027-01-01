@@ -280,9 +280,10 @@ type Dispatcher struct {
 	castleQuests   []content.CastleQuest
 	levelItems     map[levelItemKey]world.Item
 	castleParty    [world.MaxParty + 1]int
-	guildStateLoad bool // guild persistence boot snapshot has been applied
-	taxDirty       bool // a city-tax vault changed since the last zone save
-	guildStateBusy bool // one guild-state load in flight
+	guildStateLoad bool                      // guild persistence boot snapshot has been applied
+	loadGenerators func() []*world.Generator // +reloadnpc (gm_server.go)
+	taxDirty       bool                      // a city-tax vault changed since the last zone save
+	guildStateBusy bool                      // one guild-state load in flight
 
 	// NPC-config overlay (npc-editing-plan.md). All loop-only. baseItemPrices is the
 	// immutable content catalog; itemPrices is the effective map (base + global
@@ -543,6 +544,7 @@ func New(cfg Config) *Dispatcher {
 }
 
 // Handle is the world.Handler. It runs in the loop goroutine.
+// Message routing of ProcessClientMessage (ProcessClientMessage.cpp:138-237).
 func (d *Dispatcher) Handle(w *world.World, s *world.Session, h protocol.Header, payload []byte) {
 	d.ensureGuildStateLoaded(w)
 	fn, ok := d.routes[h.Type]

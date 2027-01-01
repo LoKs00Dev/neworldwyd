@@ -34,6 +34,8 @@ func nightmareOpening(now time.Time, kind int) time.Time {
 	return opening
 }
 
+// Opens each round as ProcessSecMinTimer.cpp:1440-1482; the Calabouço block
+// that follows it there (1490-1550) is not ported by the owner's decision.
 func (d *Dispatcher) tickNightmare(w *world.World) {
 	now := d.now()
 	st := w.NightmareState()
@@ -132,6 +134,7 @@ func (d *Dispatcher) broadcastNightmareCount(w *world.World, kind int) {
 	})
 }
 
+// Removes the map's mobs as DeleteMobMapa (Server.cpp:9655-9667).
 func (d *Dispatcher) clearNightmare(w *world.World, kind int) {
 	d.nightmareGuardTotal[kind] = 0
 	w.ForEachPlayer(func(s *world.Session, e *world.Entity) {

@@ -1354,6 +1354,7 @@ func (d *Dispatcher) mobAttackSkill(w *world.World, e, target *world.Entity) (mo
 	for i := range bar {
 		bar[i] = int(npcSkillBar(e, i))
 	}
+	// GetAttackArea (GetFunc.cpp:1790-1986).
 	special, special2 := bar[0], bar[1]
 	if chebyshev(e.X, e.Y, target.X, target.Y) >= 3 {
 		special, special2 = bar[2], bar[3]

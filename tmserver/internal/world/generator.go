@@ -57,6 +57,24 @@ var formationOffsets = [5][MaxParty]struct{ x, y int16 }{
 // Entity.GenIndex). Wiring-time only, before Run.
 func (w *World) RegisterGenerators(gens []*Generator) { w.generators = gens }
 
+// ReloadGenerators swaps in a re-read NPCGener table (+reloadnpc,
+// imple.cpp:842-846): live mobs keep their slot's population count, and a
+// DB-managed merchant slot keeps the recipe the overlay applied. Loop-only.
+func (w *World) ReloadGenerators(gens []*Generator) {
+	for i, g := range gens {
+		old := w.GeneratorAt(i)
+		if g == nil || old == nil {
+			continue
+		}
+		if old.DBManaged && g.DBManaged {
+			gens[i] = old
+			continue
+		}
+		g.CurrentNumMob = old.CurrentNumMob
+	}
+	w.generators = gens
+}
+
 // GeneratorCount returns the number of registered generator slots (some may be
 // nil — blocks whose templates failed to load).
 func (w *World) GeneratorCount() int { return len(w.generators) }

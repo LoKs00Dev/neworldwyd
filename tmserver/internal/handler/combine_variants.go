@@ -44,6 +44,7 @@ func (d *Dispatcher) combineItemAilyn(w *world.World, s *world.Session, _ protoc
 		return
 	}
 	if e.Coin < ailynCost {
+		// Ailyn result: _MSG_CombineItemAilyn.cpp:121-153.
 		d.sendClientMessage(w, s, fmt.Sprintf("Voc\xea precisa de %d Gold.", ailynCost)) // _MSG_CombineItemAilyn.cpp:48 (_DN_D_Cost)
 		sendCombineComplete(w, s, combineInvalid)
 		return
@@ -82,6 +83,7 @@ func (d *Dispatcher) combineItemTiny(w *world.World, s *world.Session, _ protoco
 		return
 	}
 	if e.Coin < tinyCost {
+		// Tiny result: _MSG_CombineItemTiny.cpp:121-142.
 		d.combineWrong(w, s) // _MSG_CombineItemTiny.cpp:57
 		return
 	}
@@ -117,6 +119,7 @@ func (d *Dispatcher) combineItemAgatha(w *world.World, s *world.Session, _ proto
 	}
 	rate := combine.MatchAgatha(d.combineCatalog, it[:], d.compRate.ChanceBase("Agatha"))
 	if rate == 0 {
+		// Agatha result: _MSG_CombineItemAgatha.cpp:121-130.
 		d.combineWrong(w, s) // _MSG_CombineItemAgatha.cpp:50
 		return
 	}
@@ -247,6 +250,7 @@ func (d *Dispatcher) combineItemLindy(w *world.World, s *world.Session, _ protoc
 		}
 		d.sendEtc(w, s, e)
 		sendCombineComplete(w, s, combineSuccess)
+		// Lindy result: _MSG_CombineItemLindy.cpp:121-123.
 		d.playUnlockEmote(w, s)                          // _MSG_CombineItemLindy.cpp:119
 		d.sendClientMessage(w, s, msgProcessingComplete) // _MSG_CombineItemLindy.cpp:120
 	})

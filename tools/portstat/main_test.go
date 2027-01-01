@@ -116,3 +116,37 @@ func TestParseRange(t *testing.T) {
 		}
 	}
 }
+
+func TestExclude(t *testing.T) {
+	files := []*cppFile{{Module: "TMSrv", Path: "TMSrv/a.cpp", Units: []*unit{
+		{Name: "Ported", Start: 1, End: 10, Ported: true},
+		{Name: "WinMain#1", Start: 11, End: 30},
+		{Name: "Gap", Start: 31, End: 35},
+	}}}
+	list, err := parseExclusions("# nota\nTMSrv/a.cpp WinMain#1 # janela do Windows\nTMSrv/a.cpp Ported # já portado\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	out, stale := exclude(files, list)
+	if out.Units != 1 || out.Lines != 20 {
+		t.Errorf("excluded %d units %d lines, want 1 and 20", out.Units, out.Lines)
+	}
+	// A ported unit is never dropped, so that entry is stale.
+	if len(stale) != 1 || stale[0].unit != "Ported" {
+		t.Errorf("stale = %+v", stale)
+	}
+	r := report(files)
+	if r.Total.Lines != 15 || r.Total.LinesPorted != 10 || len(r.Missing) != 1 {
+		t.Errorf("after exclusion: %+v missing %v", r.Total, r.Missing)
+	}
+}
+
+func TestParseExclusionsNeedsReason(t *testing.T) {
+	if _, err := parseExclusions("TMSrv/a.cpp Gap\n"); err == nil {
+		t.Error("an entry without a reason must be refused")
+	}
+	list, err := parseExclusions("Basedef.h * # só declarações\n")
+	if err != nil || len(list) != 1 || list[0].unit != "*" {
+		t.Errorf("whole file entry = %+v, %v", list, err)
+	}
+}

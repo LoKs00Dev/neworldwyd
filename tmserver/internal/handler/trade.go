@@ -354,6 +354,7 @@ func putBack(e *world.Entity, slots []int, items []world.Item) {
 
 const onlyWithGuildMaster = "Transa\xe7\xe3o dispon\xedvel somente para Mestre de Guilda." // _NN_Only_With_Guild_Master (81)
 
+// Relay to the opponent: _MSG_Trade.cpp:421-426.
 // guildTradeAllowed ports the guild-item rules of _MSG_Trade.cpp:146-178 for the
 // offer being sent: 747/3993/3994 never trade; the guild items 446, 508, 522 and
 // 526-537 trade only when the guild stamped on the item (effects 56/57) is the

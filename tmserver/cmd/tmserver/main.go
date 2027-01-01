@@ -459,6 +459,9 @@ func run(logger *slog.Logger) error {
 		spawnNPCs(w, *contentDir, attrs, npcConfig != nil, mobStatOverrides, logger)
 		seedWorldItems(w, *contentDir, logger)
 		dispatch.InitGates(w)
+		dispatch.SetGeneratorLoader(func() []*world.Generator {
+			return loadGenerators(*contentDir, attrs, npcConfig != nil, mobStatOverrides, logger)
+		})
 	}
 	if npcConfig != nil {
 		// Retries while the dbServer is still coming up; ctx aborts the wait on
@@ -514,10 +517,27 @@ func run(logger *slog.Logger) error {
 // (handler.TrainingFieldAt). nil leaves every block unmarked, so the field EXP
 // multiplier is off.
 func spawnNPCs(w *world.World, dir string, attrs *content.Grid, skipMerchants bool, mobStatOverrides map[string]mobstat.Override, logger *slog.Logger) {
+	wgens := loadGenerators(dir, attrs, skipMerchants, mobStatOverrides, logger)
+	if wgens == nil {
+		return
+	}
+	w.RegisterGenerators(wgens)
+	total := 0
+	for i := range wgens {
+		if wgens[i] != nil && !wgens[i].DBManaged && !world.IsWaterGenerator(i) && !world.IsKefraGenerator(i) && world.NightmareGenerator(i) < 0 && !world.IsRuneQuestGenerator(i) && !world.IsKingdomWarGenerator(i) && !world.IsColiseumGenerator(i) && !world.IsNoatumTowerGenerator(i) && !world.IsEventArenaGenerator(i) {
+			total += len(w.GenerateMob(i))
+		}
+	}
+	logger.Info("NPCs spawned", "generators", len(wgens), "mobs", total)
+}
+
+// loadGenerators reads NPCGener.txt and its templates into the generator table,
+// for the boot and for +reloadnpc. nil when the file cannot be read.
+func loadGenerators(dir string, attrs *content.Grid, skipMerchants bool, mobStatOverrides map[string]mobstat.Override, logger *slog.Logger) []*world.Generator {
 	gens, err := content.LoadNPCGenerators(filepath.Join(dir, "TMsrv", "run", "NPCGener.txt"))
 	if err != nil {
 		logger.Warn("NPC generators not loaded", "err", err)
-		return
+		return nil
 	}
 	// A real monster whose kill reward is zero or beyond the legacy award gate
 	// (10M, MobKilled.cpp:1284) means the content tree wasn't restamped with
@@ -626,7 +646,6 @@ func spawnNPCs(w *world.World, dir string, attrs *content.Grid, skipMerchants bo
 			wg.FollowerTmpl = nil
 		}
 	}
-	w.RegisterGenerators(wgens)
 	trainingGens := 0
 	for _, wg := range wgens {
 		if wg != nil && wg.TrainingField {
@@ -639,12 +658,6 @@ func spawnNPCs(w *world.World, dir string, attrs *content.Grid, skipMerchants bo
 		logger.Info("training-grounds generators marked", "generators", trainingGens)
 	}
 
-	total := 0
-	for i := range wgens {
-		if wgens[i] != nil && !dbOwned[i] && !world.IsWaterGenerator(i) && !world.IsKefraGenerator(i) && world.NightmareGenerator(i) < 0 && !world.IsRuneQuestGenerator(i) && !world.IsKingdomWarGenerator(i) && !world.IsColiseumGenerator(i) && !world.IsNoatumTowerGenerator(i) && !world.IsEventArenaGenerator(i) {
-			total += len(w.GenerateMob(i))
-		}
-	}
 	if missingLeaderBlocks > 0 || missingFollowerBlocks > 0 {
 		logger.Warn("NPC templates missing",
 			"leader_blocks_skipped", missingLeaderBlocks,
@@ -654,9 +667,9 @@ func spawnNPCs(w *world.World, dir string, attrs *content.Grid, skipMerchants bo
 			"missing_follower_templates", len(missingFollowerNames),
 			"missing_follower_sample", sampleNames(missingFollowerNames, 10))
 	}
-	logger.Info("npc template catalog", "layouts", stats)
-	logger.Info("NPCs spawned", "generators", len(gens), "mobs", total, "templates", len(templates),
+	logger.Info("npc template catalog", "layouts", stats, "templates", len(templates),
 		"merchant_blocks_skipped", skipped)
+	return wgens
 }
 
 // seedWorldItems spawns the static world objects (gates/doors) from

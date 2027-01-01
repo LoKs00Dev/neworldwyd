@@ -1,0 +1,394 @@
+# Unidades do legado sem nada a portar. Formato: "Arquivo Unidade # motivo".
+# O portstat só tira da conta o que não está citado no Go e acusa linha que não casa.
+
+BISrv/CUser.cpp CUser::CUser # Construtor, destrutor ou gestão de memória e slots; o Go faz de outro modo
+BISrv/CUser.cpp CUser::~CUser # Construtor, destrutor ou gestão de memória e slots; o Go faz de outro modo
+
+BISrv/CUser.h class CUser # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+
+BISrv/Main.cpp MainDlgProc # Cobrança por hora do legado; não existe neste servidor
+BISrv/Main.cpp StartLog # Log em arquivo; o Go registra com slog
+BISrv/Main.cpp WinMain # Cobrança por hora do legado; não existe neste servidor
+
+BISrv/ProcessMessage.cpp ProcessMessage # Cobrança por hora do legado; não existe neste servidor
+
+Basedef.cpp BASE_CanCarry # Código morto no legado: sem chamador, comentado ou desligado por #define
+Basedef.cpp BASE_CheckHangul # Idioma, nomes e charset coreano; textos fixos em português no Go
+Basedef.cpp BASE_CheckPacket#1 # Código morto no legado: sem chamador, comentado ou desligado por #define
+Basedef.cpp BASE_CheckPacket#2 # Código morto no legado: sem chamador, comentado ou desligado por #define
+Basedef.cpp BASE_ClearMob # Construtor, destrutor ou gestão de memória e slots; o Go faz de outro modo
+Basedef.cpp BASE_ClearMobExtra # Construtor, destrutor ou gestão de memória e slots; o Go faz de outro modo
+Basedef.cpp BASE_GetAccuracyRate # Código morto no legado: sem chamador, comentado ou desligado por #define
+Basedef.cpp BASE_GetBonusScorePoint#4 # O legado tira atributos quando há excesso; o Go zera o bônus (decisão em level.go)
+Basedef.cpp BASE_GetClientGuildName # Código morto no legado: sem chamador, comentado ou desligado por #define
+Basedef.cpp BASE_GetDamageRate # Código morto no legado: sem chamador, comentado ou desligado por #define
+Basedef.cpp BASE_GetDestByAction # Código morto no legado: sem chamador, comentado ou desligado por #define
+Basedef.cpp BASE_GetEnglish # Idioma, nomes e charset coreano; textos fixos em português no Go
+Basedef.cpp BASE_GetFirstKey # Idioma, nomes e charset coreano; textos fixos em português no Go
+Basedef.cpp BASE_GetHitRate # Código morto no legado: sem chamador, comentado ou desligado por #define
+Basedef.cpp BASE_GetHttpRequest # Gerador ou leitor dos .bin do cliente e de catálogos; o servidor Go lê o conteúdo direto
+Basedef.cpp BASE_GetIndex # Código morto no legado: sem chamador, comentado ou desligado por #define
+Basedef.cpp BASE_GetItemCode # Log em arquivo; o Go registra com slog
+Basedef.cpp BASE_GetKorFirst # Idioma, nomes e charset coreano; textos fixos em português no Go
+Basedef.cpp BASE_GetLanguage # Idioma, nomes e charset coreano; textos fixos em português no Go
+Basedef.cpp BASE_GetMobCheckSum # Construtor, destrutor ou gestão de memória e slots; o Go faz de outro modo
+Basedef.cpp BASE_GetSum # Gerador ou leitor dos .bin do cliente e de catálogos; o servidor Go lê o conteúdo direto
+Basedef.cpp BASE_GetSum2 # Gerador ou leitor dos .bin do cliente e de catálogos; o servidor Go lê o conteúdo direto
+Basedef.cpp BASE_GetWeekNumber # Auxiliar de envio ou busca; o Go faz dentro do próprio handler
+Basedef.cpp BASE_InitModuleDir # Gerador ou leitor dos .bin do cliente e de catálogos; o servidor Go lê o conteúdo direto
+Basedef.cpp BASE_InitializeBaseDef # Gerador ou leitor dos .bin do cliente e de catálogos; o servidor Go lê o conteúdo direto
+Basedef.cpp BASE_InitializeClientGuildName # Código morto no legado: sem chamador, comentado ou desligado por #define
+Basedef.cpp BASE_InitializeEffectName # Gerador ou leitor dos .bin do cliente e de catálogos; o servidor Go lê o conteúdo direto
+Basedef.cpp BASE_InitializeMessage # Idioma, nomes e charset coreano; textos fixos em português no Go
+Basedef.cpp BASE_InitializeMobname#1 # Idioma, nomes e charset coreano; textos fixos em português no Go
+Basedef.cpp BASE_InitializeMobname#2 # Idioma, nomes e charset coreano; textos fixos em português no Go
+Basedef.cpp BASE_InitializeServerList # Gerador ou leitor dos .bin do cliente e de catálogos; o servidor Go lê o conteúdo direto
+Basedef.cpp BASE_NeedLog # Log em arquivo; o Go registra com slog
+Basedef.cpp BASE_ReadItemList # Gerador ou leitor dos .bin do cliente e de catálogos; o servidor Go lê o conteúdo direto
+Basedef.cpp BASE_ReadMessageBin # Idioma, nomes e charset coreano; textos fixos em português no Go
+Basedef.cpp BASE_ReadSkillBin # Gerador ou leitor dos .bin do cliente e de catálogos; o servidor Go lê o conteúdo direto
+Basedef.cpp BASE_SpaceToUnderBar # Idioma, nomes e charset coreano; textos fixos em português no Go
+Basedef.cpp BASE_UnderBarToSpace # Idioma, nomes e charset coreano; textos fixos em português no Go
+Basedef.cpp BASE_UpdateItem2 # Código morto no legado: sem chamador, comentado ou desligado por #define
+Basedef.cpp BASE_WriteInitItem # Gerador ou leitor dos .bin do cliente e de catálogos; o servidor Go lê o conteúdo direto
+Basedef.cpp BASE_WriteItemList # Gerador ou leitor dos .bin do cliente e de catálogos; o servidor Go lê o conteúdo direto
+Basedef.cpp BASE_WriteMessageBin # Idioma, nomes e charset coreano; textos fixos em português no Go
+Basedef.cpp BASE_WriteSkillBin # Gerador ou leitor dos .bin do cliente e de catálogos; o servidor Go lê o conteúdo direto
+Basedef.cpp GetItemPointer # Construtor, destrutor ou gestão de memória e slots; o Go faz de outro modo
+Basedef.cpp IsClearString3 # Idioma, nomes e charset coreano; textos fixos em português no Go
+
+Basedef.h enum Banned # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h enum LogType # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_AccountLogin_HWID # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_BATTLEWOTE # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_ChatColor # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_DBActivatePinCode # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_DBCNFServerChange # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_DBCheckPrimaryAccount # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_DBClientMessage # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_DBNotice # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_DBOutCapsule # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_DBPrimaryAccount # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_DBSaveMob # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_DBSavingQuit # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_DBSendDonate # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_DBSendItem # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_DBServerChange # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_DecayItem # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_GuildAlly # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_GuildInfo # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_GuildReport # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_GuildZoneReport # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_MasterGriff # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_MessageBoxOk # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_MessageDBImple # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_MessageDBRecord # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_NPAccountInfo # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_NPCreateCharacter # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_NPCreateCharacter_Reply # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_NPDonate # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_NPEnable # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_NPIDPASS # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_NPNotice # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_NPReqAccount # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_NewAccount # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_ReqTransper # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_SSP_EndDivine # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_STANDARDSHORTPARM2 # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_SavingQuit # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_SendExpRanking # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct MSG_UpdateExpRanking # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct STRUCT_AVISOGUILD # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct STRUCT_BEASTBONUS # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct STRUCT_BLOCKMAC # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct STRUCT_CALABOUCO # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct STRUCT_CAMP # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct STRUCT_CAPSULE # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct STRUCT_CLIENTPAC # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct STRUCT_GUARD # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct STRUCT_ITEMLOG # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct STRUCT_LEVELBONUS # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct STRUCT_MERC # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct STRUCT_QUESTS # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct STRUCT_RANKING # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct STRUCT_RECYCLE # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct STRUCT_RVRWAR # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct STRUCT_TREASURE # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct SavedData # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct Serverc # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+Basedef.h struct pAF2h # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+
+CPSock.cpp CPSock::CPSock # Rede própria do legado; substituída pelo net do Go e por gRPC
+CPSock.cpp CPSock::CloseSocket # Rede própria do legado; substituída pelo net do Go e por gRPC
+CPSock.cpp CPSock::ConnectBillServer # Rede própria do legado; substituída pelo net do Go e por gRPC
+CPSock.cpp CPSock::ConnectServer # Rede própria do legado; substituída pelo net do Go e por gRPC
+CPSock.cpp CPSock::ReadBillMessage # Rede própria do legado; substituída pelo net do Go e por gRPC
+CPSock.cpp CPSock::RefreshSendBuffer # Rede própria do legado; substituída pelo net do Go e por gRPC
+CPSock.cpp CPSock::SendBillMessage # Rede própria do legado; substituída pelo net do Go e por gRPC
+CPSock.cpp CPSock::SendOneMessage # Rede própria do legado; substituída pelo net do Go e por gRPC
+CPSock.cpp CPSock::StartListen # Rede própria do legado; substituída pelo net do Go e por gRPC
+CPSock.cpp CPSock::WSAInitialize # Rede própria do legado; substituída pelo net do Go e por gRPC
+CPSock.cpp CPSock::~CPSock # Rede própria do legado; substituída pelo net do Go e por gRPC
+
+CPSock.h class CPSock # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+CPSock.h struct _AUTH_GAME # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+
+DBSrv/CFileDB.cpp CFileDB::AddAccountList # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+DBSrv/CFileDB.cpp CFileDB::CFileDB # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+DBSrv/CFileDB.cpp CFileDB::DBCheckImpleName # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+DBSrv/CFileDB.cpp CFileDB::DBExportAccount # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+DBSrv/CFileDB.cpp CFileDB::DBReadAccount # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+DBSrv/CFileDB.cpp CFileDB::GetAccountByChar # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+DBSrv/CFileDB.cpp CFileDB::GetAccountsByMac # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+DBSrv/CFileDB.cpp CFileDB::GetEncPassword # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+DBSrv/CFileDB.cpp CFileDB::GetIndex # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+DBSrv/CFileDB.cpp CFileDB::InitAccountList # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+DBSrv/CFileDB.cpp CFileDB::ProcessMessage#1 # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+DBSrv/CFileDB.cpp CFileDB::ProcessMessage#19 # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+DBSrv/CFileDB.cpp CFileDB::ProcessMessage#4 # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+DBSrv/CFileDB.cpp CFileDB::RemoveAccountList # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+DBSrv/CFileDB.cpp CFileDB::SendDBMessage # Rede própria do legado; substituída pelo net do Go e por gRPC
+DBSrv/CFileDB.cpp CFileDB::SendDBSavingQuit # Rede própria do legado; substituída pelo net do Go e por gRPC
+DBSrv/CFileDB.cpp CFileDB::SendDBSignal # Rede própria do legado; substituída pelo net do Go e por gRPC
+DBSrv/CFileDB.cpp CFileDB::SendDBSignalParm # Rede própria do legado; substituída pelo net do Go e por gRPC
+DBSrv/CFileDB.cpp CFileDB::SendDBSignalParm2 # Rede própria do legado; substituída pelo net do Go e por gRPC
+DBSrv/CFileDB.cpp CFileDB::SendDBSignalParm3 # Rede própria do legado; substituída pelo net do Go e por gRPC
+DBSrv/CFileDB.cpp CFileDB::SendGuildInfo # Rede própria do legado; substituída pelo net do Go e por gRPC
+DBSrv/CFileDB.cpp CFileDB::SetEncPassword # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+DBSrv/CFileDB.cpp CFileDB::UpdateAccount # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+DBSrv/CFileDB.cpp CFileDB::~CFileDB # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+DBSrv/CFileDB.cpp ProcessRecord # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+
+DBSrv/CFileDB.h class CFileDB # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+
+DBSrv/CRanking.cpp GrindRanking::GrindRanking # Decisão do dono: não portar (ranking de EXP, ban por MAC)
+DBSrv/CRanking.cpp GrindRanking::getElement # Decisão do dono: não portar (ranking de EXP, ban por MAC)
+DBSrv/CRanking.cpp GrindRanking::getElementConnId # Decisão do dono: não portar (ranking de EXP, ban por MAC)
+DBSrv/CRanking.cpp GrindRanking::getElementIndex # Decisão do dono: não portar (ranking de EXP, ban por MAC)
+DBSrv/CRanking.cpp GrindRanking::setElement # Decisão do dono: não portar (ranking de EXP, ban por MAC)
+DBSrv/CRanking.cpp GrindRanking::setElementConnId # Decisão do dono: não portar (ranking de EXP, ban por MAC)
+DBSrv/CRanking.cpp RankingSystem::RankingSystem # Decisão do dono: não portar (ranking de EXP, ban por MAC)
+DBSrv/CRanking.cpp RankingSystem::increaseRankingElementValue # Decisão do dono: não portar (ranking de EXP, ban por MAC)
+DBSrv/CRanking.cpp RankingSystem::loadRanking # Decisão do dono: não portar (ranking de EXP, ban por MAC)
+DBSrv/CRanking.cpp RankingSystem::riseRankingElement # Decisão do dono: não portar (ranking de EXP, ban por MAC)
+DBSrv/CRanking.cpp RankingSystem::sendUpdateIndividualRank # Decisão do dono: não portar (ranking de EXP, ban por MAC)
+DBSrv/CRanking.cpp RankingSystem::sendUpdateRangeRank # Decisão do dono: não portar (ranking de EXP, ban por MAC)
+DBSrv/CRanking.cpp RankingSystem::tryInsertInRanking # Decisão do dono: não portar (ranking de EXP, ban por MAC)
+
+DBSrv/CRanking.h class GrindRanking # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+DBSrv/CRanking.h class RankingSystem # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+DBSrv/CRanking.h enum RankPos # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+DBSrv/CRanking.h struct GrindRankingConnId # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+
+DBSrv/CReadFiles.cpp CReadFiles::ImportDonate#1 # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+DBSrv/CReadFiles.cpp CReadFiles::ImportItem#1 # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+DBSrv/CReadFiles.cpp CReadFiles::ImportItem#2 # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+DBSrv/CReadFiles.cpp CReadFiles::ImportItem#3 # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+DBSrv/CReadFiles.cpp CReadFiles::ImportUser#1 # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+DBSrv/CReadFiles.cpp CReadFiles::ImportUser#2 # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+DBSrv/CReadFiles.cpp CReadFiles::ImportUser#3 # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+DBSrv/CReadFiles.cpp CReadFiles::ImportUser#4 # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+DBSrv/CReadFiles.cpp CReadFiles::UpdateConnection # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+DBSrv/CReadFiles.cpp CReadFiles::UpdateConnectionData # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+DBSrv/CReadFiles.cpp CReadFiles::UpdateUser#1 # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+DBSrv/CReadFiles.cpp CReadFiles::UpdateUser#2 # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+DBSrv/CReadFiles.cpp CReadFiles::WriteRanking # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+
+DBSrv/CReadFiles.h class CReadFiles # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+
+DBSrv/CUser.cpp CUser::AcceptUser # Rede própria do legado; substituída pelo net do Go e por gRPC
+DBSrv/CUser.cpp CUser::CUser # Rede própria do legado; substituída pelo net do Go e por gRPC
+DBSrv/CUser.cpp CUser::~CUser # Rede própria do legado; substituída pelo net do Go e por gRPC
+
+DBSrv/CUser.h class CUser # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+
+DBSrv/Server.cpp ConvertGuildNumber # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+DBSrv/Server.cpp DayLog_ExpLog # Log em arquivo; o Go registra com slog
+DBSrv/Server.cpp DayLog_ItemLog # Log em arquivo; o Go registra com slog
+DBSrv/Server.cpp DayLog_ReadAccountInDir # Log em arquivo; o Go registra com slog
+DBSrv/Server.cpp DrawConfig # Janela, console e ciclo de vida do programa Windows; o servidor Go roda sem interface
+DBSrv/Server.cpp GetAdminFromSocket # Ferramenta de administração do DBSrv; substituída pelo painel web
+DBSrv/Server.cpp GetEmptyUser # Janela, console e ciclo de vida do programa Windows; o servidor Go roda sem interface
+DBSrv/Server.cpp GetUserFromSocket # Janela, console e ciclo de vida do programa Windows; o servidor Go roda sem interface
+DBSrv/Server.cpp InitApplication # Janela, console e ciclo de vida do programa Windows; o servidor Go roda sem interface
+DBSrv/Server.cpp InitInstance # Janela, console e ciclo de vida do programa Windows; o servidor Go roda sem interface
+DBSrv/Server.cpp Log # Log em arquivo; o Go registra com slog
+DBSrv/Server.cpp MainWndProc#1 # Janela, console e ciclo de vida do programa Windows; o servidor Go roda sem interface
+DBSrv/Server.cpp MainWndProc#2 # Janela, console e ciclo de vida do programa Windows; o servidor Go roda sem interface
+DBSrv/Server.cpp MainWndProc#3 # Janela, console e ciclo de vida do programa Windows; o servidor Go roda sem interface
+DBSrv/Server.cpp MainWndProc#4 # Janela, console e ciclo de vida do programa Windows; o servidor Go roda sem interface
+DBSrv/Server.cpp MainWndProc#5 # Janela, console e ciclo de vida do programa Windows; o servidor Go roda sem interface
+DBSrv/Server.cpp MainWndProc#6 # Janela, console e ciclo de vida do programa Windows; o servidor Go roda sem interface
+DBSrv/Server.cpp ProcessAdminClientMessage#1 # Ferramenta de administração do DBSrv; substituída pelo painel web
+DBSrv/Server.cpp ProcessAdminClientMessage#2 # Ferramenta de administração do DBSrv; substituída pelo painel web
+DBSrv/Server.cpp ProcessAdminMessage#1 # Ferramenta de administração do DBSrv; substituída pelo painel web
+DBSrv/Server.cpp ProcessAdminMessage#2 # Ferramenta de administração do DBSrv; substituída pelo painel web
+DBSrv/Server.cpp ProcessAdminMessage#3 # Ferramenta de administração do DBSrv; substituída pelo painel web
+DBSrv/Server.cpp ProcessAdminMessage#4 # Ferramenta de administração do DBSrv; substituída pelo painel web
+DBSrv/Server.cpp ProcessAdminMessage#5 # Ferramenta de administração do DBSrv; substituída pelo painel web
+DBSrv/Server.cpp ProcessAdminMessage#6 # Ferramenta de administração do DBSrv; substituída pelo painel web
+DBSrv/Server.cpp ProcessClientMessage # Ferramenta de administração do DBSrv; substituída pelo painel web
+DBSrv/Server.cpp ProcessMinTimer # Janela, console e ciclo de vida do programa Windows; o servidor Go roda sem interface
+DBSrv/Server.cpp ReadAdmin # Ferramenta de administração do DBSrv; substituída pelo painel web
+DBSrv/Server.cpp ReadConfig # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+DBSrv/Server.cpp ReadTrandGuildInfo # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+DBSrv/Server.cpp SendAdminMessage # Ferramenta de administração do DBSrv; substituída pelo painel web
+DBSrv/Server.cpp SendAdminParm # Ferramenta de administração do DBSrv; substituída pelo painel web
+DBSrv/Server.cpp SendAdminSignal # Ferramenta de administração do DBSrv; substituída pelo painel web
+DBSrv/Server.cpp SendAdminState # Ferramenta de administração do DBSrv; substituída pelo painel web
+DBSrv/Server.cpp StartLog # Log em arquivo; o Go registra com slog
+DBSrv/Server.cpp TextOutWind # Janela, console e ciclo de vida do programa Windows; o servidor Go roda sem interface
+DBSrv/Server.cpp WinMain#1 # Janela, console e ciclo de vida do programa Windows; o servidor Go roda sem interface
+DBSrv/Server.cpp WinMain#2 # Janela, console e ciclo de vida do programa Windows; o servidor Go roda sem interface
+DBSrv/Server.cpp WriteConfig # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+DBSrv/Server.cpp WriteTransGuildInfo # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+DBSrv/Server.cpp file_exists # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+
+TMSrv/CCastleZakum.h class CCastleZakum # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+
+TMSrv/CItem.cpp CItem::CItem # Construtor, destrutor ou gestão de memória e slots; o Go faz de outro modo
+TMSrv/CItem.cpp CItem::~CItem # Construtor, destrutor ou gestão de memória e slots; o Go faz de outro modo
+
+TMSrv/CItem.h class CItem # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+
+TMSrv/CMob.cpp CMob::CMob # Construtor, destrutor ou gestão de memória e slots; o Go faz de outro modo
+TMSrv/CMob.cpp CMob::Clear # Construtor, destrutor ou gestão de memória e slots; o Go faz de outro modo
+TMSrv/CMob.cpp CMob::ProcessorSecTimer # Construtor, destrutor ou gestão de memória e slots; o Go faz de outro modo
+TMSrv/CMob.cpp CMob::UpdateScore # Código morto no legado: sem chamador, comentado ou desligado por #define
+TMSrv/CMob.cpp CMob::~CMob # Construtor, destrutor ou gestão de memória e slots; o Go faz de outro modo
+
+TMSrv/CMob.h class CMob#2 # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+
+TMSrv/CNPCGene.cpp CNPCGenerator::CNPCGenerator # Construtor, destrutor ou gestão de memória e slots; o Go faz de outro modo
+TMSrv/CNPCGene.cpp CNPCGenerator::DropList#1 # Código morto no legado: sem chamador, comentado ou desligado por #define
+TMSrv/CNPCGene.cpp CNPCGenerator::DropList#2 # Código morto no legado: sem chamador, comentado ou desligado por #define
+TMSrv/CNPCGene.cpp CNPCGenerator::DropList#3 # Código morto no legado: sem chamador, comentado ou desligado por #define
+TMSrv/CNPCGene.cpp CNPCGenerator::LevelList # Código morto no legado: sem chamador, comentado ou desligado por #define
+TMSrv/CNPCGene.cpp CNPCGenerator::ReadRegion # Auxiliar de envio ou busca; o Go faz dentro do próprio handler
+TMSrv/CNPCGene.cpp CNPCGenerator::~CNPCGenerator # Construtor, destrutor ou gestão de memória e slots; o Go faz de outro modo
+TMSrv/CNPCGene.cpp CNPCSummon::CNPCSummon # Construtor, destrutor ou gestão de memória e slots; o Go faz de outro modo
+TMSrv/CNPCGene.cpp CNPCSummon::~CNPCSummon # Construtor, destrutor ou gestão de memória e slots; o Go faz de outro modo
+
+TMSrv/CNPCGene.h class CNPCGenerator # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+TMSrv/CNPCGene.h class CNPCSummon # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+TMSrv/CNPCGene.h struct MAPREGION # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+
+TMSrv/CReadFiles.cpp CReadFiles::CReadFiles # Construtor, destrutor ou gestão de memória e slots; o Go faz de outro modo
+TMSrv/CReadFiles.cpp CReadFiles::ReadAdmin # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+TMSrv/CReadFiles.cpp CReadFiles::ReadChallanger # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+TMSrv/CReadFiles.cpp CReadFiles::ReadGuild # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+TMSrv/CReadFiles.cpp CReadFiles::ReadMacblock # Decisão do dono: não portar (ranking de EXP, ban por MAC)
+TMSrv/CReadFiles.cpp CReadFiles::ReadMobMerc # O arquivo que esta função lê não existe no conteúdo
+TMSrv/CReadFiles.cpp CReadFiles::ReadSancRate#2 # O arquivo que esta função lê não existe no conteúdo
+TMSrv/CReadFiles.cpp CReadFiles::WriteChallanger # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+TMSrv/CReadFiles.cpp CReadFiles::WriteGuild # Arquivos de conta, guilda e configuração do legado; substituídos pelo PostgreSQL e pelas flags
+
+TMSrv/CReadFiles.h class CReadFiles # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+
+TMSrv/CUser.cpp CUser::AcceptUser # Rede própria do legado; substituída pelo net do Go e por gRPC
+TMSrv/CUser.cpp CUser::CUser # Rede própria do legado; substituída pelo net do Go e por gRPC
+TMSrv/CUser.cpp CUser::CloseUser # Rede própria do legado; substituída pelo net do Go e por gRPC
+TMSrv/CUser.cpp CUser::~CUser # Rede própria do legado; substituída pelo net do Go e por gRPC
+
+TMSrv/CUser.h class CUser # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+
+TMSrv/CWarTower.h class CWarTower # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+
+TMSrv/GetFunc.cpp GetAction # Auxiliar de envio ou busca; o Go faz dentro do próprio handler
+TMSrv/GetFunc.cpp GetAttackMiss # Código morto no legado: sem chamador, comentado ou desligado por #define
+TMSrv/GetFunc.cpp GetEmptyMobGrid#2 # Só o fechamento de uma função já portada
+TMSrv/GetFunc.cpp GetEmptyMobGridGreat # Auxiliar de envio ou busca; o Go faz dentro do próprio handler
+TMSrv/GetFunc.cpp GetGuild # Auxiliar de envio ou busca; o Go faz dentro do próprio handler
+TMSrv/GetFunc.cpp GetHide # Código morto no legado: sem chamador, comentado ou desligado por #define
+TMSrv/GetFunc.cpp GetInHalf # Auxiliar de envio ou busca; o Go faz dentro do próprio handler
+TMSrv/GetFunc.cpp GetMatchCombineDedekinto # Código morto no legado: sem chamador, comentado ou desligado por #define
+TMSrv/GetFunc.cpp GetRecycleBin # Código morto no legado: sem chamador, comentado ou desligado por #define
+
+TMSrv/MobKilled.cpp MobKilled#34 # Código morto no legado: sem chamador, comentado ou desligado por #define
+
+TMSrv/ProcessDBMessage.cpp ProcessDBMessage#15 # Crédito de donate vindo do DBSrv; substituído pela fila de entregas do painel
+
+TMSrv/ProcessSecMinTimer.cpp ProcessMinTimer#4 # Só o fechamento de uma função já portada
+
+TMSrv/SendFunc.cpp FileExist # Auxiliar de envio ou busca; o Go faz dentro do próprio handler
+TMSrv/SendFunc.cpp PartyGridMulticast # Código morto no legado: sem chamador, comentado ou desligado por #define
+TMSrv/SendFunc.cpp ReadBanMac # Decisão do dono: não portar (ranking de EXP, ban por MAC)
+TMSrv/SendFunc.cpp SendBanAccount#1 # Ban em arquivo; substituído pelo ban no banco
+TMSrv/SendFunc.cpp SendBanAccount#2 # Ban em arquivo; substituído pelo ban no banco
+TMSrv/SendFunc.cpp SendClientMessageOk # Código morto no legado: sem chamador, comentado ou desligado por #define
+TMSrv/SendFunc.cpp SendClientPac # Código morto no legado: sem chamador, comentado ou desligado por #define
+TMSrv/SendFunc.cpp SendClientSignal # Auxiliar de envio ou busca; o Go faz dentro do próprio handler
+TMSrv/SendFunc.cpp SendClientSignalParmCoord # Auxiliar de envio ou busca; o Go faz dentro do próprio handler
+TMSrv/SendFunc.cpp SendClientSignalShortParm2 # Auxiliar de envio ou busca; o Go faz dentro do próprio handler
+TMSrv/SendFunc.cpp SendMessageArea # Código morto no legado: sem chamador, comentado ou desligado por #define
+TMSrv/SendFunc.cpp SendRecycle # Código morto no legado: sem chamador, comentado ou desligado por #define
+TMSrv/SendFunc.cpp SendRemoveItem # Auxiliar de envio ou busca; o Go faz dentro do próprio handler
+TMSrv/SendFunc.cpp SendSaveBanned # Ban em arquivo; substituído pelo ban no banco
+TMSrv/SendFunc.cpp SendShortSignalParm2Area # Auxiliar de envio ou busca; o Go faz dentro do próprio handler
+TMSrv/SendFunc.cpp SyncKingdomMulticast # Auxiliar de envio ou busca; o Go faz dentro do próprio handler
+TMSrv/SendFunc.cpp SyncMulticast # Auxiliar de envio ou busca; o Go faz dentro do próprio handler
+TMSrv/SendFunc.cpp strFmt # Auxiliar de envio ou busca; o Go faz dentro do próprio handler
+
+TMSrv/Server.cpp BASE_GetOnScreen # Código morto no legado: sem chamador, comentado ou desligado por #define
+TMSrv/Server.cpp BASE_ReadGuardFile#1 # Lê Guard.txt e a tabela nunca é usada
+TMSrv/Server.cpp BASE_ReadGuardFile#2 # Lê Guard.txt e a tabela nunca é usada
+TMSrv/Server.cpp BuildList # Gerador ou leitor dos .bin do cliente e de catálogos; o servidor Go lê o conteúdo direto
+TMSrv/Server.cpp ChatLog # Log em arquivo; o Go registra com slog
+TMSrv/Server.cpp CrackLog # Log em arquivo; o Go registra com slog
+TMSrv/Server.cpp CreateExportInspectTable # Gerador ou leitor dos .bin do cliente e de catálogos; o servidor Go lê o conteúdo direto
+TMSrv/Server.cpp CreateTreasureBox # Código morto no legado: sem chamador, comentado ou desligado por #define
+TMSrv/Server.cpp DeleteGenerateMob # Código morto no legado: sem chamador, comentado ou desligado por #define
+TMSrv/Server.cpp DrawConfig#1 # Janela, console e ciclo de vida do programa Windows; o servidor Go roda sem interface
+TMSrv/Server.cpp DrawConfig#2 # Janela, console e ciclo de vida do programa Windows; o servidor Go roda sem interface
+TMSrv/Server.cpp DrawConfig#3 # Janela, console e ciclo de vida do programa Windows; o servidor Go roda sem interface
+TMSrv/Server.cpp ExportConfig # Gerador ou leitor dos .bin do cliente e de catálogos; o servidor Go lê o conteúdo direto
+TMSrv/Server.cpp GetAFont # Janela, console e ciclo de vida do programa Windows; o servidor Go roda sem interface
+TMSrv/Server.cpp GetAngle # Código morto no legado: sem chamador, comentado ou desligado por #define
+TMSrv/Server.cpp GetEmptyItem # Auxiliar de envio ou busca; o Go faz dentro do próprio handler
+TMSrv/Server.cpp GetEmptyNPCMob # Auxiliar de envio ou busca; o Go faz dentro do próprio handler
+TMSrv/Server.cpp GetEmptyUser # Auxiliar de envio ou busca; o Go faz dentro do próprio handler
+TMSrv/Server.cpp GetLength # Código morto no legado: sem chamador, comentado ou desligado por #define
+TMSrv/Server.cpp GetMobFromIndex # Auxiliar de envio ou busca; o Go faz dentro do próprio handler
+TMSrv/Server.cpp GetUserByName # Auxiliar de envio ou busca; o Go faz dentro do próprio handler
+TMSrv/Server.cpp GetUserFromSocket # Auxiliar de envio ou busca; o Go faz dentro do próprio handler
+TMSrv/Server.cpp GuildProcess#6 # Código morto no legado: sem chamador, comentado ou desligado por #define
+TMSrv/Server.cpp InitApplication # Janela, console e ciclo de vida do programa Windows; o servidor Go roda sem interface
+TMSrv/Server.cpp InitInstance # Janela, console e ciclo de vida do programa Windows; o servidor Go roda sem interface
+TMSrv/Server.cpp IsFree # Cobrança por hora do legado; não existe neste servidor
+TMSrv/Server.cpp IsImple # Auxiliar de envio ou busca; o Go faz dentro do próprio handler
+TMSrv/Server.cpp ItemLog # Log em arquivo; o Go registra com slog
+TMSrv/Server.cpp Log # Log em arquivo; o Go registra com slog
+TMSrv/Server.cpp MainWndProc#1 # Janela, console e ciclo de vida do programa Windows; o servidor Go roda sem interface
+TMSrv/Server.cpp MainWndProc#2 # Janela, console e ciclo de vida do programa Windows; o servidor Go roda sem interface
+TMSrv/Server.cpp MainWndProc#3 # Janela, console e ciclo de vida do programa Windows; o servidor Go roda sem interface
+TMSrv/Server.cpp MainWndProc#4 # Janela, console e ciclo de vida do programa Windows; o servidor Go roda sem interface
+TMSrv/Server.cpp MainWndProc#5 # Janela, console e ciclo de vida do programa Windows; o servidor Go roda sem interface
+TMSrv/Server.cpp MyLog#1 # Log em arquivo; o Go registra com slog
+TMSrv/Server.cpp MyLog#2 # Log em arquivo; o Go registra com slog
+TMSrv/Server.cpp ParseMobMercString # Gerador ou leitor dos .bin do cliente e de catálogos; o servidor Go lê o conteúdo direto
+TMSrv/Server.cpp ProcessBILLMessage # Cobrança por hora do legado; não existe neste servidor
+TMSrv/Server.cpp PutItemCargo # Código morto no legado: sem chamador, comentado ou desligado por #define
+TMSrv/Server.cpp ReadConfig#1 # Gerador ou leitor dos .bin do cliente e de catálogos; o servidor Go lê o conteúdo direto
+TMSrv/Server.cpp ReadConfig#2 # Gerador ou leitor dos .bin do cliente e de catálogos; o servidor Go lê o conteúdo direto
+TMSrv/Server.cpp ReadConfig#3 # Gerador ou leitor dos .bin do cliente e de catálogos; o servidor Go lê o conteúdo direto
+TMSrv/Server.cpp RemoveItem # Código morto no legado: sem chamador, comentado ou desligado por #define
+TMSrv/Server.cpp SendBilling # Cobrança por hora do legado; não existe neste servidor
+TMSrv/Server.cpp SendBilling2 # Cobrança por hora do legado; não existe neste servidor
+TMSrv/Server.cpp SendUpdateWoteBattle # Código morto no legado: sem chamador, comentado ou desligado por #define
+TMSrv/Server.cpp SetBigCuboDoor # Código morto no legado: sem chamador, comentado ou desligado por #define
+TMSrv/Server.cpp StartChatLog # Log em arquivo; o Go registra com slog
+TMSrv/Server.cpp StartItemLog # Log em arquivo; o Go registra com slog
+TMSrv/Server.cpp StartLog # Log em arquivo; o Go registra com slog
+TMSrv/Server.cpp TransferGroup#1 # Código morto no legado: sem chamador, comentado ou desligado por #define
+TMSrv/Server.cpp TransferGroup#2 # Código morto no legado: sem chamador, comentado ou desligado por #define
+TMSrv/Server.cpp WinMain#1 # Janela, console e ciclo de vida do programa Windows; o servidor Go roda sem interface
+TMSrv/Server.cpp WinMain#3 # Janela, console e ciclo de vida do programa Windows; o servidor Go roda sem interface
+TMSrv/Server.cpp WriteArmor # Gerador ou leitor dos .bin do cliente e de catálogos; o servidor Go lê o conteúdo direto
+TMSrv/Server.cpp WriteHeader # Gerador ou leitor dos .bin do cliente e de catálogos; o servidor Go lê o conteúdo direto
+TMSrv/Server.cpp WriteWeapon # Gerador ou leitor dos .bin do cliente e de catálogos; o servidor Go lê o conteúdo direto
+
+TMSrv/Server.h class ConsoleWindow # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
+
+TMSrv/_MSG_SendAutoTrade.cpp Exec_MSG_SendAutoTrade#2 # Só o fechamento de uma função já portada
+
+TMSrv/imple.cpp ProcessImple#19 # Só o fechamento de uma função já portada

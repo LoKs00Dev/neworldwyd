@@ -51,6 +51,7 @@ var mountBonusTable = [30][5]int32{
 // mountTempBonusTable is g_pMountTempBonus[20][5] — temporary/premium mounts (item
 // indices 3980-3994, indexed by sIndex-3980). Only 15 rows are defined in the legacy
 // Source; the rest stay zero. Basedef.cpp:274.
+// Read as in BASE_GetStaticItemAbility (Basedef.cpp:1985-2032).
 var mountTempBonusTable = [20][5]int32{
 	{750, 110, 80, 32, 6}, // Shire 3D
 	{750, 110, 80, 32, 6}, // Thoroughbred 3D

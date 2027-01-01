@@ -218,6 +218,18 @@ func (d *Dispatcher) runLegacyGM(w *world.World, s *world.Session, line string) 
 		d.revealSpawned(w, w.GenerateMobAt(n, e.X, e.Y))
 	case "create": // +create <boss file>
 		d.gmCreate(w, s, e, rest(1))
+	case "reloadnpc":
+		d.gmReloadNPC(w, s)
+	case "reloadguild":
+		d.gmReloadGuild(w, s, "RELOADGUILD")
+	case "readguildname":
+		d.gmReloadGuild(w, s, "READ GUILD NAME")
+	case "attmap":
+		d.gmAttributeMap(w, s, e)
+	case "trn":
+		d.gmRefreshView(w, s, e)
+	case "event":
+		d.gmEventStatus(w, s)
 	case "saveall":
 		d.gmSaveAll(w, s)
 	case "trsource", "trtarget", "trrate":
@@ -328,6 +340,7 @@ func (d *Dispatcher) runLegacyGM(w *world.World, s *world.Session, line string) 
 	return true
 }
 
+// SummonServer (Server.cpp:9853-9864) moving each one as DoGreatTeleport (Server.cpp:9189-9207).
 // legacySummon pulls every other in-play player matching keep to the caller
 // (SummonGuild / SummonServer).
 func (d *Dispatcher) legacySummon(w *world.World, s *world.Session, e *world.Entity, keep func(*world.Entity) bool) {

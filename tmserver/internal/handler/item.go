@@ -1720,6 +1720,7 @@ func (d *Dispatcher) useIdealStone(w *world.World, s *world.Session, e *world.En
 			d.sendScore(w, s, e)
 			d.sendEtc(w, s, e)
 			d.returnPersistedCharacterToSelection(w, s, func(w *world.World, s *world.Session) {
+				// Arch created / no slot: ProcessDBMessage.cpp:1339-1365.
 				w.SendTo(s, protocol.Header{Type: protocol.MsgSendArchEffect, ID: protocol.IDScene}, protocol.EncodeStandardParm(int32(s.Slot)))
 			})
 			d.log.Info("celestial created", "conn", s.Conn, "name", e.Name)

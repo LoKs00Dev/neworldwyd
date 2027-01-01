@@ -149,6 +149,7 @@ func (d *Dispatcher) gmGoto(w *world.World, s *world.Session, rest string) {
 }
 
 // gmSummon pulls a named online player to the caller's position.
+// Moves the player like DoSummon (Server.cpp:9171-9187).
 func (d *Dispatcher) gmSummon(w *world.World, s *world.Session, rest string) {
 	name := firstToken(rest)
 	if name == "" {
