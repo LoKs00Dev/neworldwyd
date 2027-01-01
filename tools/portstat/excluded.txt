@@ -256,6 +256,7 @@ TMSrv/CMob.cpp CMob::Clear # Construtor, destrutor ou gestão de memória e slot
 TMSrv/CMob.cpp CMob::ProcessorSecTimer # Construtor, destrutor ou gestão de memória e slots; o Go faz de outro modo
 TMSrv/CMob.cpp CMob::UpdateScore # Código morto no legado: sem chamador, comentado ou desligado por #define
 TMSrv/CMob.cpp CMob::~CMob # Construtor, destrutor ou gestão de memória e slots; o Go faz de outro modo
+TMSrv/CMob.cpp CMob::GetRandomPos # Código morto: StandingByProcessor nunca devolve o bit 0x1000 que o aciona
 
 TMSrv/CMob.h class CMob#2 # Declaração de tipo, sem comportamento; os campos usados estão nos tipos Go
 
